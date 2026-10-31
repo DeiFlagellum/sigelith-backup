@@ -23,13 +23,16 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCES = [
     ROOT / "app.py",
     # katalogi tłumaczeń to same teksty źródłowe, ``theme.py`` to arkusz stylów
-    # z polskimi komentarzami, a notatka ratunkowa (``rescue.py``) i certyfikat PDF
-    # dowodu czasu (``proof_pdf.py``) są z założenia dwujęzyczne niezależnie od języka
-    # interfejsu — czyta je ktoś bez programu
+    # z polskimi komentarzami, a notatka ratunkowa (``rescue.py``), certyfikat PDF
+    # dowodu czasu (``proof_pdf.py``), README płyty archiwalnej (``disc/readme.py``,
+    # PL/EN/DE) i karta płyty szyfrowanej (``disc_card_pdf.py``, PL/EN/DE) są z założenia
+    # wielojęzyczne niezależnie od języka interfejsu — czyta je ktoś bez programu
     *[
         p
         for p in sorted((ROOT / "cleanvault").rglob("*.py"))
-        if p.parent.name != "locale" and p.name not in {"theme.py", "rescue.py", "proof_pdf.py"}
+        if p.parent.name != "locale"
+        and p.relative_to(ROOT / "cleanvault").as_posix() not in {"ui/theme.py", "rescue.py", "ui/proof_pdf.py",
+                                                                   "disc/readme.py", "ui/disc_card_pdf.py"}
     ],
 ]
 FIELD = re.compile(r"\{(\w+)\}")
@@ -197,6 +200,33 @@ def test_arabic_turns_the_window_right_to_left():
         assert app.layoutDirection() == Qt.LayoutDirection.RightToLeft
         assert qtlang.apply("zh")  # plik Qt nazywa się qtbase_zh_CN
         assert app.layoutDirection() == Qt.LayoutDirection.LeftToRight
+    finally:
+        qtlang.apply("pl")
+
+
+def test_arabic_ok_and_cancel_buttons_read_like_windows_and_our_catalog():
+    """Po arabsku Qt podpisuje OK „حسنًا”, a Anuluj „ألغِ”; Windows i nasz katalog: „موافق”, „إلغاء”."""
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    from PySide6.QtWidgets import QApplication, QMessageBox
+
+    from cleanvault.locale import ar
+    from cleanvault.ui import qtlang
+
+    QApplication.instance() or QApplication([])
+    ejected = "Napęd wysunął płytę. Wsuń ją z powrotem i kliknij OK — sprawdzę, czy nagranie jest całe."
+    try:
+        assert qtlang.apply("ar")
+        box = QMessageBox(QMessageBox.Icon.Question, "", "", QMessageBox.StandardButton.Ok
+                          | QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel)
+        ok = box.button(QMessageBox.StandardButton.Ok).text()
+        assert ok == "موافق"
+        assert f"«{ok}»" in ar.TEXTS[ejected]
+        assert box.button(QMessageBox.StandardButton.Cancel).text() == ar.TEXTS["Anuluj"] == "إلغاء"
+        # pozostałe napisy zostają z pliku Qt
+        assert box.button(QMessageBox.StandardButton.Yes).text().replace("&", "") == "نعم"
+        assert qtlang.apply("pl")
+        box = QMessageBox(QMessageBox.Icon.Information, "", "", QMessageBox.StandardButton.Ok)
+        assert box.button(QMessageBox.StandardButton.Ok).text() == "OK"  # zastąpienie znika ze zmianą języka
     finally:
         qtlang.apply("pl")
 

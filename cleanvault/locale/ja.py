@@ -580,8 +580,6 @@ TEXTS: dict[str, str] = {
         'バックアップフォルダーを指定してください。',
     'Wskaż foldery objęte kopią. Podfoldery są uwzględniane automatycznie.':
         'バックアップするフォルダーを指定してください。サブフォルダーは自動的に含まれます。',
-    'Wskaż główny folder kopii (ten, który wybrałeś jako cel), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
-        '個々の日付付きフォルダーではなく、バックアップのメインフォルダー（バックアップ先として選んだフォルダー）を指定してください。バックアップの目次は自動で読み込まれます。',
     'Wskaż katalog docelowy kopii.':
         'バックアップ先フォルダーを指定してください。',
     'Wskaż katalog docelowy.':
@@ -902,8 +900,6 @@ TEXTS: dict[str, str] = {
         '次のステップに進みます',
     'Przechodzi do pełnego okna programu':
         'プログラムのメインウィンドウに移動します',
-    'Sam wskażesz, co ma trafić do kopii.':
-        'バックアップする対象を自分で指定します。',
     'System plików: {filesystem}, klaster {cluster}':
         'ファイルシステム：{filesystem}、クラスター {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
@@ -982,8 +978,6 @@ TEXTS: dict[str, str] = {
         'テスト復元',
     '(brak zapisanych szablonów)':
         '（保存済みのテンプレートはありません）',
-    'Bez tego kopia planowa ruszy dopiero wtedy, gdy sam otworzysz program.':
-        'オフにすると、スケジュールバックアップはプログラムを自分で開くまで始まりません。',
     'Codziennie o godzinie':
         '毎日決まった時刻に',
     'Codziennie o wybranej godzinie (zalecane)':
@@ -1034,8 +1028,6 @@ TEXTS: dict[str, str] = {
         'スケジュールバックアップは予定どおりに実行されます。プログラムを終了するには、時計の横のアイコンのメニューを使います。',
     'Kopię uruchamiasz przyciskiem. Najprostsze, ale łatwo o niej zapomnieć.':
         'ボタンでバックアップを実行します。最も簡単ですが、忘れがちです。',
-    'Kopię uruchamiasz sam — przyciskiem w programie albo z menu ikony przy zegarze.':
-        'バックアップは自分で実行します — プログラムのボタンか、時計の横のアイコンのメニューから。',
     'Następna kopia: {when}. Jeśli komputer będzie wtedy wyłączony, kopia ruszy po jego włączeniu.':
         '次回のバックアップ：{when}。その時刻にコンピューターの電源が切れていた場合は、電源を入れた後にバックアップが始まります。',
     'Nie udało się zmienić startu przy logowaniu — szczegóły w dzienniku.':
@@ -1070,8 +1062,6 @@ TEXTS: dict[str, str] = {
         'Windows へのサインイン時にプログラムをバックグラウンドで起動する',
     'Wstrzymaj kopie planowe':
         'スケジュールバックアップを一時停止',
-    'Zakończ':
-        '終了',
     'Zamknięcie okna chowa je, a harmonogram pilnuje terminów. Program zamkniesz z menu ikony przy zegarze.':
         'ウィンドウを閉じると非表示になり、スケジュールは引き続き予定を管理します。プログラムを終了するには、時計の横のアイコンのメニューを使います。',
     'Zrób kopię teraz':
@@ -1590,8 +1580,6 @@ TEXTS: dict[str, str] = {
         'Sigelith への接続待ち',
     'Dowód, że kopia w tym kształcie istniała danego dnia (podpis Ed25519, kotwica\nw Bitcoinie). Do sigelith.org trafia wyłącznie suma kontrolna spisu wersji —\nżadne nazwy plików ani ich treść.':
         'バックアップがこの状態でその日に存在したことの証明です\n（Ed25519 署名、Bitcoin のアンカー）。sigelith.org に送られるのはバージョンのファイル一覧の\nハッシュだけで、ファイル名や内容は一切送られません。',
-    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy sam włączysz kopię poza domem albo znaczniki czasu Sigelith.':
-        'フォルダーを外付けドライブにバックアップします。バージョン履歴と暗号化に対応しています。すべての処理はあなたのコンピューター上で行われ、アカウントもテレメトリーもありません。プログラムがインターネットに接続するのは、オフサイトコピーまたは Sigelith のタイムスタンプをあなた自身がオンにしたときだけです。',
     'Bez dokumentu: {count} {stamps} — plik zmienił się po stemplu albo zniknął i nie ma go w żadnej wersji tej kopii ({names}). Sam dowód jest zachowany.':
         '文書なし：{count} 件の{stamps} — タイムスタンプの付与後にファイルが変更されたか削除され、このバックアップのどのバージョンにもありません（{names}）。証明そのものは保持されています。',
     'Brak pliku dowodu albo dowód jest zaszyfrowany.':
@@ -1884,4 +1872,771 @@ TEXTS: dict[str, str] = {
         '復元',
     'Nowa kopia krok po kroku':
         '新しいバックアップを順を追って設定',
+    # płyty archiwalne (disc/export.py)
+    'Spis wersji nie zgadza się z jej pieczęcią, więc z tej wersji nie da się przygotować płyty. Sprawdź wersję audytem treści.':
+        'バージョンのファイル一覧が封印と一致しないため、このバージョンからディスクを準備できません。内容監査でバージョンを確認してください。',
+    'W kopii brakuje plików ze spisu wersji: {files}':
+        'バックアップに、バージョンのファイル一覧にあるファイルがありません：{files}',
+    'Folder na zawartość płyty nie jest pusty: {path}':
+        'ディスクの内容用フォルダーが空ではありません：{path}',
+    'Płyta: zapisywanie plików…':
+        'ディスク：ファイルを書き込んでいます…',
+    'Płyta: pieczęć, opis i sumy kontrolne…':
+        'ディスク：封印、説明、チェックサム…',
+    'Tych plików nie da się odtworzyć z kopii w postaci zgodnej ze spisem wersji: {files}':
+        'これらのファイルは、バージョンのファイル一覧と一致する形でバックアップから復元できません：{files}',
+    # płyty archiwalne: PAR2 (disc/par2.py, disc/export.py)
+    'Ścieżka folderu na zawartość płyty jest za długa ({length} znaków) — wybierz folder bliżej katalogu głównego dysku.':
+        'ディスクの内容用フォルダーのパスが長すぎます（{length} 文字）— ドライブのルートに近いフォルダーを選んでください。',
+    'Płyta: dane naprawcze PAR2, zestaw {number} z {count}…':
+        'ディスク：PAR2 修復データ、セット {number}/{count}…',
+    'Płyta: sprawdzanie danych naprawczych, zestaw {number} z {count}…':
+        'ディスク：修復データで確認中、セット {number}/{count}…',
+    'Płyta: naprawa z danych naprawczych, zestaw {number} z {count}…':
+        'ディスク：修復データで修復中、セット {number}/{count}…',
+    'Nie udało się utworzyć danych naprawczych PAR2: {error}':
+        'PAR2 修復データを作成できませんでした：{error}',
+    # płyty archiwalne: obraz płyty (disc/image.py)
+    'Nazwy za długie dla płyty (najwyżej {limit} znaków w jednej nazwie): {files}':
+        'ディスクには長すぎる名前があります（1つの名前は最大 {limit} 文字）：{files}',
+    'Płyta: obraz płyty (UDF)…':
+        'ディスク：ディスクイメージ（UDF）…',
+    'Windows nie zbudował obrazu płyty: {error}':
+        'Windows でディスクイメージを作成できませんでした：{error}',
+    'Zawartość nie mieści się na płycie: {need} MB, a płyta mieści {capacity} MB.':
+        '内容がディスクに収まりません：{need} MB、ディスクの容量は {capacity} MB です。',
+    'Windows nie zamontował obrazu płyty.':
+        'Windows でディスクイメージをマウントできませんでした。',
+    # płyty archiwalne: sprawdzanie płyty i ścieżki (disc/verify.py, disc/export.py)
+    'Sprawdzanie płyty przerwane.':
+        'ディスクの確認を中止しました。',
+    'pliki spoza spisu sum: {files}':
+        'チェックサム一覧にないファイル：{files}',
+    'spis sum różni się od zapisanego w rejestrze płyt':
+        'チェックサム一覧がディスク台帳の記録と異なります',
+    'Płyta {label} ma problemy — {details}.':
+        'ディスク {label} に問題があります — {details}。',
+    'Płyta {label} jest cała: wszystkie pliki zgodne z sumami ({count}).':
+        'ディスク {label} は無傷です：すべてのファイルがチェックサムと一致しています（{count}）。',
+    'To nie jest płyta archiwalna Sigelith Backup (brak opisu {name}).':
+        'これは Sigelith Backup のアーカイブディスクではありません（{name} の説明がありません）。',
+    'Spis sum na płycie jest nieczytelny: {error}':
+        'ディスクのチェックサム一覧を読み取れません：{error}',
+    'Płyta: sprawdzanie plików…':
+        'ディスク：ファイルを確認中…',
+    'Płyta: sprawdzanie pieczęci…':
+        'ディスク：封印を確認中…',
+    'Brak plików pieczęci na płycie: {error}':
+        'ディスクに封印のファイルがありません：{error}',
+    'Spis wersji na płycie ma nieznany format.':
+        'ディスク上のファイル一覧の形式が不明です。',
+    'Pieczęć na płycie nie zgadza się ze spisem plików.':
+        'ディスクの封印がファイル一覧と一致しません。',
+    'Potwierdzenie Sigelith na płycie się nie sprawdza: {problems}':
+        'ディスクの Sigelith の確認書を検証できません：{problems}',
+    'Pliki na płycie różnią się od oznakowanego spisu: {files}':
+        'ディスク上のファイルがタイムスタンプ付きの一覧と異なります：{files}',
+    'Dowody plików na płycie nie prowadzą do korzenia pieczęci: {files}':
+        'ディスク上のファイル証明が封印のルートにたどり着きません：{files}',
+    'Spis wersji zawiera ścieżki niedozwolone na płycie: {files}':
+        'ファイル一覧にディスクでは使えないパスが含まれています：{files}',
+    # płyty archiwalne: ścieżki z obcej płyty (disc/verify.py)
+    'ścieżki niedozwolone: {files}':
+        '許可されていないパス：{files}',
+    # płyty archiwalne: poprawki po przeglądzie poprawności (disc/par2.py, disc/export.py)
+    'PAR2 objął {done} z {count} plików zestawu — dane naprawcze byłyby niepełne.':
+        'PAR2 がセットの {count} ファイルのうち {done} しか対象にしていません — 修復データが不完全になります。',
+    'Nie udało się uruchomić programu par2: {error}':
+        'par2 プログラムを起動できませんでした：{error}',
+    'Za mało miejsca na dysku z folderem płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        'ディスク用フォルダーのドライブに空きが足りません：約 {need} GB 必要、空き {free} GB。',
+    'Zapis w folderze płyty się nie udał: {error}':
+        'ディスク用フォルダーへの書き込みに失敗しました：{error}',
+    'Nie znam rozmiaru części plików — podaj hasło kopii, żeby policzyć miejsce na płycie.':
+        '一部のファイルのサイズが不明です — ディスクの容量を計算するにはバックアップのパスワードを入力してください。',
+    # płyty archiwalne: poprawki po przeglądzie stabilności (disc/par2.py, disc/export.py)
+    'par2 zakończył się błędem (kod {code}): {error}':
+        'par2 がエラーで終了しました（コード {code}）：{error}',
+    'Tych plików z kopii nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        'これらのバックアップファイルは別のプログラムで開かれているため、今は読み取れません：{files}。そのプログラムを閉じてから、もう一度お試しください。',
+    # silnik kopii: nazwa pliku z niesparowanym znakiem zastępczym UTF-16 (snapshot.py, engine.py)
+    'Tych plików nie ma w kopii, bo ich nazwy zawierają uszkodzony znak, którego kopia nie zapisze: {files}. Zmień ich nazwy, a trafią do następnej kopii.':
+        'これらのファイルは、バックアップに保存できない破損した文字が名前に含まれているため、バックアップに入っていません：{files}。名前を変更すると、次回のバックアップに入ります。',
+    # płyty archiwalne, etap 4b: podpisy „2 z 3” (disc/export.py, disc/verify.py); słowa jak na stronie Sigelith
+    'Podpisów strażników dziennika nie udało się pobrać ({error}) — płyta ma pieczęć bez nich.':
+        'ログの共同署名者の署名をダウンロードできませんでした（{error}）。ディスクには、これらの署名なしで封印が入ります。',
+    'UWAGA: część podpisów pod stempel pobranych z Sigelith się nie zgadza ({names}) — na płytę trafiły tylko zgodne. Sprawdź stempel na stronie {page}':
+        '注意：Sigelith からダウンロードしたタイムスタンプの署名の一部が一致しません（{names}）。ディスクには一致する署名だけを入れました。タイムスタンプを次のページで確認してください：{page}',
+    'Stempel ma na razie {valid} z 3 podpisów — strażnicy dziennika podpisują go zwykle w ciągu minuty. Płytę można przygotować ponownie później.':
+        'このタイムスタンプの署名は、現在 3 件中 {valid} 件です。ログの共同署名者は通常 1 分以内に署名します。後でディスクをもう一度準備できます。',
+    'Podpisy strażników dziennika na płycie nie dotyczą tej pieczęci.':
+        'ディスク上のログ共同署名者の署名は、この封印に対するものではありません。',
+    'Podpisy pod stempel zapisane na płycie się nie zgadzają: {names}.':
+        'ディスクに保存されたタイムスタンプの署名が一致しません：{names}。',
+    # płyty archiwalne, etap 5: płyta szyfrowana age (disc/encryption.py, disc/verify.py)
+    'Podaj hasło płyty — bez niego nikt, także Ty, nie odczyta płyty.':
+        'ディスクのパスワードを入力してください。パスワードがなければ、あなた自身も含めて誰もディスクを読めません。',
+    'Hasło płyty powinno mieć co najmniej {count} znaków — płyta leży latami poza Twoją kontrolą.':
+        'ディスクのパスワードは {count} 文字以上にしてください。ディスクは何年もあなたの管理の外に置かれます。',
+    'W haśle płyty używaj tylko znaków z angielskiej klawiatury, bez polskich liter i bez spacji na początku i końcu — po latach wpiszesz je na każdym komputerze.':
+        'ディスクのパスワードには英語キーボードの文字だけを使ってください（全角文字やアクセント付きの文字、先頭と末尾の空白は不可）。何年後でも、どのコンピューターでも入力できるようにするためです。',
+    'Na płycie brakuje klucza płyty ({name}): {error}':
+        'ディスクにディスクの鍵（{name}）がありません：{error}',
+    'Hasło płyty się nie zgadza.':
+        'ディスクのパスワードが一致しません。',
+    'Klucz płyty ({name}) jest uszkodzony: {error}':
+        'ディスクの鍵（{name}）が破損しています：{error}',
+    'Treść płyty szyfrowanej sprawdzisz po podaniu hasła płyty.':
+        '暗号化ディスクの内容は、ディスクのパスワードを入力すると確認できます。',
+    # płyty archiwalne, etap 6: archiwum ad hoc (disc/archive.py, disc/export.py, engine.py)
+    'Archiwum „{name}” ma już pełną pieczęć — można je nagrać na płytę.':
+        'アーカイブ「{name}」の封印が完了しました。ディスクに書き込めます。',
+    'Archiwum: liczenie sum kontrolnych…':
+        'アーカイブ：チェックサムを計算しています…',
+    'Archiwum: wyszukiwanie plików…':
+        'アーカイブ：ファイルを探しています…',
+    'Archiwum: znakowanie czasem Sigelith (wysyłana jest tylko suma kontrolna)…':
+        'アーカイブ：Sigelith でタイムスタンプを付けています（送信されるのはチェックサムだけです）…',
+    'Nazwa archiwum jest za długa (najwyżej {count} znaków).':
+        'アーカイブ名が長すぎます（{count} 文字以内）。',
+    'Nie ma takiego pliku ani folderu: {path}':
+        'そのようなファイルまたはフォルダーはありません：{path}',
+    'Nie wskazano plików ani folderów do archiwum.':
+        'アーカイブに入れるファイルやフォルダーが選ばれていません。',
+    'Opis archiwum jest nieczytelny: {error}':
+        'アーカイブの説明を読み取れません：{error}',
+    'Pieczęć archiwum się nie potwierdza: {problems}':
+        'アーカイブの封印を確認できません：{problems}',
+    'Spis archiwum nie zgadza się z jego pieczęcią — z tego archiwum nie da się przygotować płyty.':
+        'アーカイブのファイル一覧が封印と一致しません。このアーカイブからディスクは準備できません。',
+    'Te pliki zmieniły się od utworzenia archiwum: {files}.':
+        'これらのファイルはアーカイブ作成後に変更されています：{files}。',
+    'Tych plików nie da się odczytać: {files}':
+        'これらのファイルを読み取れません：{files}',
+    'Tych plików nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        'これらのファイルは別のプログラムで開かれているため、今は読み取れません：{files}。そのプログラムを閉じてから、もう一度お試しください。',
+    'Tych plików nie ma już tam, gdzie były przy tworzeniu archiwum: {files}.':
+        'これらのファイルは、アーカイブ作成時の場所にもうありません：{files}。',
+    'Tych plików nie ma w archiwum, bo ich nazwy zawierają uszkodzony znak: {files}. Zmień ich nazwy i utwórz archiwum ponownie.':
+        'これらのファイルは、名前に破損した文字が含まれているため、アーカイブに入っていません：{files}。名前を変更して、もう一度アーカイブを作成してください。',
+    'Utwórz nowe archiwum z obecnych plików.':
+        '現在のファイルから新しいアーカイブを作成してください。',
+    'W wybranych folderach są nowe pliki, których to archiwum nie obejmuje: {files}':
+        '選んだフォルダーに、このアーカイブに含まれない新しいファイルがあります：{files}',
+    'W wybranych miejscach nie ma żadnych plików.':
+        '選んだ場所にファイルがありません。',
+    'Wybrane miejsca zachodzą na siebie: {paths}':
+        '選んだ場所が重なっています：{paths}',
+    # płyty archiwalne, etap 7: zestawy kilku płyt i części dużych plików (disc/sets.py, disc/export.py)
+    'Te pliki są większe niż płyta, a ich nazwa albo ścieżka jest za długa albo niedozwolona na płycie, więc nie da się ich podzielić na części: {files}. Wybierz pliki bez nich.':
+        'これらのファイルはディスクより大きく、名前またはパスがディスクには長すぎるか使えないため、分割できません：{files}。これらを除いてファイルを選んでください。',
+    'Te pliki zmieniły się od zapisu poprzedniej płyty zestawu, więc ich części nie złożyłyby się w całość: {files}. Przygotuj zestaw od nowa.':
+        'これらのファイルはセットの前のディスクを書き込んだ後に変更されたため、分割した部分を結合しても元のファイルになりません：{files}。セットを最初から準備し直してください。',
+    'Na płycie tej pojemności nie zmieszczą się nawet opis płyty, pieczęć i narzędzia.':
+        'この容量のディスクには、ディスクの説明、封印、ツールさえ収まりません。',
+    # płyty archiwalne, etap 8: przywracanie z płyty i dowód pliku (disc/restore.py)
+    'Płyta jest zaszyfrowana — podaj hasło płyty.':
+        'ディスクは暗号化されています — ディスクのパスワードを入力してください。',
+    'Część dowodów plików na płycie nie prowadzi do pieczęci ({count}) — te pliki przywrócę bez porównania z pieczęcią. Sprawdź płytę.':
+        'ディスク上のファイル証明の一部が封印にたどり着きません（{count}）— それらのファイルは封印と照合せずに復元します。ディスクを確認してください。',
+    'Płyta zawiera ścieżki niedozwolone — tych plików nie przywrócę: {files}':
+        'ディスクに使えないパスが含まれています — これらのファイルは復元しません：{files}',
+    'Archiwum {name} na płycie jest nieczytelne: {error}':
+        'ディスク上のアーカイブ {name} を読み取れません：{error}',
+    'Ta płyta nie ma dowodów pojedynczych plików (płyta bez pieczęci albo z kopii sprzed wersji 3.0).':
+        'このディスクには個々のファイルの証明がありません（封印のないディスク、またはバージョン 3.0 より前のバックアップから作成）。',
+    'Oświadczenie pieczęci na płycie nie zgadza się z pieczęcią płyty.':
+        'ディスク上の封印の宣言がディスクの封印と一致しません。',
+    'Gdy nagrywano płytę, pieczęć nie miała jeszcze podpisu tygodnia — pełny dowód pobierzesz po skrócie pieczęci: {page}':
+        'ディスクを書き込んだ時点では、封印にまだ週の署名がありませんでした — 完全な証明は封印のハッシュで取得できます：{page}',
+    'Dowód pliku z płyty się nie sprawdza: {problems}':
+        'ディスクのファイル証明を確認できません：{problems}',
+    'Tego pliku nie ma w dowodach plików tej płyty: {file}':
+        'このファイルはこのディスクのファイル証明にありません：{file}',
+    'Ta płyta nie należy do zestawu {set} — włóż płytę z tego zestawu.':
+        'このディスクはセット {set} のものではありません — そのセットのディスクを入れてください。',
+    '{file}: brak w archiwum {archive} na płycie':
+        '{file}：ディスク上のアーカイブ {archive} にありません',
+    '{file}: część {number} nieczytelna: {error}':
+        '{file}：パート {number} を読み取れません：{error}',
+    '{file}: część {number} ma inny rozmiar niż w opisie płyty.':
+        '{file}：パート {number} のサイズがディスクの説明と異なります。',
+    'Treść pliku z płyty nie zgadza się z pieczęcią — plik jest uszkodzony albo podmieniony. Sprawdź płytę i napraw ją danymi naprawczymi PAR2.':
+        'ディスク上のファイルの内容が封印と一致しません — ファイルが壊れているか、すり替えられています。ディスクを確認し、PAR2 修復データで修復してください。',
+    # płyty archiwalne, etap 8: plik z dowodów, którego nie ma na płycie (disc/restore.py)
+    'Tych plików z dowodów nie ma na płycie: {files}. Sprawdź płytę.':
+        'ファイル証明にあるこれらのファイルがディスクにありません：{files}。ディスクを確認してください。',
+    # płyty archiwalne, etap 9: nagrywanie przez IMAPI2 (disc/burn.py, disc/image.py)
+    'Płyta: przygotowanie napędu…':
+        'ディスク：ドライブを準備しています…',
+    'Płyta: nagrywanie…':
+        'ディスク：書き込み中…',
+    'Płyta: zamykanie płyty…':
+        'ディスク：ディスクをクローズしています…',
+    'W napędzie nie ma płyty.':
+        'ドライブにディスクがありません。',
+    'Napęd nie obsługuje tej płyty.':
+        'このドライブはこのディスクに対応していません。',
+    'Płyta jest włożona odwrotnie.':
+        'ディスクが裏返しに入っています。',
+    'Płyta jeszcze się nie przygotowała — spróbuj za chwilę.':
+        'ディスクの準備がまだできていません — 少し待ってからもう一度お試しください。',
+    'Napęd jest zajęty przez inny program.':
+        'ドライブは別のプログラムが使用中です。',
+    'Płyta jest zabezpieczona przed zapisem.':
+        'ディスクは書き込み禁止になっています。',
+    'Napęd nie odpowiedział w wyznaczonym czasie.':
+        'ドライブが時間内に応答しませんでした。',
+    'Tej płyty nie da się nagrać w tym napędzie.':
+        'このディスクはこのドライブでは書き込めません。',
+    'Obraz nie zmieści się na tej płycie.':
+        'イメージはこのディスクに収まりません。',
+    'Płyta nie jest pusta.':
+        'ディスクが空ではありません。',
+    'Windows nie nagrywa płyt z danymi w tym napędzie.':
+        'Windows はこのドライブでデータディスクを書き込めません。',
+    'W napędzie nie ma płyty — włóż czystą płytę.':
+        'ドライブにディスクがありません — 空のディスクを入れてください。',
+    'Napęd zgłasza, że płyta jest uszkodzona albo nieobsługiwana.':
+        'ディスクが壊れているか対応していないとドライブが報告しています。',
+    'Płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę, jedną zamkniętą sesją.':
+        'ディスクが空ではありません — アーカイブは空のディスクにのみ、1 つのクローズしたセッションで書き込みます。',
+    'To płyta wielokrotnego zapisu — archiwum na niej da się nadpisać albo skasować. Na archiwum lepsza jest płyta jednokrotnego zapisu, najlepiej M-DISC.':
+        'これは書き換え可能なディスクです — 中のアーカイブは上書きや消去ができてしまいます。アーカイブには追記できない一回書き込みのディスク、できれば M-DISC が適しています。',
+    'Płytę BD-R XL odczytają tylko napędy BDXL — starsze napędy Blu-ray już nie.':
+        'BD-R XL ディスクは BDXL ドライブでしか読めません — 古い Blu-ray ドライブでは読めません。',
+    'Napęd jest zajęty przez inny program ({owner}) — zamknij go i spróbuj ponownie.':
+        'ドライブは別のプログラム（{owner}）が使用中です — そのプログラムを閉じてからもう一度お試しください。',
+    'Na tej płycie ({name}) nie nagramy archiwum — włóż czystą płytę DVD±R albo BD-R.':
+        'このディスク（{name}）にはアーカイブを書き込めません — 空の DVD±R か BD-R を入れてください。',
+    'Obraz ({need} MB) nie zmieści się na tej płycie (wolne {free} MB).':
+        'イメージ（{need} MB）はこのディスクに収まりません（空き {free} MB）。',
+    'Obraz płyty nie przeszedł sprawdzenia — nie nagram go: {details}':
+        'ディスクイメージが確認に合格しなかったため、書き込みません：{details}',
+    'Napęd nie odpowiada: {error}':
+        'ドライブが応答しません：{error}',
+    'Nie udało się otworzyć obrazu płyty: {error}':
+        'ディスクイメージを開けませんでした：{error}',
+    'Płyta {label} nie pojawiła się w napędzie — włóż ją i spróbuj ponownie.':
+        'ディスク {label} がドライブに現れませんでした — 入れてからもう一度お試しください。',
+    'Nagrywanie się nie udało: {error}':
+        '書き込みに失敗しました：{error}',
+    'Za mało miejsca na dysku na obraz płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        'ディスクイメージ用の空き容量が足りません：約 {need} GB 必要で、空きは {free} GB です。',
+    # płyty archiwalne, etap 10a: okno „Płyty archiwalne” (ui/disc_dialog.py)
+    'Płyty archiwalne…':
+        'アーカイブディスク…',
+    'Rejestr płyt archiwalnych: co jest na której płycie, gdzie leży i kiedy ją sprawdzić':
+        'アーカイブディスクの台帳：どのディスクに何があるか、保管場所、確認の時期',
+    'Płyty archiwalne':
+        'アーカイブディスク',
+    'Etykieta':
+        'ラベル',
+    'Nagrana':
+        '書き込み日',
+    'Nośnik':
+        'メディア',
+    'Zawartość':
+        '内容',
+    'Pieczęć':
+        '封印',
+    'Miejsce':
+        '保管場所',
+    'Następne sprawdzenie':
+        '次回の確認',
+    'pełna':
+        '完了',
+    'czeka na Bitcoin':
+        'Bitcoin 待ち',
+    'czeka na podpis tygodnia':
+        '週の署名待ち',
+    'czeka na Sigelith':
+        'Sigelith 待ち',
+    'Zatrzymuje sprawdzanie — płyta zostaje nietknięta':
+        '確認を中止します — ディスクには何も変更しません',
+    'Inny folder (kopia płyty na dysku)…':
+        '別のフォルダー（ドライブ上のディスクのコピー）…',
+    'Płyta:':
+        'ディスク：',
+    'Rejestr płyt leży tylko na tym komputerze i w katalogach kopii — do Sigelith nie trafia z niego nic. Płytę sprawdzaj co dwa lata: program przeczyta każdy plik, sprawdzi sumy i pieczęć, a wynik zapisze tutaj.':
+        'ディスク台帳はこのパソコンとバックアップフォルダーにだけ保存され、Sigelith には何も送られません。ディスクは 2 年ごとに確認してください。プログラムがすべてのファイルを読み取り、チェックサムと封印を確認して、結果をここに記録します。',
+    'Płyty z rejestru — zaznacz płytę, żeby zobaczyć szczegóły':
+        '台帳のディスク — ディスクを選ぶと詳細が表示されます',
+    'Szukaj pliku na płytach — część nazwy albo ścieżki':
+        'ディスク上のファイルを検索 — 名前またはパスの一部',
+    'Pokazuje, na której płycie leży plik — według list plików w rejestrze':
+        'ファイルがどのディスクにあるかを表示します（台帳のファイル一覧に基づく）',
+    'Sprawdź płytę…':
+        'ディスクを確認…',
+    'Czyta każdy plik płyty i sprawdza sumy, pieczęć i dowody plików; wynik trafia do rejestru':
+        'ディスクのすべてのファイルを読み取り、チェックサム、封印、ファイルの証明を確認します。結果は台帳に記録されます',
+    'Wczytaj rejestr…':
+        '台帳を読み込む…',
+    'Dołącza rejestr z płyty (folder „catalog”) albo z katalogu kopii — np. na nowym komputerze':
+        'ディスク（「catalog」フォルダー）またはバックアップフォルダーから台帳を取り込みます（新しいパソコンでの利用など）',
+    'Miejsce przechowywania…':
+        '保管場所…',
+    'Zapisuje, gdzie leży zaznaczona płyta':
+        '選択したディスクの保管場所を記録します',
+    'Zamyka okno':
+        'ウィンドウを閉じます',
+    'Czas sprawdzić płyty (co dwa lata): {labels}.':
+        '次のディスクを確認する時期です（2 年ごと）：{labels}。',
+    'Zaznacz płytę, żeby zobaczyć szczegóły.':
+        'ディスクを選ぶと詳細が表示されます。',
+    'W rejestrze nie ma jeszcze płyt — pojawią się tu po nagraniu albo po wczytaniu rejestru z płyty.':
+        '台帳にはまだディスクがありません — 書き込み後、またはディスクから台帳を読み込んだ後にここに表示されます。',
+    'Płyta {label} (nr {number}), nagrana {date} UTC.':
+        'ディスク {label}（No. {number}）、{date} UTC に書き込み。',
+    'Płyta {disc} z {discs} zestawu {set}.':
+        'セット {set} の {discs} 枚中 {disc} 枚目のディスク。',
+    'Źródło: archiwum „{name}”.':
+        'ソース：アーカイブ「{name}」。',
+    'Źródło: wersja kopii {version}.':
+        'ソース：バックアップバージョン {version}。',
+    'SHA-256 obrazu płyty: {sha}':
+        'ディスクイメージの SHA-256：{sha}',
+    'Sprawdzenie {date}: {summary}':
+        '確認 {date}：{summary}',
+    '(część {part})':
+        '（パート {part}）',
+    'Na płytach z rejestru nie ma takiego pliku.':
+        '台帳のディスクにそのようなファイルはありません。',
+    'Sprawdź płytę':
+        'ディスクを確認',
+    'Hasło płyty':
+        'ディスクのパスワード',
+    'Płyta {label} jest zaszyfrowana. Bez hasła sprawdzę, czy pliki są nienaruszone, a z hasłem także, czy ich treść zgadza się z pieczęcią.':
+        'ディスク {label} は暗号化されています。パスワードがなければファイルが損なわれていないことを、パスワードがあれば内容が封印と一致することも確認します。',
+    'Sprawdzanie płyty {label}…':
+        'ディスク {label} を確認しています…',
+    'Wczytaj rejestr':
+        '台帳を読み込む',
+    'Wskaż płytę, jej folder „catalog” albo katalog kopii':
+        'ディスク、その「catalog」フォルダー、またはバックアップフォルダーを指定してください',
+    'Rejestr wczytany — nowych płyt: {count}.':
+        '台帳を読み込みました — 新しいディスク：{count}。',
+    'Miejsce przechowywania':
+        '保管場所',
+    'Gdzie leży płyta {label}? Np. szafa w biurze, sejf u rodziców.':
+        'ディスク {label} の保管場所は？ 例：事務所の戸棚、実家の金庫。',
+    'Nie ma tu rejestru płyt — wskaż płytę, jej folder „catalog” albo katalog kopii.':
+        'ここにはディスク台帳がありません — ディスク、その「catalog」フォルダー、またはバックアップフォルダーを指定してください。',
+    'Rejestr na tej płycie jest zaszyfrowany — podaj hasło płyty.':
+        'このディスクの台帳は暗号化されています — ディスクのパスワードを入力してください。',
+    'Listy plików płyt w tym katalogu kopii są zaszyfrowane — podaj hasło kopii.':
+        'このバックアップフォルダーにあるディスクのファイル一覧は暗号化されています — バックアップのパスワードを入力してください。',
+    'zestaw {disc}/{discs}':
+        'セット {disc}/{discs}',
+    # płyty archiwalne, etap 10a: płyta spoza rejestru dopisana z niej samej
+    'Tej płyty nie ma w rejestrze. Dopisać ją na podstawie danych z płyty — razem z wcześniejszymi płytami z jej katalogu?':
+        'このディスクは台帳にありません。ディスク上のデータから、そのカタログにある以前のディスクと一緒に台帳へ追加しますか？',
+    'Listę plików płyty szyfrowanej odczytam dopiero z hasłem płyty.':
+        '暗号化されたディスクのファイル一覧は、ディスクのパスワードがあるときだけ読み取れます。',
+    'Płyta {label} jest już w rejestrze — razem z wynikiem sprawdzenia.':
+        'ディスク {label} を確認結果と一緒に台帳へ追加しました。',
+    'Opis płyty {label} jest niepełny — płyty nie da się dopisać do rejestru.':
+        'ディスク {label} の説明が不完全です — ディスクを台帳に追加できません。',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — źródło, płyta, plan
+    'Nagraj płytę archiwalną':
+        'アーカイブディスクを書き込む',
+    'Nagraj płytę…':
+        'ディスクを書き込む…',
+    'Kreator: wersja kopii albo archiwum → płyta albo zestaw płyt, sprawdzenie i wpis do rejestru':
+        'ウィザード：バックアップバージョンまたはアーカイブ → ディスクまたはディスクセット、確認と台帳への記録',
+    'Co nagrać?':
+        '何を書き込みますか？',
+    'Krok 1 z 4 — źródło płyty':
+        'ステップ 1/4 — ディスクのソース',
+    'Wersja kopii':
+        'バックアップバージョン',
+    'Archiwum wybranych plików i folderów':
+        '選択したファイルとフォルダーのアーカイブ',
+    'Nowe archiwum…':
+        '新しいアーカイブ…',
+    'Nowe archiwum':
+        '新しいアーカイブ',
+    'Spis, oświadczenie i znacznik czasu Sigelith dla wybranych plików — potem nagrasz je na płytę':
+        '選択したファイルの一覧、ステートメント、Sigelith タイムスタンプ — そのあとディスクに書き込めます',
+    'Wersje kopii pokażą się, gdy na stronie „Przywracanie” wskażesz folder kopii.':
+        '「復元」ページでバックアップフォルダーを指定すると、バックアップバージョンが表示されます。',
+    'Przypomnij, gdy pieczęć będzie pełna':
+        '封印が完了したら知らせる',
+    'Foldery do nagrania — odznacz te, których nie chcesz na płycie:':
+        '書き込むフォルダー — ディスクに入れないものはチェックを外してください：',
+    'Wybierz wersję kopii albo utwórz archiwum przyciskiem „Nowe archiwum…”.':
+        'バックアップバージョンを選ぶか、「新しいアーカイブ…」でアーカイブを作成してください。',
+    'Wczytywanie źródła…':
+        'ソースを読み込んでいます…',
+    '(tylko pliki wprost w tym folderze)':
+        '（このフォルダー直下のファイルのみ）',
+    'Źródło bez pieczęci — płyta będzie miała tylko sumy kontrolne plików.':
+        'ソースに封印がありません — ディスクにはファイルのチェックサムだけが入ります。',
+    'Pieczęć pełna (podpis tygodnia i kotwica w Bitcoinie) — trafi na płytę w całości.':
+        '封印は完了しています（週の署名と Bitcoin のアンカー）— そのままディスクに入ります。',
+    'Pieczęć czeka jeszcze na podpis tygodnia (po zamknięciu tygodnia w Sigelith).':
+        '封印はまだ週の署名を待っています（Sigelith で週が締められた後）。',
+    'Pieczęć czeka jeszcze na zapis w Sigelith.':
+        '封印はまだ Sigelith への記録を待っています。',
+    'Możesz nagrać płytę teraz — README na płycie powie, gdzie znaleźć pełny dowód — albo poczekać, aż pieczęć będzie pełna.':
+        '今すぐディスクを書き込むこともできます（ディスクの README に完全な証明の入手先が書かれます）。封印が完了するまで待つこともできます。',
+    'Przypomnę, gdy pieczęć archiwum „{name}” będzie pełna — wtedy nagrasz je na płytę.':
+        'アーカイブ「{name}」の封印が完了したらお知らせします。そのときディスクに書き込めます。',
+    'Tworzenie archiwum…':
+        'アーカイブを作成しています…',
+    'Program policzy sumy wybranych plików i oznakuje ich spis czasem Sigelith — do Sigelith trafia tylko suma kontrolna spisu.':
+        '選択したファイルのチェックサムを計算し、その一覧に Sigelith のタイムスタンプを付けます。Sigelith に送られるのは一覧のチェックサムだけです。',
+    'Dodaj folder…':
+        'フォルダーを追加…',
+    'Dodaj pliki…':
+        'ファイルを追加…',
+    'Dodaje folder z całą zawartością':
+        'フォルダーを中身ごと追加します',
+    'Dodaje wybrane pliki':
+        '選択したファイルを追加します',
+    'Usuń z listy':
+        '一覧から削除',
+    'Usuwa zaznaczone pozycje z listy':
+        '選択した項目を一覧から削除します',
+    'Nazwa archiwum, np. Zdjęcia 2019–2025':
+        'アーカイブ名（例：写真 2019–2025）',
+    'Utwórz archiwum':
+        'アーカイブを作成',
+    'Liczy sumy plików i znakuje spis czasem Sigelith':
+        'ファイルのチェックサムを計算し、一覧に Sigelith のタイムスタンプを付けます',
+    'Zamyka okno bez tworzenia archiwum':
+        'アーカイブを作成せずにウィンドウを閉じます',
+    'Dodaj co najmniej jeden plik albo folder.':
+        'ファイルかフォルダーを 1 つ以上追加してください。',
+    'Na czym nagrać?':
+        '何に書き込みますか？',
+    'Krok 2 z 4 — płyta, dane naprawcze i szyfrowanie':
+        'ステップ 2/4 — ディスク、修復データ、暗号化',
+    'Nagraj w nagrywarce':
+        'ドライブで書き込む',
+    'Tylko obraz ISO — nagram go później':
+        'ISO イメージのみ — あとで書き込む',
+    'Sprawdź płytę w napędzie':
+        'ドライブのディスクを確認',
+    'Odczytuje rodzaj płyty i wolne miejsce — nic nie zapisuje':
+        'ディスクの種類と空き容量を読み取ります — 何も書き込みません',
+    'Rodzaj płyty:':
+        'ディスクの種類：',
+    'Według niego program liczy miejsce, gdy w napędzie nie ma jeszcze płyty albo przygotowujesz tylko obraz':
+        'ドライブにまだディスクがないときや、イメージだけを作るときは、これをもとに容量を計算します',
+    'Płyta M-DISC':
+        'M-DISC ディスク',
+    'Zapisuje w rejestrze, że to płyta M-DISC — przeznaczona do przechowywania przez dziesięciolecia':
+        'M-DISC であることを台帳に記録します — 数十年の保管向けのディスクです',
+    'Dane naprawcze PAR2:':
+        'PAR2 修復データ：',
+    'Ile danych płyty da się odtworzyć, gdy jej część stanie się nieczytelna':
+        'ディスクの一部が読めなくなったときに復元できるデータの量',
+    'Szyfruj płytę hasłem płyty':
+        'ディスクのパスワードでディスクを暗号化',
+    'Pliki na płycie zaszyfrowane (age) — bez hasła nikt ich nie odczyta, także Ty':
+        'ディスクのファイルを暗号化（age）— パスワードがなければ、あなたも含めて誰も読めません',
+    'Hasło z generatora (zalecane)':
+        '生成されたパスワード（推奨）',
+    'Hasło płyty — kreski są jego częścią':
+        'ディスクのパスワード — ハイフンも含みます',
+    'Nowe hasło':
+        '新しいパスワード',
+    'Losuje nowe hasło':
+        '新しいパスワードを生成します',
+    'Własne hasło':
+        '自分のパスワード',
+    'Własne hasło płyty':
+        '自分で決めたディスクのパスワード',
+    'Zapisz hasło albo po nagraniu wydrukuj kartę płyty — bez hasła nikt nie odczyta płyty. Hasło nie trafia do rejestru.':
+        'パスワードを書き留めるか、書き込み後にディスクカードを印刷してください。パスワードがなければ誰もディスクを読めません。パスワードは台帳に記録されません。',
+    'Nie znaleziono nagrywarki — możesz przygotować obraz ISO i nagrać go później.':
+        '書き込み用ドライブが見つかりません — ISO イメージを作成して、あとで書き込めます。',
+    '{kind}: czysta, wolne {size}.':
+        '{kind}：未使用、空き {size}。',
+    '{kind}: płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę.':
+        '{kind}：ディスクが空ではありません — アーカイブは未使用のディスクにだけ書き込みます。',
+    'Plan płyt':
+        'ディスクの計画',
+    'Krok 3 z 4 — ile płyt i gdzie powstaną obrazy':
+        'ステップ 3/4 — ディスクの枚数とイメージの作成場所',
+    'Folder roboczy płyt':
+        'ディスクの作業フォルダー',
+    'Zachowaj obrazy ISO po nagraniu (np. na drugi egzemplarz płyty)':
+        '書き込み後も ISO イメージを残す（ディスクの 2 枚目を作る場合など）',
+    'Bez tego obraz znika po nagraniu i sprawdzeniu płyty':
+        'チェックしない場合、ディスクの書き込みと確認のあとでイメージは削除されます',
+    'Planowanie płyt…':
+        'ディスクを計画しています…',
+    'Płyt: {count} ({media}). Dane: {size}, {files}.':
+        'ディスク：{count} 枚（{media}）。データ：{size}、{files}。',
+    'Pliki większe niż płyta, podzielone na części: {files}.':
+        'ディスクより大きく、分割されるファイル：{files}。',
+    'Foldery z mnóstwem drobnych plików, spakowane do archiwów tar: {folders}.':
+        '小さなファイルが大量にあり、tar アーカイブにまとめるフォルダー：{folders}。',
+    'Płyta {number}: ok. {size}':
+        'ディスク {number}：約 {size}',
+    'Płyty zestawu nagrywasz po kolei — program poprosi o każdą następną. Zestaw trzeba skończyć w tym oknie.':
+        'セットのディスクは順番に書き込みます。次のディスクはプログラムが知らせます。セットはこのウィンドウで最後まで作成してください。',
+    'Wskaż folder na zawartość i obrazy płyt.':
+        'ディスクの内容とイメージを置くフォルダーを指定してください。',
+    'Ścieżka folderu jest za długa — wybierz folder bliżej katalogu głównego dysku.':
+        'フォルダーのパスが長すぎます — ドライブのルートに近いフォルダーを選んでください。',
+    'Za mało miejsca na dysku z folderem: potrzeba ok. {need}, wolne {free}.':
+        'フォルダーのあるドライブの空き容量が足りません：約 {need} 必要、空き {free}。',
+    'Sprawdzanie hasła kopii…':
+        'バックアップのパスワードを確認しています…',
+    'Poprzedni krok':
+        '前のステップ',
+    'Następny krok':
+        '次のステップ',
+    'Zatrzymuje bieżący krok (samego zapisu płyty przerwać się nie da)':
+        '現在のステップを中止します（ディスクへの書き込み自体は中断できません）',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — płyta po płycie, karta płyty
+    'Nagrywanie':
+        '書き込み',
+    'Krok 4 z 4 — płyta po płycie':
+        'ステップ 4/4 — 1 枚ずつ',
+    'Sprawdza płytę w napędzie i po Twoim potwierdzeniu nagrywa obraz':
+        'ドライブのディスクを確認し、あなたが確認したあとでイメージを書き込みます',
+    'Spróbuj ponownie':
+        'もう一度試す',
+    'Powtarza krok, który się nie udał':
+        '失敗したステップをやり直します',
+    'Następna płyta':
+        '次のディスク',
+    'Przygotowuje kolejną płytę zestawu':
+        'セットの次のディスクを準備します',
+    'Drukuj kartę płyty…':
+        'ディスクカードを印刷…',
+    'Karta z hasłem płyty — trzymaj ją osobno od płyty':
+        'ディスクのパスワードを記したカード — ディスクとは別に保管してください',
+    'Zapisz kartę płyty (PDF)…':
+        'ディスクカードを保存（PDF）…',
+    'Plik z hasłem płyty — tajny jak samo hasło':
+        'ディスクのパスワードを含むファイル — パスワードと同じく秘密です',
+    'Płyta {disc} z {discs} — {label}':
+        'ディスク {disc}/{discs} — {label}',
+    'Program przygotowuje zawartość płyty, obraz ISO i sprawdza obraz — płyta nie jest jeszcze potrzebna.':
+        'プログラムがディスクの内容と ISO イメージを準備し、イメージを確認しています — ディスクはまだ必要ありません。',
+    'Płyta {label}: zawartość, obraz ISO i sprawdzenie obrazu…':
+        'ディスク {label}：内容、ISO イメージ、イメージの確認…',
+    'Przygotowanie płyty {label}…':
+        'ディスク {label} を準備しています…',
+    'Obraz płyty nie przeszedł sprawdzenia: {details}':
+        'ディスクイメージが確認に合格しませんでした：{details}',
+    'Obraz gotowy i sprawdzony: {path} ({size}).':
+        'イメージの準備と確認が完了しました：{path}（{size}）。',
+    'Płyta {label} jest w rejestrze. Obraz nagrasz dowolnym programem do nagrywania płyt; potem sprawdź płytę w oknie „Płyty archiwalne”.':
+        'ディスク {label} は台帳に記録されました。任意の書き込みソフトでイメージを書き込み、そのあと「アーカイブディスク」ウィンドウでディスクを確認してください。',
+    'Włóż czystą płytę do napędu {drive} i kliknij „Nagraj płytę…”.':
+        'ドライブ {drive} に未使用のディスクを入れ、「ディスクを書き込む…」をクリックしてください。',
+    'Wpis do rejestru się nie udał: {error}':
+        '台帳への記録に失敗しました：{error}',
+    'Nagrać płytę {label} ({size}) w napędzie {drive}?':
+        'ディスク {label}（{size}）をドライブ {drive} で書き込みますか？',
+    'Zapisu nie da się przerwać ani cofnąć. Nie wyjmuj płyty i nie odłączaj nagrywarki, dopóki program nie skończy.':
+        '書き込みは中断も取り消しもできません。プログラムが終わるまで、ディスクを取り出したりドライブを外したりしないでください。',
+    'Nagrywanie płyty':
+        'ディスクの書き込み',
+    'Nagrywanie anulowane — płyta nietknięta.':
+        '書き込みを取り消しました — ディスクは変更されていません。',
+    'Trwa zapis płyty — nie wyjmuj płyty i nie odłączaj nagrywarki.':
+        'ディスクに書き込み中です — ディスクを取り出したりドライブを外したりしないでください。',
+    'Nagrywanie płyty {label}…':
+        'ディスク {label} を書き込んでいます…',
+    'Nagranie się nie udało. Włóż nową czystą płytę i spróbuj jeszcze raz — obraz jest gotowy.':
+        '書き込みに失敗しました。新しい未使用のディスクを入れて、もう一度試してください — イメージは準備できています。',
+    'Nagraj na nowej płycie…':
+        '新しいディスクに書き込む…',
+    'Płyta {label} nagrana i wpisana do rejestru.':
+        'ディスク {label} を書き込み、台帳に記録しました。',
+    'Napęd wysunął płytę. Wsuń ją z powrotem i kliknij OK — sprawdzę, czy nagranie jest całe.':
+        'ドライブがディスクを排出しました。ディスクを戻して OK をクリックしてください — 書き込みが完全か確認します。',
+    'Sprawdzanie nagranej płyty: program czyta każdy plik.':
+        '書き込んだディスクを確認しています：プログラムがすべてのファイルを読み取ります。',
+    'Sprawdzanie nagranej płyty {label}…':
+        '書き込んだディスク {label} を確認しています…',
+    'Sprawdzanie przerwane — sprawdź płytę później w oknie „Płyty archiwalne”.':
+        '確認を中断しました — あとで「アーカイブディスク」ウィンドウでディスクを確認してください。',
+    'Nagrana płyta nie przeszła sprawdzenia. Zniszcz ją i nagraj obraz jeszcze raz na nowej płycie — z tą samą etykietą.':
+        '書き込んだディスクは確認に合格しませんでした。そのディスクは破棄し、同じラベルで新しいディスクにイメージをもう一度書き込んでください。',
+    'Płyta {label} gotowa.':
+        'ディスク {label} が完成しました。',
+    'Przygotuj płytę {disc} z {discs}':
+        'ディスク {disc}/{discs} を準備',
+    'Gotowe — płyt w rejestrze: {count}.':
+        '完了 — 台帳のディスク：{count} 枚。',
+    'Wydrukuj kartę płyty z hasłem i przechowuj ją osobno od płyty.':
+        'パスワード入りのディスクカードを印刷し、ディスクとは別に保管してください。',
+    'Karta płyty':
+        'ディスクカード',
+    'Karta płyty {label} z hasłem nie została wydrukowana ani zapisana. Bez hasła nikt nie odczyta płyty. Przejść dalej mimo to?':
+        'ディスク {label} のパスワード入りカードは印刷も保存もされていません。パスワードがなければ誰もディスクを読めません。それでも続けますか？',
+    'Karta płyty {label} wysłana do drukarki.':
+        'ディスク {label} のカードをプリンターに送りました。',
+    'Plik PDF z kartą zawiera hasło płyty — jest tak samo tajny jak hasło. Nie zapisuj go w chmurze, w telefonie ani obok płyty. Zapisać mimo to?':
+        'カードの PDF にはディスクのパスワードが含まれ、パスワードと同じく秘密です。クラウド、電話、ディスクの近くには保存しないでください。それでも保存しますか？',
+    'Karta płyty {label} zapisana: {path}':
+        'ディスク {label} のカードを保存しました：{path}',
+    'Trwa zapis płyty — okno zamkniesz po jego zakończeniu.':
+        'ディスクに書き込み中です — 終わったらウィンドウを閉じられます。',
+    'Zestaw nie jest skończony — gotowe płyty: {done} z {count}. Brakujących płyt nie da się później dograć do tego zestawu. Zamknąć?':
+        'セットはまだ完成していません — 完成したディスク：{count} 枚中 {done} 枚。足りないディスクを後からこのセットに追加することはできません。閉じますか？',
+    # płyty archiwalne, etap 10c: przywracanie z płyty (ui/disc_restore.py)
+    'Przywróć z płyty…':
+        'ディスクから復元…',
+    'Przywróć z płyty':
+        'ディスクから復元',
+    'Pliki z płyty z powrotem na dysk — także pliki podzielone między płyty zestawu':
+        'ディスクのファイルをドライブに戻します — セットのディスクに分割されたファイルも',
+    'Zaznacz pliki do przywrócenia i wskaż, dokąd je zapisać.':
+        '復元するファイルにチェックを付け、保存先を指定してください。',
+    'Na płycie':
+        'ディスク上',
+    'Zaznacz wszystko':
+        'すべて選択',
+    'Zaznacza wszystkie pliki z płyty':
+        'ディスクのすべてのファイルにチェックを付けます',
+    'Odznacz wszystko':
+        'すべて解除',
+    'Odznacza wszystkie pliki':
+        'すべてのファイルのチェックを外します',
+    'Zatrzymuje przywracanie — pliki zapisane do tej pory zostają':
+        '復元を中止します — それまでに保存したファイルは残ります',
+    'Przywróć zaznaczone':
+        '選択したものを復元',
+    'Zapisuje zaznaczone pliki w katalogu docelowym; każdy plik sprawdzony sumą z płyty':
+        '選択したファイルを保存先フォルダーに保存します。各ファイルはディスクのチェックサムで確認されます',
+    'Wczytaj następną płytę…':
+        '次のディスクを読み込む…',
+    'Następna płyta zestawu z częściami plików':
+        'ファイルの一部が入ったセットの次のディスク',
+    'Inna płyta…':
+        '別のディスク…',
+    'Otwiera inną płytę albo folder z kopią płyty':
+        '別のディスク、またはディスクのコピーがあるフォルダーを開きます',
+    'Zapisz dowód pliku…':
+        'ファイルの証明を保存…',
+    'Dowód zaznaczonego pliku (.sigelith-proof) z pieczęci na płycie — do sprawdzenia bez programu':
+        'ディスクの封印から作る選択ファイルの証明（.sigelith-proof）— プログラムなしで確認できます',
+    'Sprawdź zestaw…':
+        'セットを確認…',
+    'Czyta części plików podzielonych z kolejnych płyt zestawu i porównuje całość z pieczęcią — nic nie zapisuje':
+        'セットのディスクから分割ファイルの部分を順に読み、全体を封印と照合します — 何も書き込みません',
+    'Wczytywanie płyty…':
+        'ディスクを読み込んでいます…',
+    'Płyta {label}: {count} {files}.':
+        'ディスク {label}：{count} {files}。',
+    'Zaznacz pliki do przywrócenia.':
+        '復元するファイルにチェックを付けてください。',
+    'Przywracanie z płyty {label}…':
+        'ディスク {label} から復元しています…',
+    'Pliki podzielone czekają na płytę {disc} z {discs} zestawu {set}.':
+        '分割ファイルがセット {set} の {discs} 枚中 {disc} 枚目のディスクを待っています。',
+    'To płyta {label}, leży: {location}.':
+        'ディスク {label} です。保管場所：{location}。',
+    'To płyta {label}.':
+        'ディスク {label} です。',
+    'Włóż ją i kliknij „Wczytaj następną płytę…”.':
+        'ディスクを入れて「次のディスクを読み込む…」をクリックしてください。',
+    'Dowód pliku zapisany: {path}':
+        'ファイルの証明を保存しました：{path}',
+    'Sprawdzanie zestawu: płyta {label}…':
+        'セットを確認しています：ディスク {label}…',
+    'Sprawdzanie zestawu potrzebuje płyty {disc} z {discs}.':
+        'セットの確認には {discs} 枚中 {disc} 枚目のディスクが必要です。',
+    'Włóż ją i wskaż w następnym oknie.':
+        'ディスクを入れて、次のウィンドウで指定してください。',
+    'Pliki podzielone zestawu zgodne z pieczęcią: {count}.':
+        '封印と一致したセットの分割ファイル：{count}。',
+    'Niezgodne albo nieczytelne: {files}':
+        '不一致または読み取れない：{files}',
+    'Bez sumy całości do porównania (płyta szyfrowana bez pieczęci): {files}':
+        '比較するファイル全体のチェックサムがありません（封印のない暗号化ディスク）：{files}',
+    'Pliki podzielone nie są złożone — brakuje płyty {disc}. Zamknięcie usunie ich części zapisane do tej pory. Zamknąć?':
+        '分割ファイルはまだ結合されていません — ディスク {disc} が足りません。閉じると、それまでに保存した部分は削除されます。閉じますか？',
+    'w archiwum {name}':
+        'アーカイブ {name} 内',
+    'części na płytach {discs}':
+        'ディスク {discs} に分割',
+    # płyty archiwalne, etap 10d: przypomnienia o wersjach i płytach, blokada wersji na czas nagrywania
+    'Program przypomni o nagraniu, gdy pieczęć będzie pełna':
+        '封印が完了したら、書き込みをプログラムが知らせます',
+    'Przypomnę po kopii, przy której pieczęć wersji {version} będzie już pełna — wtedy nagrasz ją na płytę.':
+        'バージョン {version} の封印が完了したバックアップのあとでお知らせします。そのときディスクに書き込めます。',
+    'Wersja kopii {version} ma już pełną pieczęć — można ją nagrać na płytę.':
+        'バックアップバージョン {version} の封印が完了しました。ディスクに書き込めます。',
+    # płyty archiwalne, etap 12: zaznaczanie wszystkich folderów w kreatorze nagrania
+    'Zaznacza wszystkie foldery':
+        'すべてのフォルダーにチェックを付けます',
+    'Odznacza wszystkie foldery':
+        'すべてのフォルダーのチェックを外します',
+    # płyty archiwalne, etap 12: instalacja próbna — pieczęć czekająca na podpis tygodnia, uzupełnianie oznakowanej wersji, spis sprzed 3.0, miejsce w folderze roboczym
+    'Potwierdzenie Sigelith na płycie nie ma jeszcze podpisu tygodnia — pełny dowód czasu pokaże strona podana w README płyty.':
+        'ディスクの Sigelith の確認書にはまだ週の署名がありません。完全な時刻の証明は、ディスクの README に記載されたページで確認できます。',
+    'Wersja {name} ma pieczęć Sigelith. Uzupełnienie bez znakowania czasem podmieniłoby w niej zmienione pliki i pieczęć przestałaby się zgadzać z treścią. Włącz „Znakuj wersję czasem Sigelith” — pieczęć powstanie wtedy od nowa — albo zrób nową wersję.':
+        'バージョン {name} には Sigelith の封印があります。タイムスタンプなしで補完すると、変更されたファイルが置き換わり、封印が内容と一致しなくなります。「Sigelith でバージョンにタイムスタンプを付与する」をオンにする（封印が作り直されます）か、新しいバージョンを作成してください。',
+    'Folder na zawartość i obrazy płyt:':
+        'ディスクの内容とイメージを置くフォルダー：',
+    'Potrzebne miejsce w tym folderze: ok. {size}.':
+        'このフォルダーに必要な容量：約 {size}。',
+    'Pieczęć tej wersji powstała przed wersją 3.0 programu. Żeby płytę dało się sprawdzić, trafi na nią pełny spis wersji — nazwy i sumy wszystkich jej plików ({count}), także tych, których na płycie nie ma.':
+        'このバージョンの封印は、プログラムのバージョン 3.0 より前に作成されました。ディスクを検証できるよう、バージョンの完全な一覧（ディスクにないものも含む、全ファイル {count} 件の名前とチェックサム）がディスクに入ります。',
+    # kopie: szyfrowania nie zmieniamy dla istniejącej kopii; przywracanie, przeglądanie i płyty rozpoznają zapis po treści (błąd do 3.0.0)
+    'Kopia tych folderów w {path} jest bez szyfrowania. Szyfrowania nie da się włączyć dla istniejącej kopii: pliki zapisane wcześniej zostałyby jawne. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia zaszyfrowana.':
+        '{path} にあるこれらのフォルダーのバックアップは暗号化されていません。既存のバックアップでは暗号化をオンにできません。以前に保存したファイルが暗号化されないまま残るためです。新しい空のバックアップフォルダーを選ぶと、そこに暗号化された完全なバックアップが作成されます。',
+    'Kopia tych folderów w {path} jest zaszyfrowana. Szyfrowania nie da się wyłączyć dla istniejącej kopii. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia bez szyfrowania.':
+        '{path} にあるこれらのフォルダーのバックアップは暗号化されています。既存のバックアップでは暗号化をオフにできません。新しい空のバックアップフォルダーを選ぶと、そこに暗号化されていない完全なバックアップが作成されます。',
+    'Ten plik jest zaszyfrowany, a nie podano hasła do kopii. Wpisz hasło i przywróć jeszcze raz.':
+        'このファイルは暗号化されていますが、バックアップのパスワードが入力されていません。パスワードを入力して、もう一度復元してください。',
+    'Plik {key} jest w kopii zaszyfrowany: podaj hasło do kopii.':
+        'ファイル {key} はバックアップ内で暗号化されています。バックアップのパスワードを入力してください。',
+    # szablony: zapamiętane hasło zostaje przy zastępowaniu szablonu; zapamiętujemy tylko poprawnie powtórzone
+    'Zaznaczono „Zapamiętaj hasło w Menedżerze poświadczeń Windows”, ale pole „Hasło do kopii” jest puste. Wpisz hasło w obu polach albo odznacz tę opcję.':
+        '「パスワードを Windows 資格情報マネージャーに保存する」がオンになっていますが、「バックアップのパスワード」欄が空です。両方の欄にパスワードを入力するか、このオプションをオフにしてください。',
+    # formy neutralne zamiast męskich w zwrotach do użytkownika (tłumaczenia bez zmian)
+    'Wskaż główny folder kopii (ten wybrany jako cel kopii), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
+        '個々の日付付きフォルダーではなく、バックアップのメインフォルダー（バックアップ先として選んだフォルダー）を指定してください。バックアップの目次は自動で読み込まれます。',
+    'Bez tego kopia planowa ruszy dopiero po otwarciu programu.':
+        'オフにすると、スケジュールバックアップはプログラムを自分で開くまで始まりません。',
+    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy włączysz kopię poza domem albo znaczniki czasu Sigelith.':
+        'フォルダーを外付けドライブにバックアップします。バージョン履歴と暗号化に対応しています。すべての処理はあなたのコンピューター上で行われ、アカウントもテレメトリーもありません。プログラムがインターネットに接続するのは、オフサイトコピーまたは Sigelith のタイムスタンプをあなた自身がオンにしたときだけです。',
+    'Samodzielnie wskażesz, co ma trafić do kopii.':
+        'バックアップする対象を自分で指定します。',
+    'Kopię uruchamiasz samodzielnie — przyciskiem w programie albo z menu ikony przy zegarze.':
+        'バックアップは自分で実行します — プログラムのボタンか、時計の横のアイコンのメニューから。',
+    # hasło szablonu przy przywracaniu; przypomnienia o pieczęci w tle; naprawa uszkodzonych plików
+    'Kopia jest zaszyfrowana. Program użyje hasła zapamiętanego dla szablonu „{name}”, chyba że wpiszesz inne.':
+        'バックアップは暗号化されています。別のパスワードを入力しない限り、テンプレート「{name}」用に保存されたパスワードが使われます。',
+    'Pieczęć czeka jeszcze na kotwicę w Bitcoinie (zwykle kilka godzin).':
+        '封印はまだ Bitcoin のアンカーを待っています（通常は数時間）。',
+    'Uszkodzone pliki w kopii: {count}. Jeśli ich oryginały są na komputerze, następna kopia zapisze je od nowa.':
+        'バックアップ内の破損したファイル：{count} 個。元のファイルがコンピューターにあれば、次のバックアップで書き込み直されます。',
+    'Pliki uszkodzone w kopii zapisane od nowa: {count}.':
+        'バックアップに書き込み直した破損ファイル：{count} 個。',
+    'Pliki uszkodzone w kopii, które zostaną zapisane od nowa: {count}.':
+        'バックアップ内で破損していて、再度書き込まれるファイル：{count} 個。',
+    # „Zakończ program” w menu przy zegarze; „Zakończ” kończy kreator płyt (Finish)
+    'Zakończ program':
+        '終了',
+    'Zakończ':
+        '完了',
+    # 3.1.0: przyciski „?” (podręcznik na sigelith.org), „Zapisz folder…”, „Usuń z rejestru…”
+    'Strona podręcznika o tym oknie — otwiera się w przeglądarce':
+        'このウィンドウについてのガイドのページ — ブラウザーで開きます',
+    'Pomoc':
+        'ヘルプ',
+    'Zapisz folder…':
+        'フォルダーを保存…',
+    'Odtwarza zaznaczony folder z tej wersji, razem z podfolderami, w wybranym miejscu':
+        '選択したフォルダーをサブフォルダーごと、このバージョンから指定した場所に復元します',
+    'Gdzie zapisać folder?':
+        'フォルダーの保存先',
+    'Usuń z rejestru…':
+        '台帳から削除…',
+    'Gdy płyta zginęła albo zniszczała, albo gdy obrazu ISO nigdy nie nagrano — program przestanie o niej przypominać':
+        'ディスクをなくしたり壊れたりしたとき、または ISO イメージを結局書き込まなかったとき — プログラムはそのディスクについて知らせなくなります',
+    'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
+        'ディスク {label} を台帳から削除しますか？プログラムはそのディスクについて知らせなくなります。手元にディスクがあっても、ディスク自体には何の影響もありません。',
 }

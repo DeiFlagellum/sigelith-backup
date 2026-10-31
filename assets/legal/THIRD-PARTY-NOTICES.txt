@@ -53,6 +53,10 @@ click 8.5.0
     License: BSD-3-Clause
     https://github.com/pallets/click/
 
+comtypes 1.4.17
+    License: MIT
+    https://github.com/enthought/comtypes
+
 fastcdc 1.7.0
     License: MIT
     https://github.com/iscc/fastcdc-py
@@ -484,6 +488,35 @@ Microsoft Visual Studio license terms. Copyright (c) Microsoft Corporation.
 PyInstaller bootloader — GPL-2.0-or-later with the PyInstaller bootloader exception, which
 allows distributing programs built with it under any license. https://pyinstaller.org
 
+par2cmdline-turbo 1.5.0 (par2.exe; for archive discs also builds for Windows ARM64, Linux
+and macOS) — GPL-2.0-or-later. Copyright (c) Peter Brian Clements and the par2cmdline
+authors; contains ParPar components by Anime Tosho (public domain / CC0). Used unmodified
+as a separate program. License, authors and the exact source code with the Visual Studio
+projects and build scripts are in the program folder (_internal\assets\disc-tools:
+par2\COPYING, par2\AUTHORS, src\, SOURCES.txt) and on every archive disc under tools/.
+https://github.com/animetosho/par2cmdline-turbo
+The Linux builds are made from that source with src\build-par2-linux.sh and statically
+linked with musl libc 1.2.6 (MIT, Copyright 2005-2020 Rich Felker, et al.; text in
+par2\MUSL-COPYRIGHT, source with the Alpine Linux patches in src\) and the GCC runtime
+libraries libstdc++ and libgcc (GPL-3.0 with the GCC Runtime Library Exception).
+
+age 1.3.2 (for encrypted archive discs: Windows x64, Linux x64 and ARM64, macOS) —
+BSD-3-Clause. Copyright 2019 The age Authors, Google LLC, Filippo Valsorda. Built with
+Go 1.27.0 and contains the Go standard library (Copyright 2009 The Go Authors) and the
+modules filippo.io/edwards25519, filippo.io/hpke, filippo.io/nistec, golang.org/x/crypto,
+golang.org/x/sys, golang.org/x/term (BSD-3-Clause). Used unmodified as a separate program.
+License texts and the complete source are in the program folder
+(_internal\assets\disc-tools: age\LICENSE, age\THIRD-PARTY.txt, src\, SOURCES.txt) and
+on every encrypted archive disc under tools/. https://github.com/FiloSottile/age
+
+Format specifications copied unmodified onto archive discs (_internal\assets\disc-tools,
+details in SOURCES.txt):
+Parity Volume Set Specification 2.0 — Copyright (c) 2003 Michael Nahas, Peter Clements,
+Paul Nettle, Ryan Gallagher — GNU Free Documentation License 1.2 or later (text included
+in the document). https://parchive.github.io/
+age file format specification v1.1.0 — C2SP (Community Cryptography Specification
+Project) — CC BY 4.0, https://creativecommons.org/licenses/by/4.0/ . https://c2sp.org/age
+
 6. License texts of Python libraries / teksty licencji bibliotek
 ----------------------------------------------------------------
 
@@ -906,6 +939,33 @@ PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
 LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
 NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+--- comtypes 1.4.17 — LICENSE.txt ---
+
+This software is OSI Certified Open Source Software.
+OSI Certified is a certification mark of the Open Source Initiative.
+
+Copyright (c) 2006-2013, Thomas Heller.
+Copyright (c) 2014, Comtypes Developers.
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
 
 --- fastcdc 1.7.0 — LICENSE ---
 

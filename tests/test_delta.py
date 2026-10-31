@@ -151,6 +151,21 @@ def test_damaged_chunk_is_found_by_verification(tmp_path, source):
     assert any("dysk.vhdx" in error for error in report.errors)
 
 
+def test_next_backup_repairs_a_damaged_chunk(tmp_path, source):
+    """Fragment o tym samym identyfikatorze był używany ponownie bez czytania — uszkodzony zostawał na zawsze."""
+    destination = tmp_path / "kopia"
+    _run(source, destination)
+    victim = next(p for p in (destination / chunks.CHUNK_DIR).rglob("*") if p.is_file()
+                  and p.parent.parent.parent == destination / chunks.CHUNK_DIR)
+    victim.write_bytes(b"uszkodzony fragment")
+    assert not engine.verify_backup(destination, None, Reporter()).ok
+
+    plan, result = _run(source, destination)
+    assert result.ok, result.errors
+    assert [item.reason for item in plan.to_copy] == ["uszkodzony"]
+    assert engine.verify_backup(destination, None, Reporter()).ok, "fragment nadpisany poprawną treścią"
+
+
 def test_encrypted_chunks_hide_their_content(tmp_path, source):
     destination = tmp_path / "kopia"
     key = keyring()
@@ -185,11 +200,11 @@ def test_resume_reuses_chunks_written_before_the_stop(tmp_path, source, monkeypa
     real_put = chunks.ChunkStore.put
     writes = {"n": 0}
 
-    def put_then_stop(self, cid, data):
+    def put_then_stop(self, cid, data, repair=False):
         writes["n"] += 1
         if writes["n"] > 20:
             raise crypto.OperationCancelled("stop")
-        return real_put(self, cid, data)
+        return real_put(self, cid, data, repair)
 
     monkeypatch.setattr(chunks.ChunkStore, "put", put_then_stop)
     plan, first = _run(source, destination, workers=1)
@@ -199,7 +214,8 @@ def test_resume_reuses_chunks_written_before_the_stop(tmp_path, source, monkeypa
 
     written = []
     monkeypatch.setattr(
-        chunks.ChunkStore, "put", lambda self, cid, data: written.append(real_put(self, cid, data)) or written[-1]
+        chunks.ChunkStore, "put",
+        lambda self, cid, data, repair=False: written.append(real_put(self, cid, data, repair)) or written[-1],
     )
     _plan, second = _run(source, destination, target_version=plan.version, workers=1)
     assert second.ok, second.errors

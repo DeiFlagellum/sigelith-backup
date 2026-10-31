@@ -182,7 +182,7 @@ class Tray(QObject):
         pause.toggled.connect(self.pause_toggled.emit)
         self.menu.addAction(pause)
         self.menu.addSeparator()
-        quit_action = QAction(tr("Zakończ"), self.menu)
+        quit_action = QAction(tr("Zakończ program"), self.menu)  # „Zakończ” kończy kreator płyt
         quit_action.triggered.connect(self.quit_requested.emit)
         self.menu.addAction(quit_action)
 

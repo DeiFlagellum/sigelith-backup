@@ -36,7 +36,7 @@ from ..engine import human_size
 from ..i18n import tr
 from ..log import get_logger
 from ..paths import package_family_name
-from .widgets import Card, Hint, PathPicker, button, field_help, page_title
+from .widgets import Card, FlowLayout, Hint, PathPicker, button, field_help, page_title
 from .workers import EngineWorker
 
 log = get_logger("ui.browser")
@@ -57,7 +57,8 @@ class BrowserPage(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(28, 26, 28, 26)
         layout.setSpacing(14)
-        layout.addWidget(page_title(tr("Przeglądanie"), tr("Pliki i wersje wprost z kopii — bez przywracania całości.")))
+        layout.addWidget(page_title(tr("Przeglądanie"), tr("Pliki i wersje wprost z kopii — bez przywracania całości."),
+                                    manual="browse-versions"))
         layout.addWidget(
             Hint(tr("Zaznacz plik i wybierz „Otwórz kopię”, żeby zajrzeć do niego w zwykłym programie, "
                     "albo „Historia pliku”, żeby zobaczyć, w których wersjach się zmieniał."), icon="folder2-open")
@@ -96,11 +97,17 @@ class BrowserPage(QWidget):
 
         self.details = field_help(tr("Wskaż folder kopii i kliknij „Otwórz”."))
         layout.addWidget(self.details)
-        actions = QHBoxLayout()
+        # zawija się jak na stronie przywracania: po hiszpańsku, francusku i rosyjsku pięć przycisków
+        # nie mieściło się w najmniejszym oknie (2026-10-29)
+        actions = FlowLayout(spacing=10)
         self.open_btn = button(tr("Otwórz kopię"), tr("Odtwarza plik do katalogu tymczasowego i otwiera go"),
                                self._open_copy, icon="eye")
         self.save_btn = button(tr("Zapisz jako…"), tr("Odtwarza plik w wybranym miejscu"), self._save_copy,
                                icon="box-arrow-down")
+        self.save_folder_btn = button(
+            tr("Zapisz folder…"),
+            tr("Odtwarza zaznaczony folder z tej wersji, razem z podfolderami, w wybranym miejscu"),
+            self._save_folder, icon="folder2-open")
         self.history_btn = button(tr("Historia pliku"), tr("W których wersjach jest ten plik i kiedy się zmieniał"),
                                   self._show_history, icon="clock-history")
         self.proof_btn = button(tr("Dowód czasu…"), tr("Zapisuje dowód, że ten plik był w kopii w chwili jej "
@@ -109,9 +116,9 @@ class BrowserPage(QWidget):
         self.handover_btn = button(tr("Przekaż…"), tr("Zapisuje tę wersję pliku i otwiera ją w Sigelith Handover — "
                                                    "odbiorca potwierdzi odbiór własnym kluczem"),
                                    self._hand_over, icon="send")
-        for widget in (self.open_btn, self.save_btn, self.history_btn, self.proof_btn, self.handover_btn):
+        for widget in (self.open_btn, self.save_btn, self.save_folder_btn, self.history_btn, self.proof_btn,
+                       self.handover_btn):
             actions.addWidget(widget)
-        actions.addStretch(1)
         layout.addLayout(actions)
         self.history = QListWidget()
         self.history.setMaximumHeight(150)
@@ -209,6 +216,11 @@ class BrowserPage(QWidget):
             return found[1] if found else None
         return data if isinstance(data, browse.Item) and not data.is_dir else None
 
+    @staticmethod
+    def _folder_of(node: QTreeWidgetItem | None) -> browse.Item | None:
+        data = node.data(0, _ROLE) if node is not None else None
+        return data if isinstance(data, browse.Item) and data.is_dir else None
+
     def _selected_changed(self, node: QTreeWidgetItem | None) -> None:
         is_file = node is not None and (
             isinstance(node.data(0, _ROLE), str)
@@ -216,6 +228,7 @@ class BrowserPage(QWidget):
         )
         for widget in (self.open_btn, self.save_btn, self.history_btn, self.proof_btn, self.handover_btn):
             widget.setEnabled(is_file)
+        self.save_folder_btn.setEnabled(self._folder_of(node) is not None)
         self.history.clear()
         self.history.hide()
 
@@ -264,6 +277,22 @@ class BrowserPage(QWidget):
         if chosen:
             self._extract(item, Path(chosen), lambda path: self.details.setText(
                 tr("Zapisano: {path}").format(path=path)))
+
+    def _save_folder(self) -> None:
+        """Cały folder z wybranej wersji, z podfolderami — w wybranym miejscu (strony 22 i 23 podręcznika)."""
+        folder = self._folder_of(self.tree.currentItem())
+        if folder is None:
+            return
+        chosen = QFileDialog.getExistingDirectory(self, tr("Gdzie zapisać folder?"), str(Path.home()))
+        if not chosen:
+            return
+        first = browse.first_file(self._root, self._version, folder)
+        if first is not None and not self._password_for(first):
+            return
+        self.details.setText(tr("Odtwarzam „{name}”…").format(name=folder.name))
+        root, version, keyring = self._root, self._version, self._keyring
+        self._run(lambda _r: browse.extract_folder(root, version, folder, Path(chosen), keyring),
+                  lambda path: self.details.setText(tr("Zapisano: {path}").format(path=path)))
 
     def _show_history(self) -> None:
         item = self._selected()

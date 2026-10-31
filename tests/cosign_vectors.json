@@ -1,0 +1,295 @@
+{
+ "about": "Sprawdzanie stempla 2 z 3 (COSIGN.md, etap 2): wektory LOG.md 10 i PROTOCOL.md 7 oraz prawdziwe wpisy z produkcji. Uzywaja: apps/web/jstests (cosign-verify.js), apps/web/static/web/sdk/sigelith-verify.php, apps/tsa/tests_cosign_vectors.py.",
+ "log_section10": {
+  "entries": [
+   {
+    "seq": 1,
+    "digest": "d426a3a1df05344e837b26a904177329f16f15aa4f9f934aa53d5c091a45cf0a",
+    "utc": "2026-09-28T00:00:00.000000Z",
+    "leaf": "0f57b2d73aadfbebd3812acfc7c8ecb1fec4d43f763ce42141dbb0bd248fb2fd"
+   },
+   {
+    "seq": 2,
+    "digest": "cd53115f14511240719ef645d2cc250c84b6c8e3a3187951c9cba54fb3850436",
+    "utc": "2026-09-28T09:06:03.926713Z",
+    "leaf": "c13ae1ced21b7446b6cf87a8a54ce3b7f220461a8594bc2568c359b1e1f530d9"
+   },
+   {
+    "seq": 4,
+    "digest": "3e6f0b0a97d1c5062629486dc6c632db1a5339c3d2bc49d3634d4bfa97b6a126",
+    "utc": "2026-09-28T12:00:00.500000Z",
+    "leaf": "fb28b9655ce639c2941c3f5857cf8cd3488e8ed9ce052f345e45243851d554fa"
+   }
+  ],
+  "root_2": "f636e996038a2392ee6bcd3d282a7389d87d9ae1b7c7c369c25b27e5f2537cce",
+  "root_3": "bda0c891af7812124648447e1402ec9a9af54ced96e5600ac017f01512d5428d",
+  "path_seq4": {
+   "leaf_index": 2,
+   "tree_size": 3,
+   "audit_path": [
+    "f636e996038a2392ee6bcd3d282a7389d87d9ae1b7c7c369c25b27e5f2537cce"
+   ]
+  }
+ },
+ "protocol_vector": {
+  "cosigner": {
+   "name": "example",
+   "key": "oJql9HpnWYAv+VX43C0qFKXJnSO+l/hkEn/5ODRVpPA=",
+   "operator": "test"
+  },
+  "message": "sigelith-cosign-v1|{\"cosigner\":\"example\",\"key\":\"oJql9HpnWYAv+VX43C0qFKXJnSO+l/hkEn/5ODRVpPA=\",\"last_chain_hash\":\"e424f49b574def86c8ac3d14ec22cb8da83fac8b8a1c2f243ed71303402f5af2\",\"last_seq\":4,\"log\":\"sigelith.org\",\"root\":\"bda0c891af7812124648447e1402ec9a9af54ced96e5600ac017f01512d5428d\",\"since\":{\"size\":2,\"time\":\"2026-09-28T12:00:00.100000Z\"},\"size\":3,\"time\":\"2026-09-28T12:01:00.250000Z\",\"v\":\"sigelith-cosign-v1\"}",
+  "confirmation": {
+   "cosigner": "example",
+   "leaf_index": 2,
+   "tree_size": 3,
+   "audit_path": [
+    "f636e996038a2392ee6bcd3d282a7389d87d9ae1b7c7c369c25b27e5f2537cce"
+   ],
+   "cosignature": {
+    "cosigner": "example",
+    "key": "oJql9HpnWYAv+VX43C0qFKXJnSO+l/hkEn/5ODRVpPA=",
+    "last_chain_hash": "e424f49b574def86c8ac3d14ec22cb8da83fac8b8a1c2f243ed71303402f5af2",
+    "last_seq": 4,
+    "log": "sigelith.org",
+    "root": "bda0c891af7812124648447e1402ec9a9af54ced96e5600ac017f01512d5428d",
+    "since": {
+     "size": 2,
+     "time": "2026-09-28T12:00:00.100000Z"
+    },
+    "size": 3,
+    "time": "2026-09-28T12:01:00.250000Z",
+    "v": "sigelith-cosign-v1",
+    "sig": "RTmvqX92rz679pXAt9aFdN3GbHk4tiUh3y25i5YqCh3TPw99kOy1jVVYn3Bc0I/5uury+QWNQHgYHRLTzTPvCg=="
+   }
+  },
+  "entry": {
+   "seq": 4,
+   "digest": "3e6f0b0a97d1c5062629486dc6c632db1a5339c3d2bc49d3634d4bfa97b6a126",
+   "utc": "2026-09-28T12:00:00.500000Z"
+  },
+  "expect": {
+   "after": "2026-09-28T12:00:00.100000Z",
+   "by": "2026-09-28T12:01:00.250000Z"
+  }
+ },
+ "real": [
+  {
+   "note": "stempel testowy 3 z 3 z 2026-10-06 („test trzech podpisow”)",
+   "digest": "5997768d4475d202ea08eb276473fd6e4568d16ca4e647fa9fcfc43ef8990103",
+   "verify": {
+    "found": true,
+    "digest": "5997768d4475d202ea08eb276473fd6e4568d16ca4e647fa9fcfc43ef8990103",
+    "beat": "@842.42",
+    "utc": "2026-10-06T20:13:05.916576Z",
+    "seq": 300,
+    "week": "2026-W41",
+    "receipt": {
+     "v": "sigelith-receipt-v1",
+     "seq": 300,
+     "digest": "5997768d4475d202ea08eb276473fd6e4568d16ca4e647fa9fcfc43ef8990103",
+     "utc": "2026-10-06T20:13:05.916576Z",
+     "chain_hash": "0333aa96c0ee8057db834c25e3e7451ef182dc518f9fcddb5d23935514318025",
+     "key": "e7y9THJIUKvNKOZHmdBjJ8E0bOKyBFVxxMpAJ8w574Y=",
+     "sig": "BgqqY3NJN+kTifBUt94F9v0YCcSgSFmayeEg/lQaT6+IQBaDkvCkvQqmZEcVqwhwdRsW9K7j33S0Tro8vxTgAQ=="
+    }
+   },
+   "cosign": {
+    "digest": "5997768d4475d202ea08eb276473fd6e4568d16ca4e647fa9fcfc43ef8990103",
+    "seq": 300,
+    "utc": "2026-10-06T20:13:05.916576Z",
+    "cosigners": 2,
+    "live": [
+     "aws-eu-central-1",
+     "konveria"
+    ],
+    "confirmations": [
+     {
+      "cosigner": "aws-eu-central-1",
+      "operator": "Sigelith",
+      "leaf_index": 299,
+      "tree_size": 300,
+      "audit_path": [
+       "e79e37804ac96af33ff5b8fc5ab2f8b4525ccd351636523ff6d6719e5d59aaea",
+       "8b2ebcaca7865661f7de02b3877bcfb9233162956bfe341f59f40ec5e84a6bfc",
+       "dc83c886e61ab12d124bc3b7271654187fedc792a948c22311e77f68bb2f5a18",
+       "ce7104b61cf1653e7ddc5b27f57d902a1ad2d956e90d9ec614ac630d4a56614a",
+       "496f87086b40e73f2e5169d943510a125f11cab9cb50795c718ce48a6377e812"
+      ],
+      "seen_after": "2026-10-06T20:13:05.844463Z",
+      "seen_by": "2026-10-06T20:14:05.872758Z",
+      "cosignature": {
+       "cosigner": "aws-eu-central-1",
+       "key": "Ygye4iueq29lzAyJAOLnoIeQWOziNniUu7aOAJCfPEg=",
+       "last_chain_hash": "0333aa96c0ee8057db834c25e3e7451ef182dc518f9fcddb5d23935514318025",
+       "last_seq": 300,
+       "log": "sigelith.org",
+       "root": "ce27680120602ea3669a3bd3d8c320f63a47a2e0505848c0a3f793cd151c8870",
+       "sig": "QzIsmFvMHaIILU6xODySvKVkWxwgf3LJIVFZhSUn6k1yERbMbn65rNR4MD5ZWEwLC6zpC3iANhad7czaUEi6Aw==",
+       "since": {
+        "size": 299,
+        "time": "2026-10-06T20:13:05.844463Z"
+       },
+       "size": 300,
+       "time": "2026-10-06T20:14:05.872758Z",
+       "v": "sigelith-cosign-v1"
+      }
+     },
+     {
+      "cosigner": "konveria",
+      "operator": "Konveria, an independent operator",
+      "leaf_index": 299,
+      "tree_size": 300,
+      "audit_path": [
+       "e79e37804ac96af33ff5b8fc5ab2f8b4525ccd351636523ff6d6719e5d59aaea",
+       "8b2ebcaca7865661f7de02b3877bcfb9233162956bfe341f59f40ec5e84a6bfc",
+       "dc83c886e61ab12d124bc3b7271654187fedc792a948c22311e77f68bb2f5a18",
+       "ce7104b61cf1653e7ddc5b27f57d902a1ad2d956e90d9ec614ac630d4a56614a",
+       "496f87086b40e73f2e5169d943510a125f11cab9cb50795c718ce48a6377e812"
+      ],
+      "seen_after": "2026-10-06T20:11:31.389181Z",
+      "seen_by": "2026-10-06T20:13:31.413482Z",
+      "cosignature": {
+       "cosigner": "konveria",
+       "key": "M4xZMLdCTHlh4jMmYBuE4/qHqRTSJcb/rGQousTYsCw=",
+       "last_chain_hash": "0333aa96c0ee8057db834c25e3e7451ef182dc518f9fcddb5d23935514318025",
+       "last_seq": 300,
+       "log": "sigelith.org",
+       "root": "ce27680120602ea3669a3bd3d8c320f63a47a2e0505848c0a3f793cd151c8870",
+       "sig": "U5NqGcH/EXzOli4CGEEYh7xztCUB8dnKbQaGOhsdXJVEPVBpbd5+LWk4JKrVNTflcz1NC9FI0gYteCAQQwMlCg==",
+       "since": {
+        "size": 299,
+        "time": "2026-10-06T20:11:31.389181Z"
+       },
+       "size": 300,
+       "time": "2026-10-06T20:13:31.413482Z",
+       "v": "sigelith-cosign-v1"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "valid": 3,
+    "ok": true,
+    "failed": 0,
+    "windows": {
+     "aws-eu-central-1": {
+      "after": "2026-10-06T20:13:05.844463Z",
+      "by": "2026-10-06T20:14:05.872758Z"
+     },
+     "konveria": {
+      "after": "2026-10-06T20:11:31.389181Z",
+      "by": "2026-10-06T20:13:31.413482Z"
+     }
+    }
+   }
+  },
+  {
+   "note": "genesis Klepsydry, faza 0 (2026-10-19)",
+   "digest": "ae252ff7236d156950a777b37cacd65d5919353cc575f7241fb11ad09b3e9c9e",
+   "verify": {
+    "found": true,
+    "digest": "ae252ff7236d156950a777b37cacd65d5919353cc575f7241fb11ad09b3e9c9e",
+    "beat": "@158.54",
+    "utc": "2026-10-19T03:48:18.091817Z",
+    "seq": 453,
+    "week": "2026-W43",
+    "receipt": {
+     "v": "sigelith-receipt-v1",
+     "seq": 453,
+     "digest": "ae252ff7236d156950a777b37cacd65d5919353cc575f7241fb11ad09b3e9c9e",
+     "utc": "2026-10-19T03:48:18.091817Z",
+     "chain_hash": "8efbf10273af397eb14d2a3cd19e715db66981a92961219f2fb1981f9dd7d286",
+     "key": "e7y9THJIUKvNKOZHmdBjJ8E0bOKyBFVxxMpAJ8w574Y=",
+     "sig": "hG3zgmM+Z9cDdba0rpW52kkdUAqxUi/AgdAsLhOpvYrTz70U1RKLDSvhqmoDjZu5QMuAdPEOG3oIYFY93Nh7Cg=="
+    }
+   },
+   "cosign": {
+    "digest": "ae252ff7236d156950a777b37cacd65d5919353cc575f7241fb11ad09b3e9c9e",
+    "seq": 453,
+    "utc": "2026-10-19T03:48:18.091817Z",
+    "cosigners": 2,
+    "live": [
+     "aws-eu-central-1",
+     "konveria"
+    ],
+    "confirmations": [
+     {
+      "cosigner": "aws-eu-central-1",
+      "operator": "Sigelith",
+      "leaf_index": 452,
+      "tree_size": 453,
+      "audit_path": [
+       "10c043d3d6597f89c2c921db11af9f2e20a2bfe502915192a14242e14d9b6aee",
+       "40bef1af5aef87e14372d45707ada3ef26b2a7d459581b4496b739ddb9ea9b1c",
+       "4277c527b28696844d3c20d6d65027e2d0450e6ab19cf3fe1acca369573f2512",
+       "496f87086b40e73f2e5169d943510a125f11cab9cb50795c718ce48a6377e812"
+      ],
+      "seen_after": "2026-10-19T03:48:05.858832Z",
+      "seen_by": "2026-10-19T03:49:05.888959Z",
+      "cosignature": {
+       "cosigner": "aws-eu-central-1",
+       "key": "Ygye4iueq29lzAyJAOLnoIeQWOziNniUu7aOAJCfPEg=",
+       "last_chain_hash": "8efbf10273af397eb14d2a3cd19e715db66981a92961219f2fb1981f9dd7d286",
+       "last_seq": 453,
+       "log": "sigelith.org",
+       "root": "b62d0f097603fc462a12f57123c120dc6e46eb1b35234ece3d8aa8b1ef79a0da",
+       "sig": "/oJOPF766gmT3qYLWMphzAFm/Lm4GRuhgHYL1E6lXNBWb3E/Kp1v4qQ8/bN5FNCydnyfLEyex9WBLGyGloB0AQ==",
+       "since": {
+        "size": 452,
+        "time": "2026-10-19T03:48:05.858832Z"
+       },
+       "size": 453,
+       "time": "2026-10-19T03:49:05.888959Z",
+       "v": "sigelith-cosign-v1"
+      }
+     },
+     {
+      "cosigner": "konveria",
+      "operator": "Konveria, an independent operator",
+      "leaf_index": 452,
+      "tree_size": 453,
+      "audit_path": [
+       "10c043d3d6597f89c2c921db11af9f2e20a2bfe502915192a14242e14d9b6aee",
+       "40bef1af5aef87e14372d45707ada3ef26b2a7d459581b4496b739ddb9ea9b1c",
+       "4277c527b28696844d3c20d6d65027e2d0450e6ab19cf3fe1acca369573f2512",
+       "496f87086b40e73f2e5169d943510a125f11cab9cb50795c718ce48a6377e812"
+      ],
+      "seen_after": "2026-10-19T03:47:31.394200Z",
+      "seen_by": "2026-10-19T03:48:31.462467Z",
+      "cosignature": {
+       "cosigner": "konveria",
+       "key": "M4xZMLdCTHlh4jMmYBuE4/qHqRTSJcb/rGQousTYsCw=",
+       "last_chain_hash": "8efbf10273af397eb14d2a3cd19e715db66981a92961219f2fb1981f9dd7d286",
+       "last_seq": 453,
+       "log": "sigelith.org",
+       "root": "b62d0f097603fc462a12f57123c120dc6e46eb1b35234ece3d8aa8b1ef79a0da",
+       "sig": "0QY9nBQRoDr2Vz8fAp8YN32db4pQKfSOHfx5TPjkCthRRFqzbN+o9BYs3PVI8rjfv2aStJj1WTM/6xPp8EeQBg==",
+       "since": {
+        "size": 452,
+        "time": "2026-10-19T03:47:31.394200Z"
+       },
+       "size": 453,
+       "time": "2026-10-19T03:48:31.462467Z",
+       "v": "sigelith-cosign-v1"
+      }
+     }
+    ]
+   },
+   "expect": {
+    "valid": 3,
+    "ok": true,
+    "failed": 0,
+    "windows": {
+     "aws-eu-central-1": {
+      "after": "2026-10-19T03:48:05.858832Z",
+      "by": "2026-10-19T03:49:05.888959Z"
+     },
+     "konveria": {
+      "after": "2026-10-19T03:47:31.394200Z",
+      "by": "2026-10-19T03:48:31.462467Z"
+     }
+    }
+   }
+  }
+ ]
+}

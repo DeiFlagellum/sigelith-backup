@@ -580,8 +580,6 @@ TEXTS: dict[str, str] = {
         'Indiquez le dossier de la sauvegarde.',
     'Wskaż foldery objęte kopią. Podfoldery są uwzględniane automatycznie.':
         'Choisissez les dossiers à sauvegarder. Les sous-dossiers sont inclus automatiquement.',
-    'Wskaż główny folder kopii (ten, który wybrałeś jako cel), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
-        'Indiquez le dossier principal de la sauvegarde (celui que vous avez choisi comme destination), et non un dossier daté isolé. Le programme lira lui-même la table des matières de la sauvegarde.',
     'Wskaż katalog docelowy kopii.':
         'Indiquez le dossier de destination de la sauvegarde.',
     'Wskaż katalog docelowy.':
@@ -902,8 +900,6 @@ TEXTS: dict[str, str] = {
         'Passe à l’étape suivante',
     'Przechodzi do pełnego okna programu':
         'Ouvre la fenêtre complète du programme',
-    'Sam wskażesz, co ma trafić do kopii.':
-        'Vous choisissez vous-même ce qui entre dans la sauvegarde.',
     'System plików: {filesystem}, klaster {cluster}':
         'Système de fichiers\xa0: {filesystem}, cluster de {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
@@ -982,8 +978,6 @@ TEXTS: dict[str, str] = {
         'restauration d’essai',
     '(brak zapisanych szablonów)':
         '(aucun modèle enregistré)',
-    'Bez tego kopia planowa ruszy dopiero wtedy, gdy sam otworzysz program.':
-        'Sans cela, une sauvegarde planifiée ne démarre que lorsque vous ouvrez vous-même le programme.',
     'Codziennie o godzinie':
         'Chaque jour à heure fixe',
     'Codziennie o wybranej godzinie (zalecane)':
@@ -1034,8 +1028,6 @@ TEXTS: dict[str, str] = {
         'Les sauvegardes planifiées s’exécuteront à l’heure. Pour quitter le programme, utilisez le menu de l’icône près de l’horloge.',
     'Kopię uruchamiasz przyciskiem. Najprostsze, ale łatwo o niej zapomnieć.':
         'Vous lancez la sauvegarde avec un bouton. Le plus simple, mais on l’oublie facilement.',
-    'Kopię uruchamiasz sam — przyciskiem w programie albo z menu ikony przy zegarze.':
-        'Vous lancez vous-même la sauvegarde — avec le bouton du programme ou depuis le menu de l’icône près de l’horloge.',
     'Następna kopia: {when}. Jeśli komputer będzie wtedy wyłączony, kopia ruszy po jego włączeniu.':
         'Prochaine sauvegarde\xa0: {when}. Si l’ordinateur est éteint à ce moment-là, la sauvegarde démarrera dès qu’il sera rallumé.',
     'Nie udało się zmienić startu przy logowaniu — szczegóły w dzienniku.':
@@ -1070,8 +1062,6 @@ TEXTS: dict[str, str] = {
         'Lancer le programme en arrière-plan à l’ouverture de session Windows',
     'Wstrzymaj kopie planowe':
         'Suspendre les sauvegardes planifiées',
-    'Zakończ':
-        'Quitter',
     'Zamknięcie okna chowa je, a harmonogram pilnuje terminów. Program zamkniesz z menu ikony przy zegarze.':
         'Fermer la fenêtre la masque, et la planification veille aux échéances. Pour quitter le programme, utilisez le menu de l’icône près de l’horloge.',
     'Zrób kopię teraz':
@@ -1590,8 +1580,6 @@ TEXTS: dict[str, str] = {
         'en attente de connexion à Sigelith',
     'Dowód, że kopia w tym kształcie istniała danego dnia (podpis Ed25519, kotwica\nw Bitcoinie). Do sigelith.org trafia wyłącznie suma kontrolna spisu wersji —\nżadne nazwy plików ani ich treść.':
         'La preuve que la sauvegarde existait sous cette forme à une date donnée (signature Ed25519,\nancrage Bitcoin). Seule l’empreinte de la liste des fichiers de la version part vers sigelith.org —\naucun nom de fichier, aucun contenu.',
-    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy sam włączysz kopię poza domem albo znaczniki czasu Sigelith.':
-        'Des sauvegardes de vos dossiers sur un disque externe, avec historique des versions et chiffrement. Tout se passe sur votre ordinateur, sans compte et sans télémétrie. Le programme ne se connecte à internet que si vous activez vous-même la copie hors site ou les horodatages Sigelith.',
     'Bez dokumentu: {count} {stamps} — plik zmienił się po stemplu albo zniknął i nie ma go w żadnej wersji tej kopii ({names}). Sam dowód jest zachowany.':
         'Sans document\xa0: {count} {stamps} — le fichier a changé après l’horodatage ou a disparu, et il ne figure dans aucune version de cette sauvegarde ({names}). La preuve elle-même est conservée.',
     'Brak pliku dowodu albo dowód jest zaszyfrowany.':
@@ -1884,4 +1872,771 @@ TEXTS: dict[str, str] = {
         'restauration',
     'Nowa kopia krok po kroku':
         'Nouvelle sauvegarde étape par étape',
+    # płyty archiwalne (disc/export.py)
+    'Spis wersji nie zgadza się z jej pieczęcią, więc z tej wersji nie da się przygotować płyty. Sprawdź wersję audytem treści.':
+        'La liste des fichiers de la version ne correspond pas à son sceau, donc aucun disque ne peut être préparé à partir de cette version. Vérifiez la version avec un audit du contenu.',
+    'W kopii brakuje plików ze spisu wersji: {files}':
+        'Des fichiers de la liste de la version manquent dans la sauvegarde\xa0: {files}',
+    'Folder na zawartość płyty nie jest pusty: {path}':
+        'Le dossier destiné au contenu du disque n’est pas vide\xa0: {path}',
+    'Płyta: zapisywanie plików…':
+        'Disque\xa0: écriture des fichiers…',
+    'Płyta: pieczęć, opis i sumy kontrolne…':
+        'Disque\xa0: sceau, description et sommes de contrôle…',
+    'Tych plików nie da się odtworzyć z kopii w postaci zgodnej ze spisem wersji: {files}':
+        'Ces fichiers ne peuvent pas être restaurés depuis la sauvegarde sous une forme conforme à la liste de la version\xa0: {files}',
+    # płyty archiwalne: PAR2 (disc/par2.py, disc/export.py)
+    'Ścieżka folderu na zawartość płyty jest za długa ({length} znaków) — wybierz folder bliżej katalogu głównego dysku.':
+        'Le chemin du dossier destiné au contenu du disque est trop long ({length} caractères) — choisissez un dossier plus proche de la racine du lecteur.',
+    'Płyta: dane naprawcze PAR2, zestaw {number} z {count}…':
+        'Disque\xa0: données de récupération PAR2, jeu {number} sur {count}…',
+    'Płyta: sprawdzanie danych naprawczych, zestaw {number} z {count}…':
+        'Disque\xa0: vérification avec les données de récupération, jeu {number} sur {count}…',
+    'Płyta: naprawa z danych naprawczych, zestaw {number} z {count}…':
+        'Disque\xa0: réparation avec les données de récupération, jeu {number} sur {count}…',
+    'Nie udało się utworzyć danych naprawczych PAR2: {error}':
+        'Impossible de créer les données de récupération PAR2\xa0: {error}',
+    # płyty archiwalne: obraz płyty (disc/image.py)
+    'Nazwy za długie dla płyty (najwyżej {limit} znaków w jednej nazwie): {files}':
+        'Noms trop longs pour un disque (au plus {limit} caractères par nom)\xa0: {files}',
+    'Płyta: obraz płyty (UDF)…':
+        'Disque\xa0: image du disque (UDF)…',
+    'Windows nie zbudował obrazu płyty: {error}':
+        'Windows n’a pas pu créer l’image du disque\xa0: {error}',
+    'Zawartość nie mieści się na płycie: {need} MB, a płyta mieści {capacity} MB.':
+        'Le contenu ne tient pas sur le disque\xa0: {need}\xa0Mo, alors que le disque en contient {capacity}\xa0Mo.',
+    'Windows nie zamontował obrazu płyty.':
+        'Windows n’a pas pu monter l’image du disque.',
+    # płyty archiwalne: sprawdzanie płyty i ścieżki (disc/verify.py, disc/export.py)
+    'Sprawdzanie płyty przerwane.':
+        'Vérification du disque interrompue.',
+    'pliki spoza spisu sum: {files}':
+        'fichiers absents de la liste des sommes\xa0: {files}',
+    'spis sum różni się od zapisanego w rejestrze płyt':
+        'la liste des sommes diffère de celle du registre des disques',
+    'Płyta {label} ma problemy — {details}.':
+        'Le disque {label} présente des problèmes — {details}.',
+    'Płyta {label} jest cała: wszystkie pliki zgodne z sumami ({count}).':
+        'Le disque {label} est intact\xa0: tous les fichiers correspondent à leurs sommes ({count}).',
+    'To nie jest płyta archiwalna Sigelith Backup (brak opisu {name}).':
+        'Ce n’est pas un disque d’archive Sigelith Backup (description {name} absente).',
+    'Spis sum na płycie jest nieczytelny: {error}':
+        'La liste des sommes du disque est illisible\xa0: {error}',
+    'Płyta: sprawdzanie plików…':
+        'Disque\xa0: vérification des fichiers…',
+    'Płyta: sprawdzanie pieczęci…':
+        'Disque\xa0: vérification du sceau…',
+    'Brak plików pieczęci na płycie: {error}':
+        'Des fichiers du sceau manquent sur le disque\xa0: {error}',
+    'Spis wersji na płycie ma nieznany format.':
+        'La liste des fichiers de la version sur le disque a un format inconnu.',
+    'Pieczęć na płycie nie zgadza się ze spisem plików.':
+        'Le sceau du disque ne correspond pas à la liste des fichiers.',
+    'Potwierdzenie Sigelith na płycie się nie sprawdza: {problems}':
+        'La confirmation Sigelith du disque n’est pas valide\xa0: {problems}',
+    'Pliki na płycie różnią się od oznakowanego spisu: {files}':
+        'Des fichiers du disque diffèrent de la liste horodatée\xa0: {files}',
+    'Dowody plików na płycie nie prowadzą do korzenia pieczęci: {files}':
+        'Les preuves de fichier du disque ne mènent pas à la racine du sceau\xa0: {files}',
+    'Spis wersji zawiera ścieżki niedozwolone na płycie: {files}':
+        'La liste des fichiers de la version contient des chemins interdits sur un disque\xa0: {files}',
+    # płyty archiwalne: ścieżki z obcej płyty (disc/verify.py)
+    'ścieżki niedozwolone: {files}':
+        'chemins interdits\xa0: {files}',
+    # płyty archiwalne: poprawki po przeglądzie poprawności (disc/par2.py, disc/export.py)
+    'PAR2 objął {done} z {count} plików zestawu — dane naprawcze byłyby niepełne.':
+        'PAR2 a couvert {done} fichiers sur {count} du jeu — les données de récupération seraient incomplètes.',
+    'Nie udało się uruchomić programu par2: {error}':
+        'Impossible de lancer le programme par2\xa0: {error}',
+    'Za mało miejsca na dysku z folderem płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        'Espace insuffisant sur le lecteur du dossier du disque\xa0: environ {need}\xa0Go nécessaires, {free}\xa0Go libres.',
+    'Zapis w folderze płyty się nie udał: {error}':
+        'L’écriture dans le dossier du disque a échoué\xa0: {error}',
+    'Nie znam rozmiaru części plików — podaj hasło kopii, żeby policzyć miejsce na płycie.':
+        'La taille de certains fichiers est inconnue — saisissez le mot de passe de la sauvegarde pour calculer l’espace sur le disque.',
+    # płyty archiwalne: poprawki po przeglądzie stabilności (disc/par2.py, disc/export.py)
+    'par2 zakończył się błędem (kod {code}): {error}':
+        'par2 s’est terminé par une erreur (code {code})\xa0: {error}',
+    'Tych plików z kopii nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        'Ces fichiers de la sauvegarde ne peuvent pas être lus pour l’instant, car un autre programme les a ouverts\xa0: {files}. Fermez ce programme et réessayez.',
+    # silnik kopii: nazwa pliku z niesparowanym znakiem zastępczym UTF-16 (snapshot.py, engine.py)
+    'Tych plików nie ma w kopii, bo ich nazwy zawierają uszkodzony znak, którego kopia nie zapisze: {files}. Zmień ich nazwy, a trafią do następnej kopii.':
+        'Ces fichiers ne sont pas dans la sauvegarde, car leur nom contient un caractère endommagé que la sauvegarde ne peut pas enregistrer\xa0: {files}. Renommez-les et ils entreront dans la prochaine sauvegarde.',
+    # płyty archiwalne, etap 4b: podpisy „2 z 3” (disc/export.py, disc/verify.py); słowa jak na stronie Sigelith
+    'Podpisów strażników dziennika nie udało się pobrać ({error}) — płyta ma pieczęć bez nich.':
+        'Impossible de télécharger les signatures des cosignataires du journal ({error}) — le disque porte le sceau sans elles.',
+    'UWAGA: część podpisów pod stempel pobranych z Sigelith się nie zgadza ({names}) — na płytę trafiły tylko zgodne. Sprawdź stempel na stronie {page}':
+        'ATTENTION\xa0: une partie des signatures de l’horodatage téléchargées depuis Sigelith ne concorde pas ({names}) — seules les signatures concordantes vont sur le disque. Vérifiez l’horodatage sur {page}',
+    'Stempel ma na razie {valid} z 3 podpisów — strażnicy dziennika podpisują go zwykle w ciągu minuty. Płytę można przygotować ponownie później.':
+        'Signatures de l’horodatage pour l’instant\xa0: {valid} sur 3 — les cosignataires du journal le signent généralement en une minute. Vous pourrez préparer le disque à nouveau plus tard.',
+    'Podpisy strażników dziennika na płycie nie dotyczą tej pieczęci.':
+        'Les signatures des cosignataires du journal sur le disque ne concernent pas ce sceau.',
+    'Podpisy pod stempel zapisane na płycie się nie zgadzają: {names}.':
+        'Les signatures de l’horodatage enregistrées sur le disque ne concordent pas\xa0: {names}.',
+    # płyty archiwalne, etap 5: płyta szyfrowana age (disc/encryption.py, disc/verify.py)
+    'Podaj hasło płyty — bez niego nikt, także Ty, nie odczyta płyty.':
+        'Saisissez le mot de passe du disque — sans lui, personne, pas même vous, ne pourra le lire.',
+    'Hasło płyty powinno mieć co najmniej {count} znaków — płyta leży latami poza Twoją kontrolą.':
+        'Le mot de passe du disque doit comporter au moins {count} caractères — le disque restera des années hors de votre contrôle.',
+    'W haśle płyty używaj tylko znaków z angielskiej klawiatury, bez polskich liter i bez spacji na początku i końcu — po latach wpiszesz je na każdym komputerze.':
+        'N’utilisez dans le mot de passe du disque que des caractères d’un clavier anglais — sans accents ni espaces au début ou à la fin — afin de pouvoir le saisir sur n’importe quel ordinateur dans des années.',
+    'Na płycie brakuje klucza płyty ({name}): {error}':
+        'La clé du disque ({name}) est absente du disque\xa0: {error}',
+    'Hasło płyty się nie zgadza.':
+        'Le mot de passe du disque ne correspond pas.',
+    'Klucz płyty ({name}) jest uszkodzony: {error}':
+        'La clé du disque ({name}) est endommagée\xa0: {error}',
+    'Treść płyty szyfrowanej sprawdzisz po podaniu hasła płyty.':
+        'Vous pourrez vérifier le contenu du disque chiffré après avoir saisi son mot de passe.',
+    # płyty archiwalne, etap 6: archiwum ad hoc (disc/archive.py, disc/export.py, engine.py)
+    'Archiwum „{name}” ma już pełną pieczęć — można je nagrać na płytę.':
+        'L’archive «\xa0{name}\xa0» a maintenant un sceau complet — elle peut être gravée sur un disque.',
+    'Archiwum: liczenie sum kontrolnych…':
+        'Archive\xa0: calcul des sommes de contrôle…',
+    'Archiwum: wyszukiwanie plików…':
+        'Archive\xa0: recherche des fichiers…',
+    'Archiwum: znakowanie czasem Sigelith (wysyłana jest tylko suma kontrolna)…':
+        'Archive\xa0: horodatage avec Sigelith (seule une somme de contrôle est envoyée)…',
+    'Nazwa archiwum jest za długa (najwyżej {count} znaków).':
+        'Le nom de l’archive est trop long ({count} caractères au maximum).',
+    'Nie ma takiego pliku ani folderu: {path}':
+        'Ce fichier ou dossier n’existe pas\xa0: {path}',
+    'Nie wskazano plików ani folderów do archiwum.':
+        'Aucun fichier ni dossier n’a été choisi pour l’archive.',
+    'Opis archiwum jest nieczytelny: {error}':
+        'La description de l’archive est illisible\xa0: {error}',
+    'Pieczęć archiwum się nie potwierdza: {problems}':
+        'Le sceau de l’archive ne se vérifie pas\xa0: {problems}',
+    'Spis archiwum nie zgadza się z jego pieczęcią — z tego archiwum nie da się przygotować płyty.':
+        'La liste des fichiers de l’archive ne correspond pas à son sceau — impossible de préparer un disque à partir de cette archive.',
+    'Te pliki zmieniły się od utworzenia archiwum: {files}.':
+        'Ces fichiers ont changé depuis la création de l’archive\xa0: {files}.',
+    'Tych plików nie da się odczytać: {files}':
+        'Ces fichiers ne peuvent pas être lus\xa0: {files}',
+    'Tych plików nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        'Ces fichiers ne peuvent pas être lus pour l’instant, car un autre programme les a ouverts\xa0: {files}. Fermez ce programme et réessayez.',
+    'Tych plików nie ma już tam, gdzie były przy tworzeniu archiwum: {files}.':
+        'Ces fichiers ne sont plus là où ils étaient à la création de l’archive\xa0: {files}.',
+    'Tych plików nie ma w archiwum, bo ich nazwy zawierają uszkodzony znak: {files}. Zmień ich nazwy i utwórz archiwum ponownie.':
+        'Ces fichiers ne sont pas dans l’archive, car leur nom contient un caractère endommagé\xa0: {files}. Renommez-les et créez l’archive à nouveau.',
+    'Utwórz nowe archiwum z obecnych plików.':
+        'Créez une nouvelle archive à partir des fichiers actuels.',
+    'W wybranych folderach są nowe pliki, których to archiwum nie obejmuje: {files}':
+        'Les dossiers choisis contiennent de nouveaux fichiers que cette archive n’inclut pas\xa0: {files}',
+    'W wybranych miejscach nie ma żadnych plików.':
+        'Il n’y a aucun fichier aux emplacements choisis.',
+    'Wybrane miejsca zachodzą na siebie: {paths}':
+        'Les emplacements choisis se chevauchent\xa0: {paths}',
+    # płyty archiwalne, etap 7: zestawy kilku płyt i części dużych plików (disc/sets.py, disc/export.py)
+    'Te pliki są większe niż płyta, a ich nazwa albo ścieżka jest za długa albo niedozwolona na płycie, więc nie da się ich podzielić na części: {files}. Wybierz pliki bez nich.':
+        'Ces fichiers sont plus grands qu’un disque et leur nom ou leur chemin est trop long ou interdit sur un disque, ils ne peuvent donc pas être divisés en parties\xa0: {files}. Choisissez les fichiers sans eux.',
+    'Te pliki zmieniły się od zapisu poprzedniej płyty zestawu, więc ich części nie złożyłyby się w całość: {files}. Przygotuj zestaw od nowa.':
+        'Ces fichiers ont changé depuis l’écriture du disque précédent du jeu, leurs parties ne formeraient donc plus un tout\xa0: {files}. Préparez le jeu à nouveau.',
+    'Na płycie tej pojemności nie zmieszczą się nawet opis płyty, pieczęć i narzędzia.':
+        'Un disque de cette capacité ne peut même pas contenir la description du disque, le sceau et les outils.',
+    # płyty archiwalne, etap 8: przywracanie z płyty i dowód pliku (disc/restore.py)
+    'Płyta jest zaszyfrowana — podaj hasło płyty.':
+        'Le disque est chiffré — saisissez le mot de passe du disque.',
+    'Część dowodów plików na płycie nie prowadzi do pieczęci ({count}) — te pliki przywrócę bez porównania z pieczęcią. Sprawdź płytę.':
+        'Certaines preuves de fichier du disque ne mènent pas au sceau ({count}) — ces fichiers seront restaurés sans comparaison avec le sceau. Vérifiez le disque.',
+    'Płyta zawiera ścieżki niedozwolone — tych plików nie przywrócę: {files}':
+        'Le disque contient des chemins interdits — ces fichiers ne seront pas restaurés\xa0: {files}',
+    'Archiwum {name} na płycie jest nieczytelne: {error}':
+        'L’archive {name} du disque est illisible\xa0: {error}',
+    'Ta płyta nie ma dowodów pojedynczych plików (płyta bez pieczęci albo z kopii sprzed wersji 3.0).':
+        'Ce disque n’a pas de preuves pour les fichiers individuels (disque sans sceau ou issu d’une sauvegarde antérieure à la version 3.0).',
+    'Oświadczenie pieczęci na płycie nie zgadza się z pieczęcią płyty.':
+        'La déclaration du sceau du disque ne correspond pas au sceau du disque.',
+    'Gdy nagrywano płytę, pieczęć nie miała jeszcze podpisu tygodnia — pełny dowód pobierzesz po skrócie pieczęci: {page}':
+        'Lors de la gravure du disque, le sceau n’avait pas encore la signature hebdomadaire — obtenez la preuve complète grâce à l’empreinte du sceau\xa0: {page}',
+    'Dowód pliku z płyty się nie sprawdza: {problems}':
+        'La preuve de fichier du disque ne se vérifie pas\xa0: {problems}',
+    'Tego pliku nie ma w dowodach plików tej płyty: {file}':
+        'Ce fichier ne figure pas parmi les preuves de fichier de ce disque\xa0: {file}',
+    'Ta płyta nie należy do zestawu {set} — włóż płytę z tego zestawu.':
+        'Ce disque n’appartient pas au jeu {set} — insérez un disque de ce jeu.',
+    '{file}: brak w archiwum {archive} na płycie':
+        '{file}\xa0: absent de l’archive {archive} du disque',
+    '{file}: część {number} nieczytelna: {error}':
+        '{file}\xa0: la partie {number} est illisible\xa0: {error}',
+    '{file}: część {number} ma inny rozmiar niż w opisie płyty.':
+        '{file}\xa0: la partie {number} n’a pas la taille indiquée dans la description du disque.',
+    'Treść pliku z płyty nie zgadza się z pieczęcią — plik jest uszkodzony albo podmieniony. Sprawdź płytę i napraw ją danymi naprawczymi PAR2.':
+        'Le contenu du fichier du disque ne correspond pas au sceau — le fichier est endommagé ou a été remplacé. Vérifiez le disque et réparez-le avec les données de récupération PAR2.',
+    # płyty archiwalne, etap 8: plik z dowodów, którego nie ma na płycie (disc/restore.py)
+    'Tych plików z dowodów nie ma na płycie: {files}. Sprawdź płytę.':
+        'Ces fichiers des preuves de fichier ne sont pas sur le disque\xa0: {files}. Vérifiez le disque.',
+    # płyty archiwalne, etap 9: nagrywanie przez IMAPI2 (disc/burn.py, disc/image.py)
+    'Płyta: przygotowanie napędu…':
+        'Disque\xa0: préparation du lecteur…',
+    'Płyta: nagrywanie…':
+        'Disque\xa0: gravure…',
+    'Płyta: zamykanie płyty…':
+        'Disque\xa0: fermeture du disque…',
+    'W napędzie nie ma płyty.':
+        'Il n’y a pas de disque dans le lecteur.',
+    'Napęd nie obsługuje tej płyty.':
+        'Le lecteur ne prend pas en charge ce disque.',
+    'Płyta jest włożona odwrotnie.':
+        'Le disque est inséré à l’envers.',
+    'Płyta jeszcze się nie przygotowała — spróbuj za chwilę.':
+        'Le disque n’est pas encore prêt — réessayez dans un instant.',
+    'Napęd jest zajęty przez inny program.':
+        'Le lecteur est utilisé par un autre programme.',
+    'Płyta jest zabezpieczona przed zapisem.':
+        'Le disque est protégé en écriture.',
+    'Napęd nie odpowiedział w wyznaczonym czasie.':
+        'Le lecteur n’a pas répondu à temps.',
+    'Tej płyty nie da się nagrać w tym napędzie.':
+        'Ce disque ne peut pas être gravé dans ce lecteur.',
+    'Obraz nie zmieści się na tej płycie.':
+        'L’image ne tiendra pas sur ce disque.',
+    'Płyta nie jest pusta.':
+        'Le disque n’est pas vierge.',
+    'Windows nie nagrywa płyt z danymi w tym napędzie.':
+        'Windows ne peut pas graver de disques de données dans ce lecteur.',
+    'W napędzie nie ma płyty — włóż czystą płytę.':
+        'Il n’y a pas de disque dans le lecteur — insérez un disque vierge.',
+    'Napęd zgłasza, że płyta jest uszkodzona albo nieobsługiwana.':
+        'Le lecteur signale que le disque est endommagé ou non pris en charge.',
+    'Płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę, jedną zamkniętą sesją.':
+        'Le disque n’est pas vierge — l’archive n’est gravée que sur un disque vierge, en une seule session fermée.',
+    'To płyta wielokrotnego zapisu — archiwum na niej da się nadpisać albo skasować. Na archiwum lepsza jest płyta jednokrotnego zapisu, najlepiej M-DISC.':
+        'C’est un disque réinscriptible — une archive dessus peut être écrasée ou effacée. Pour une archive, un disque à écriture unique est préférable, idéalement M-DISC.',
+    'Płytę BD-R XL odczytają tylko napędy BDXL — starsze napędy Blu-ray już nie.':
+        'Un disque BD-R XL n’est lisible que par les lecteurs BDXL — les lecteurs Blu-ray plus anciens ne le lisent pas.',
+    'Napęd jest zajęty przez inny program ({owner}) — zamknij go i spróbuj ponownie.':
+        'Le lecteur est utilisé par un autre programme ({owner}) — fermez-le et réessayez.',
+    'Na tej płycie ({name}) nie nagramy archiwum — włóż czystą płytę DVD±R albo BD-R.':
+        'L’archive ne peut pas être gravée sur ce disque ({name}) — insérez un disque DVD±R ou BD-R vierge.',
+    'Obraz ({need} MB) nie zmieści się na tej płycie (wolne {free} MB).':
+        'L’image ({need}\xa0Mo) ne tiendra pas sur ce disque ({free}\xa0Mo libres).',
+    'Obraz płyty nie przeszedł sprawdzenia — nie nagram go: {details}':
+        'L’image du disque n’a pas réussi la vérification — elle ne sera pas gravée\xa0: {details}',
+    'Napęd nie odpowiada: {error}':
+        'Le lecteur ne répond pas\xa0: {error}',
+    'Nie udało się otworzyć obrazu płyty: {error}':
+        'Impossible d’ouvrir l’image du disque\xa0: {error}',
+    'Płyta {label} nie pojawiła się w napędzie — włóż ją i spróbuj ponownie.':
+        'Le disque {label} n’est pas apparu dans le lecteur — insérez-le et réessayez.',
+    'Nagrywanie się nie udało: {error}':
+        'La gravure a échoué\xa0: {error}',
+    'Za mało miejsca na dysku na obraz płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        'Pas assez d’espace sur le disque pour l’image du disque\xa0: environ {need}\xa0Go nécessaires, {free}\xa0Go libres.',
+    # płyty archiwalne, etap 10a: okno „Płyty archiwalne” (ui/disc_dialog.py)
+    'Płyty archiwalne…':
+        'Disques d’archive…',
+    'Rejestr płyt archiwalnych: co jest na której płycie, gdzie leży i kiedy ją sprawdzić':
+        'Registre des disques d’archive\xa0: ce que contient chaque disque, où il se trouve et quand le vérifier',
+    'Płyty archiwalne':
+        'Disques d’archive',
+    'Etykieta':
+        'Étiquette',
+    'Nagrana':
+        'Gravé',
+    'Nośnik':
+        'Support',
+    'Zawartość':
+        'Contenu',
+    'Pieczęć':
+        'Sceau',
+    'Miejsce':
+        'Emplacement',
+    'Następne sprawdzenie':
+        'Prochaine vérification',
+    'pełna':
+        'complet',
+    'czeka na Bitcoin':
+        'en attente de Bitcoin',
+    'czeka na podpis tygodnia':
+        'en attente de la signature hebdomadaire',
+    'czeka na Sigelith':
+        'en attente de Sigelith',
+    'Zatrzymuje sprawdzanie — płyta zostaje nietknięta':
+        'Arrête la vérification — le disque reste intact',
+    'Inny folder (kopia płyty na dysku)…':
+        'Autre dossier (copie du disque sur un lecteur)…',
+    'Płyta:':
+        'Disque\xa0:',
+    'Rejestr płyt leży tylko na tym komputerze i w katalogach kopii — do Sigelith nie trafia z niego nic. Płytę sprawdzaj co dwa lata: program przeczyta każdy plik, sprawdzi sumy i pieczęć, a wynik zapisze tutaj.':
+        'Le registre des disques reste uniquement sur cet ordinateur et dans les dossiers de sauvegarde — rien n’en est envoyé à Sigelith. Vérifiez chaque disque tous les deux ans\xa0: le programme lira chaque fichier, vérifiera les sommes et le sceau et enregistrera le résultat ici.',
+    'Płyty z rejestru — zaznacz płytę, żeby zobaczyć szczegóły':
+        'Disques du registre — sélectionnez un disque pour voir ses détails',
+    'Szukaj pliku na płytach — część nazwy albo ścieżki':
+        'Rechercher un fichier sur les disques — partie du nom ou du chemin',
+    'Pokazuje, na której płycie leży plik — według list plików w rejestrze':
+        'Indique sur quel disque se trouve un fichier — d’après les listes de fichiers du registre',
+    'Sprawdź płytę…':
+        'Vérifier le disque…',
+    'Czyta każdy plik płyty i sprawdza sumy, pieczęć i dowody plików; wynik trafia do rejestru':
+        'Lit chaque fichier du disque et vérifie les sommes, le sceau et les preuves des fichiers\xa0; le résultat est inscrit au registre',
+    'Wczytaj rejestr…':
+        'Charger le registre…',
+    'Dołącza rejestr z płyty (folder „catalog”) albo z katalogu kopii — np. na nowym komputerze':
+        'Ajoute le registre d’un disque (dossier «\xa0catalog\xa0») ou d’un dossier de sauvegarde — par exemple sur un nouvel ordinateur',
+    'Miejsce przechowywania…':
+        'Lieu de conservation…',
+    'Zapisuje, gdzie leży zaznaczona płyta':
+        'Enregistre où se trouve le disque sélectionné',
+    'Zamyka okno':
+        'Ferme la fenêtre',
+    'Czas sprawdzić płyty (co dwa lata): {labels}.':
+        'Il est temps de vérifier ces disques (tous les deux ans)\xa0: {labels}.',
+    'Zaznacz płytę, żeby zobaczyć szczegóły.':
+        'Sélectionnez un disque pour voir ses détails.',
+    'W rejestrze nie ma jeszcze płyt — pojawią się tu po nagraniu albo po wczytaniu rejestru z płyty.':
+        'Le registre ne contient encore aucun disque — ils apparaîtront ici après la gravure ou après le chargement du registre depuis un disque.',
+    'Płyta {label} (nr {number}), nagrana {date} UTC.':
+        'Disque {label} (n°\xa0{number}), gravé le {date} UTC.',
+    'Płyta {disc} z {discs} zestawu {set}.':
+        'Disque {disc} sur {discs} du jeu {set}.',
+    'Źródło: archiwum „{name}”.':
+        'Source\xa0: l’archive «\xa0{name}\xa0».',
+    'Źródło: wersja kopii {version}.':
+        'Source\xa0: version de sauvegarde {version}.',
+    'SHA-256 obrazu płyty: {sha}':
+        'SHA-256 de l’image du disque\xa0: {sha}',
+    'Sprawdzenie {date}: {summary}':
+        'Vérification du {date}\xa0: {summary}',
+    '(część {part})':
+        '(partie {part})',
+    'Na płytach z rejestru nie ma takiego pliku.':
+        'Aucun fichier de ce nom sur les disques du registre.',
+    'Sprawdź płytę':
+        'Vérifier le disque',
+    'Hasło płyty':
+        'Mot de passe du disque',
+    'Płyta {label} jest zaszyfrowana. Bez hasła sprawdzę, czy pliki są nienaruszone, a z hasłem także, czy ich treść zgadza się z pieczęcią.':
+        'Le disque {label} est chiffré. Sans le mot de passe, je vérifierai que les fichiers sont intacts\xa0; avec lui, aussi que leur contenu correspond au sceau.',
+    'Sprawdzanie płyty {label}…':
+        'Vérification du disque {label}…',
+    'Wczytaj rejestr':
+        'Charger le registre',
+    'Wskaż płytę, jej folder „catalog” albo katalog kopii':
+        'Indiquez un disque, son dossier «\xa0catalog\xa0» ou un dossier de sauvegarde',
+    'Rejestr wczytany — nowych płyt: {count}.':
+        'Registre chargé — nouveaux disques\xa0: {count}.',
+    'Miejsce przechowywania':
+        'Lieu de conservation',
+    'Gdzie leży płyta {label}? Np. szafa w biurze, sejf u rodziców.':
+        'Où se trouve le disque {label}\xa0? Par exemple\xa0: armoire du bureau, coffre-fort chez vos parents.',
+    'Nie ma tu rejestru płyt — wskaż płytę, jej folder „catalog” albo katalog kopii.':
+        'Il n’y a pas de registre des disques ici — indiquez un disque, son dossier «\xa0catalog\xa0» ou un dossier de sauvegarde.',
+    'Rejestr na tej płycie jest zaszyfrowany — podaj hasło płyty.':
+        'Le registre de ce disque est chiffré — saisissez le mot de passe du disque.',
+    'Listy plików płyt w tym katalogu kopii są zaszyfrowane — podaj hasło kopii.':
+        'Les listes de fichiers des disques dans ce dossier de sauvegarde sont chiffrées — saisissez le mot de passe de la sauvegarde.',
+    'zestaw {disc}/{discs}':
+        'jeu {disc}/{discs}',
+    # płyty archiwalne, etap 10a: płyta spoza rejestru dopisana z niej samej
+    'Tej płyty nie ma w rejestrze. Dopisać ją na podstawie danych z płyty — razem z wcześniejszymi płytami z jej katalogu?':
+        'Ce disque n’est pas dans le registre. L’ajouter à partir des données du disque — avec les disques précédents de son catalogue\xa0?',
+    'Listę plików płyty szyfrowanej odczytam dopiero z hasłem płyty.':
+        'Je ne peux lire la liste des fichiers d’un disque chiffré qu’avec le mot de passe du disque.',
+    'Płyta {label} jest już w rejestrze — razem z wynikiem sprawdzenia.':
+        'Le disque {label} est maintenant dans le registre — avec le résultat de la vérification.',
+    'Opis płyty {label} jest niepełny — płyty nie da się dopisać do rejestru.':
+        'La description du disque {label} est incomplète — impossible d’ajouter le disque au registre.',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — źródło, płyta, plan
+    'Nagraj płytę archiwalną':
+        'Graver un disque d’archive',
+    'Nagraj płytę…':
+        'Graver le disque…',
+    'Kreator: wersja kopii albo archiwum → płyta albo zestaw płyt, sprawdzenie i wpis do rejestru':
+        'Assistant\xa0: version de sauvegarde ou archive → disque ou jeu de disques, vérification et inscription au registre',
+    'Co nagrać?':
+        'Que graver\xa0?',
+    'Krok 1 z 4 — źródło płyty':
+        'Étape 1 sur 4 — source du disque',
+    'Wersja kopii':
+        'Version de sauvegarde',
+    'Archiwum wybranych plików i folderów':
+        'Archive de fichiers et dossiers choisis',
+    'Nowe archiwum…':
+        'Nouvelle archive…',
+    'Nowe archiwum':
+        'Nouvelle archive',
+    'Spis, oświadczenie i znacznik czasu Sigelith dla wybranych plików — potem nagrasz je na płytę':
+        'Liste, déclaration et horodatage Sigelith pour les fichiers choisis — vous pourrez ensuite les graver sur un disque',
+    'Wersje kopii pokażą się, gdy na stronie „Przywracanie” wskażesz folder kopii.':
+        'Les versions de sauvegarde apparaîtront dès que vous indiquerez le dossier de la sauvegarde sur la page «\xa0Restauration\xa0».',
+    'Przypomnij, gdy pieczęć będzie pełna':
+        'Me le rappeler quand le sceau sera complet',
+    'Foldery do nagrania — odznacz te, których nie chcesz na płycie:':
+        'Dossiers à graver — décochez ceux que vous ne voulez pas sur le disque\xa0:',
+    'Wybierz wersję kopii albo utwórz archiwum przyciskiem „Nowe archiwum…”.':
+        'Choisissez une version de sauvegarde ou créez une archive avec «\xa0Nouvelle archive…\xa0».',
+    'Wczytywanie źródła…':
+        'Chargement de la source…',
+    '(tylko pliki wprost w tym folderze)':
+        '(uniquement les fichiers directement dans ce dossier)',
+    'Źródło bez pieczęci — płyta będzie miała tylko sumy kontrolne plików.':
+        'La source n’a pas de sceau — le disque n’aura que les sommes de contrôle des fichiers.',
+    'Pieczęć pełna (podpis tygodnia i kotwica w Bitcoinie) — trafi na płytę w całości.':
+        'Le sceau est complet (signature hebdomadaire et ancrage Bitcoin) — il sera gravé en entier sur le disque.',
+    'Pieczęć czeka jeszcze na podpis tygodnia (po zamknięciu tygodnia w Sigelith).':
+        'Le sceau attend encore la signature hebdomadaire (après la clôture de la semaine dans Sigelith).',
+    'Pieczęć czeka jeszcze na zapis w Sigelith.':
+        'Le sceau attend encore son inscription dans Sigelith.',
+    'Możesz nagrać płytę teraz — README na płycie powie, gdzie znaleźć pełny dowód — albo poczekać, aż pieczęć będzie pełna.':
+        'Vous pouvez graver le disque maintenant — le README du disque indiquera où trouver la preuve complète — ou attendre que le sceau soit complet.',
+    'Przypomnę, gdy pieczęć archiwum „{name}” będzie pełna — wtedy nagrasz je na płytę.':
+        'Je vous préviendrai quand le sceau de l’archive «\xa0{name}\xa0» sera complet — vous pourrez alors la graver sur un disque.',
+    'Tworzenie archiwum…':
+        'Création de l’archive…',
+    'Program policzy sumy wybranych plików i oznakuje ich spis czasem Sigelith — do Sigelith trafia tylko suma kontrolna spisu.':
+        'Le programme calculera les sommes des fichiers choisis et horodatera leur liste avec Sigelith — seule la somme de contrôle de la liste est envoyée à Sigelith.',
+    'Dodaj folder…':
+        'Ajouter un dossier…',
+    'Dodaj pliki…':
+        'Ajouter des fichiers…',
+    'Dodaje folder z całą zawartością':
+        'Ajoute un dossier avec tout son contenu',
+    'Dodaje wybrane pliki':
+        'Ajoute les fichiers choisis',
+    'Usuń z listy':
+        'Retirer de la liste',
+    'Usuwa zaznaczone pozycje z listy':
+        'Retire de la liste les éléments sélectionnés',
+    'Nazwa archiwum, np. Zdjęcia 2019–2025':
+        'Nom de l’archive, par ex. Photos 2019–2025',
+    'Utwórz archiwum':
+        'Créer l’archive',
+    'Liczy sumy plików i znakuje spis czasem Sigelith':
+        'Calcule les sommes des fichiers et horodate la liste avec Sigelith',
+    'Zamyka okno bez tworzenia archiwum':
+        'Ferme la fenêtre sans créer d’archive',
+    'Dodaj co najmniej jeden plik albo folder.':
+        'Ajoutez au moins un fichier ou un dossier.',
+    'Na czym nagrać?':
+        'Graver sur quoi\xa0?',
+    'Krok 2 z 4 — płyta, dane naprawcze i szyfrowanie':
+        'Étape 2 sur 4 — disque, données de récupération et chiffrement',
+    'Nagraj w nagrywarce':
+        'Graver dans le graveur',
+    'Tylko obraz ISO — nagram go później':
+        'Image ISO seulement — je la graverai plus tard',
+    'Sprawdź płytę w napędzie':
+        'Vérifier le disque dans le lecteur',
+    'Odczytuje rodzaj płyty i wolne miejsce — nic nie zapisuje':
+        'Lit le type de disque et l’espace libre — n’écrit rien',
+    'Rodzaj płyty:':
+        'Type de disque\xa0:',
+    'Według niego program liczy miejsce, gdy w napędzie nie ma jeszcze płyty albo przygotowujesz tylko obraz':
+        'Le programme calcule l’espace d’après lui quand il n’y a pas encore de disque dans le lecteur ou que vous ne préparez que l’image',
+    'Płyta M-DISC':
+        'Disque M-DISC',
+    'Zapisuje w rejestrze, że to płyta M-DISC — przeznaczona do przechowywania przez dziesięciolecia':
+        'Indique dans le registre qu’il s’agit d’un M-DISC — conçu pour être conservé des décennies',
+    'Dane naprawcze PAR2:':
+        'Données de récupération PAR2\xa0:',
+    'Ile danych płyty da się odtworzyć, gdy jej część stanie się nieczytelna':
+        'Quelle part du disque peut être reconstruite si une partie devient illisible',
+    'Szyfruj płytę hasłem płyty':
+        'Chiffrer le disque avec un mot de passe du disque',
+    'Pliki na płycie zaszyfrowane (age) — bez hasła nikt ich nie odczyta, także Ty':
+        'Fichiers du disque chiffrés (age) — sans le mot de passe, personne ne pourra les lire, vous compris',
+    'Hasło z generatora (zalecane)':
+        'Mot de passe généré (recommandé)',
+    'Hasło płyty — kreski są jego częścią':
+        'Mot de passe du disque — les tirets en font partie',
+    'Nowe hasło':
+        'Nouveau mot de passe',
+    'Losuje nowe hasło':
+        'Tire un nouveau mot de passe',
+    'Własne hasło':
+        'Mot de passe personnel',
+    'Własne hasło płyty':
+        'Mot de passe personnel du disque',
+    'Zapisz hasło albo po nagraniu wydrukuj kartę płyty — bez hasła nikt nie odczyta płyty. Hasło nie trafia do rejestru.':
+        'Notez le mot de passe ou imprimez la carte du disque après la gravure — sans le mot de passe, personne ne pourra lire le disque. Le mot de passe n’est pas inscrit au registre.',
+    'Nie znaleziono nagrywarki — możesz przygotować obraz ISO i nagrać go później.':
+        'Aucun graveur trouvé — vous pouvez préparer une image ISO et la graver plus tard.',
+    '{kind}: czysta, wolne {size}.':
+        '{kind}\xa0: vierge, {size} libres.',
+    '{kind}: płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę.':
+        '{kind}\xa0: le disque n’est pas vierge — l’archive ne se grave que sur un disque vierge.',
+    'Plan płyt':
+        'Plan des disques',
+    'Krok 3 z 4 — ile płyt i gdzie powstaną obrazy':
+        'Étape 3 sur 4 — combien de disques et où les images sont créées',
+    'Folder roboczy płyt':
+        'Dossier de travail des disques',
+    'Zachowaj obrazy ISO po nagraniu (np. na drugi egzemplarz płyty)':
+        'Conserver les images ISO après la gravure (par ex. pour un second exemplaire du disque)',
+    'Bez tego obraz znika po nagraniu i sprawdzeniu płyty':
+        'Sinon, l’image est supprimée après la gravure et la vérification du disque',
+    'Planowanie płyt…':
+        'Planification des disques…',
+    'Płyt: {count} ({media}). Dane: {size}, {files}.':
+        'Disques\xa0: {count} ({media}). Données\xa0: {size}, {files}.',
+    'Pliki większe niż płyta, podzielone na części: {files}.':
+        'Fichiers plus grands qu’un disque, découpés en parties\xa0: {files}.',
+    'Foldery z mnóstwem drobnych plików, spakowane do archiwów tar: {folders}.':
+        'Dossiers contenant une multitude de petits fichiers, regroupés dans des archives tar\xa0: {folders}.',
+    'Płyta {number}: ok. {size}':
+        'Disque {number}\xa0: environ {size}',
+    'Płyty zestawu nagrywasz po kolei — program poprosi o każdą następną. Zestaw trzeba skończyć w tym oknie.':
+        'Les disques du jeu se gravent l’un après l’autre — le programme demande chaque disque suivant. Le jeu doit être terminé dans cette fenêtre.',
+    'Wskaż folder na zawartość i obrazy płyt.':
+        'Indiquez un dossier pour le contenu et les images des disques.',
+    'Ścieżka folderu jest za długa — wybierz folder bliżej katalogu głównego dysku.':
+        'Le chemin du dossier est trop long — choisissez un dossier plus proche de la racine du lecteur.',
+    'Za mało miejsca na dysku z folderem: potrzeba ok. {need}, wolne {free}.':
+        'Pas assez d’espace sur le lecteur du dossier\xa0: environ {need} nécessaires, {free} libres.',
+    'Sprawdzanie hasła kopii…':
+        'Vérification du mot de passe de la sauvegarde…',
+    'Poprzedni krok':
+        'Étape précédente',
+    'Następny krok':
+        'Étape suivante',
+    'Zatrzymuje bieżący krok (samego zapisu płyty przerwać się nie da)':
+        'Arrête l’étape en cours (la gravure elle-même ne peut pas être interrompue)',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — płyta po płycie, karta płyty
+    'Nagrywanie':
+        'Gravure',
+    'Krok 4 z 4 — płyta po płycie':
+        'Étape 4 sur 4 — disque après disque',
+    'Sprawdza płytę w napędzie i po Twoim potwierdzeniu nagrywa obraz':
+        'Vérifie le disque dans le lecteur et grave l’image après votre confirmation',
+    'Spróbuj ponownie':
+        'Réessayer',
+    'Powtarza krok, który się nie udał':
+        'Répète l’étape qui a échoué',
+    'Następna płyta':
+        'Disque suivant',
+    'Przygotowuje kolejną płytę zestawu':
+        'Prépare le disque suivant du jeu',
+    'Drukuj kartę płyty…':
+        'Imprimer la carte du disque…',
+    'Karta z hasłem płyty — trzymaj ją osobno od płyty':
+        'Carte avec le mot de passe du disque — conservez-la à part du disque',
+    'Zapisz kartę płyty (PDF)…':
+        'Enregistrer la carte du disque (PDF)…',
+    'Plik z hasłem płyty — tajny jak samo hasło':
+        'Fichier contenant le mot de passe du disque — aussi secret que le mot de passe',
+    'Płyta {disc} z {discs} — {label}':
+        'Disque {disc} sur {discs} — {label}',
+    'Program przygotowuje zawartość płyty, obraz ISO i sprawdza obraz — płyta nie jest jeszcze potrzebna.':
+        'Le programme prépare le contenu du disque et l’image ISO, puis vérifie l’image — le disque n’est pas encore nécessaire.',
+    'Płyta {label}: zawartość, obraz ISO i sprawdzenie obrazu…':
+        'Disque {label}\xa0: contenu, image ISO et vérification de l’image…',
+    'Przygotowanie płyty {label}…':
+        'Préparation du disque {label}…',
+    'Obraz płyty nie przeszedł sprawdzenia: {details}':
+        'L’image du disque n’a pas passé la vérification\xa0: {details}',
+    'Obraz gotowy i sprawdzony: {path} ({size}).':
+        'Image prête et vérifiée\xa0: {path} ({size}).',
+    'Płyta {label} jest w rejestrze. Obraz nagrasz dowolnym programem do nagrywania płyt; potem sprawdź płytę w oknie „Płyty archiwalne”.':
+        'Le disque {label} est dans le registre. Gravez l’image avec n’importe quel logiciel de gravure, puis vérifiez le disque dans la fenêtre «\xa0Disques d’archive\xa0».',
+    'Włóż czystą płytę do napędu {drive} i kliknij „Nagraj płytę…”.':
+        'Insérez un disque vierge dans le lecteur {drive} et cliquez sur «\xa0Graver le disque…\xa0».',
+    'Wpis do rejestru się nie udał: {error}':
+        'L’inscription au registre a échoué\xa0: {error}',
+    'Nagrać płytę {label} ({size}) w napędzie {drive}?':
+        'Graver le disque {label} ({size}) dans le lecteur {drive}\xa0?',
+    'Zapisu nie da się przerwać ani cofnąć. Nie wyjmuj płyty i nie odłączaj nagrywarki, dopóki program nie skończy.':
+        'La gravure ne peut être ni interrompue ni annulée. Ne retirez pas le disque et ne débranchez pas le graveur avant la fin.',
+    'Nagrywanie płyty':
+        'Gravure du disque',
+    'Nagrywanie anulowane — płyta nietknięta.':
+        'Gravure annulée — le disque est intact.',
+    'Trwa zapis płyty — nie wyjmuj płyty i nie odłączaj nagrywarki.':
+        'Gravure en cours — ne retirez pas le disque et ne débranchez pas le graveur.',
+    'Nagrywanie płyty {label}…':
+        'Gravure du disque {label}…',
+    'Nagranie się nie udało. Włóż nową czystą płytę i spróbuj jeszcze raz — obraz jest gotowy.':
+        'La gravure a échoué. Insérez un nouveau disque vierge et réessayez — l’image est prête.',
+    'Nagraj na nowej płycie…':
+        'Graver sur un nouveau disque…',
+    'Płyta {label} nagrana i wpisana do rejestru.':
+        'Disque {label} gravé et inscrit au registre.',
+    'Napęd wysunął płytę. Wsuń ją z powrotem i kliknij OK — sprawdzę, czy nagranie jest całe.':
+        'Le lecteur a éjecté le disque. Réinsérez-le et cliquez sur OK — je vérifierai que la gravure est intacte.',
+    'Sprawdzanie nagranej płyty: program czyta każdy plik.':
+        'Vérification du disque gravé\xa0: le programme lit chaque fichier.',
+    'Sprawdzanie nagranej płyty {label}…':
+        'Vérification du disque gravé {label}…',
+    'Sprawdzanie przerwane — sprawdź płytę później w oknie „Płyty archiwalne”.':
+        'Vérification interrompue — vérifiez le disque plus tard dans la fenêtre «\xa0Disques d’archive\xa0».',
+    'Nagrana płyta nie przeszła sprawdzenia. Zniszcz ją i nagraj obraz jeszcze raz na nowej płycie — z tą samą etykietą.':
+        'Le disque gravé n’a pas passé la vérification. Détruisez-le et gravez de nouveau l’image sur un nouveau disque — avec la même étiquette.',
+    'Płyta {label} gotowa.':
+        'Disque {label} terminé.',
+    'Przygotuj płytę {disc} z {discs}':
+        'Préparer le disque {disc} sur {discs}',
+    'Gotowe — płyt w rejestrze: {count}.':
+        'Terminé — disques dans le registre\xa0: {count}.',
+    'Wydrukuj kartę płyty z hasłem i przechowuj ją osobno od płyty.':
+        'Imprimez la carte du disque avec le mot de passe et conservez-la à part du disque.',
+    'Karta płyty':
+        'Carte du disque',
+    'Karta płyty {label} z hasłem nie została wydrukowana ani zapisana. Bez hasła nikt nie odczyta płyty. Przejść dalej mimo to?':
+        'La carte du disque {label} avec le mot de passe n’a été ni imprimée ni enregistrée. Sans le mot de passe, personne ne pourra lire le disque. Continuer quand même\xa0?',
+    'Karta płyty {label} wysłana do drukarki.':
+        'Carte du disque {label} envoyée à l’imprimante.',
+    'Plik PDF z kartą zawiera hasło płyty — jest tak samo tajny jak hasło. Nie zapisuj go w chmurze, w telefonie ani obok płyty. Zapisać mimo to?':
+        'Le PDF de la carte contient le mot de passe du disque — il est aussi secret que le mot de passe. Ne l’enregistrez ni dans le cloud, ni sur un téléphone, ni à côté du disque. Enregistrer quand même\xa0?',
+    'Karta płyty {label} zapisana: {path}':
+        'Carte du disque {label} enregistrée\xa0: {path}',
+    'Trwa zapis płyty — okno zamkniesz po jego zakończeniu.':
+        'Gravure en cours — vous pourrez fermer la fenêtre une fois terminée.',
+    'Zestaw nie jest skończony — gotowe płyty: {done} z {count}. Brakujących płyt nie da się później dograć do tego zestawu. Zamknąć?':
+        'Le jeu n’est pas terminé — disques prêts\xa0: {done} sur {count}. Les disques manquants ne pourront pas être ajoutés plus tard à ce jeu. Fermer\xa0?',
+    # płyty archiwalne, etap 10c: przywracanie z płyty (ui/disc_restore.py)
+    'Przywróć z płyty…':
+        'Restaurer depuis un disque…',
+    'Przywróć z płyty':
+        'Restaurer depuis un disque',
+    'Pliki z płyty z powrotem na dysk — także pliki podzielone między płyty zestawu':
+        'Fichiers du disque de retour sur le lecteur — y compris ceux répartis sur les disques d’un jeu',
+    'Zaznacz pliki do przywrócenia i wskaż, dokąd je zapisać.':
+        'Cochez les fichiers à restaurer et indiquez où les enregistrer.',
+    'Na płycie':
+        'Sur le disque',
+    'Zaznacz wszystko':
+        'Tout cocher',
+    'Zaznacza wszystkie pliki z płyty':
+        'Coche tous les fichiers du disque',
+    'Odznacz wszystko':
+        'Tout décocher',
+    'Odznacza wszystkie pliki':
+        'Décoche tous les fichiers',
+    'Zatrzymuje przywracanie — pliki zapisane do tej pory zostają':
+        'Arrête la restauration — les fichiers déjà enregistrés restent',
+    'Przywróć zaznaczone':
+        'Restaurer la sélection',
+    'Zapisuje zaznaczone pliki w katalogu docelowym; każdy plik sprawdzony sumą z płyty':
+        'Enregistre les fichiers cochés dans le dossier de destination\xa0; chaque fichier est vérifié avec la somme du disque',
+    'Wczytaj następną płytę…':
+        'Charger le disque suivant…',
+    'Następna płyta zestawu z częściami plików':
+        'Le disque suivant du jeu avec des parties de fichiers',
+    'Inna płyta…':
+        'Autre disque…',
+    'Otwiera inną płytę albo folder z kopią płyty':
+        'Ouvre un autre disque ou un dossier contenant la copie d’un disque',
+    'Zapisz dowód pliku…':
+        'Enregistrer la preuve du fichier…',
+    'Dowód zaznaczonego pliku (.sigelith-proof) z pieczęci na płycie — do sprawdzenia bez programu':
+        'Preuve du fichier sélectionné (.sigelith-proof) tirée du sceau du disque — vérifiable sans le programme',
+    'Sprawdź zestaw…':
+        'Vérifier le jeu…',
+    'Czyta części plików podzielonych z kolejnych płyt zestawu i porównuje całość z pieczęcią — nic nie zapisuje':
+        'Lit tour à tour les parties des fichiers découpés sur les disques du jeu et compare l’ensemble au sceau — n’écrit rien',
+    'Wczytywanie płyty…':
+        'Chargement du disque…',
+    'Płyta {label}: {count} {files}.':
+        'Disque {label}\xa0: {count} {files}.',
+    'Zaznacz pliki do przywrócenia.':
+        'Cochez les fichiers à restaurer.',
+    'Przywracanie z płyty {label}…':
+        'Restauration depuis le disque {label}…',
+    'Pliki podzielone czekają na płytę {disc} z {discs} zestawu {set}.':
+        'Des fichiers découpés attendent le disque {disc} sur {discs} du jeu {set}.',
+    'To płyta {label}, leży: {location}.':
+        'C’est le disque {label}, rangé\xa0: {location}.',
+    'To płyta {label}.':
+        'C’est le disque {label}.',
+    'Włóż ją i kliknij „Wczytaj następną płytę…”.':
+        'Insérez-le et cliquez sur «\xa0Charger le disque suivant…\xa0».',
+    'Dowód pliku zapisany: {path}':
+        'Preuve du fichier enregistrée\xa0: {path}',
+    'Sprawdzanie zestawu: płyta {label}…':
+        'Vérification du jeu\xa0: disque {label}…',
+    'Sprawdzanie zestawu potrzebuje płyty {disc} z {discs}.':
+        'La vérification du jeu a besoin du disque {disc} sur {discs}.',
+    'Włóż ją i wskaż w następnym oknie.':
+        'Insérez-le et indiquez-le dans la fenêtre suivante.',
+    'Pliki podzielone zestawu zgodne z pieczęcią: {count}.':
+        'Fichiers découpés du jeu conformes au sceau\xa0: {count}.',
+    'Niezgodne albo nieczytelne: {files}':
+        'Non conformes ou illisibles\xa0: {files}',
+    'Bez sumy całości do porównania (płyta szyfrowana bez pieczęci): {files}':
+        'Pas de somme du fichier entier pour comparer (disque chiffré sans sceau)\xa0: {files}',
+    'Pliki podzielone nie są złożone — brakuje płyty {disc}. Zamknięcie usunie ich części zapisane do tej pory. Zamknąć?':
+        'Les fichiers découpés ne sont pas reconstitués — il manque le disque {disc}. La fermeture supprime les parties enregistrées jusqu’ici. Fermer\xa0?',
+    'w archiwum {name}':
+        'dans l’archive {name}',
+    'części na płytach {discs}':
+        'parties sur les disques {discs}',
+    # płyty archiwalne, etap 10d: przypomnienia o wersjach i płytach, blokada wersji na czas nagrywania
+    'Program przypomni o nagraniu, gdy pieczęć będzie pełna':
+        'Le programme vous rappellera de graver le disque quand le sceau sera complet',
+    'Przypomnę po kopii, przy której pieczęć wersji {version} będzie już pełna — wtedy nagrasz ją na płytę.':
+        'Je vous préviendrai après la sauvegarde où le sceau de la version {version} sera complet — vous pourrez alors la graver sur un disque.',
+    'Wersja kopii {version} ma już pełną pieczęć — można ją nagrać na płytę.':
+        'La version de sauvegarde {version} a maintenant un sceau complet — elle peut être gravée sur un disque.',
+    # płyty archiwalne, etap 12: zaznaczanie wszystkich folderów w kreatorze nagrania
+    'Zaznacza wszystkie foldery':
+        'Coche tous les dossiers',
+    'Odznacza wszystkie foldery':
+        'Décoche tous les dossiers',
+    # płyty archiwalne, etap 12: instalacja próbna — pieczęć czekająca na podpis tygodnia, uzupełnianie oznakowanej wersji, spis sprzed 3.0, miejsce w folderze roboczym
+    'Potwierdzenie Sigelith na płycie nie ma jeszcze podpisu tygodnia — pełny dowód czasu pokaże strona podana w README płyty.':
+        'La confirmation Sigelith du disque n’a pas encore la signature hebdomadaire — la page indiquée dans le README du disque montrera la preuve de temps complète.',
+    'Wersja {name} ma pieczęć Sigelith. Uzupełnienie bez znakowania czasem podmieniłoby w niej zmienione pliki i pieczęć przestałaby się zgadzać z treścią. Włącz „Znakuj wersję czasem Sigelith” — pieczęć powstanie wtedy od nowa — albo zrób nową wersję.':
+        'La version {name} a un sceau Sigelith. La compléter sans horodatage y remplacerait les fichiers modifiés, et le sceau ne correspondrait plus au contenu. Activez «\xa0Horodater la version avec Sigelith\xa0» — le sceau est alors refait — ou créez une nouvelle version.',
+    'Folder na zawartość i obrazy płyt:':
+        'Dossier pour le contenu et les images des disques\xa0:',
+    'Potrzebne miejsce w tym folderze: ok. {size}.':
+        'Espace nécessaire dans ce dossier\xa0: environ {size}.',
+    'Pieczęć tej wersji powstała przed wersją 3.0 programu. Żeby płytę dało się sprawdzić, trafi na nią pełny spis wersji — nazwy i sumy wszystkich jej plików ({count}), także tych, których na płycie nie ma.':
+        'Le sceau de cette version a été créé avant la version 3.0 du programme. Pour que le disque puisse être vérifié, il contiendra la liste complète de la version — les noms et sommes de tous ses fichiers ({count}), y compris ceux qui ne sont pas sur le disque.',
+    # kopie: szyfrowania nie zmieniamy dla istniejącej kopii; przywracanie, przeglądanie i płyty rozpoznają zapis po treści (błąd do 3.0.0)
+    'Kopia tych folderów w {path} jest bez szyfrowania. Szyfrowania nie da się włączyć dla istniejącej kopii: pliki zapisane wcześniej zostałyby jawne. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia zaszyfrowana.':
+        'La sauvegarde de ces dossiers dans {path} n’est pas chiffrée. Le chiffrement ne peut pas être activé pour une sauvegarde existante\xa0: les fichiers enregistrés auparavant resteraient en clair. Choisissez un nouveau dossier de sauvegarde vide\xa0: une sauvegarde complète chiffrée y sera créée.',
+    'Kopia tych folderów w {path} jest zaszyfrowana. Szyfrowania nie da się wyłączyć dla istniejącej kopii. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia bez szyfrowania.':
+        'La sauvegarde de ces dossiers dans {path} est chiffrée. Le chiffrement ne peut pas être désactivé pour une sauvegarde existante. Choisissez un nouveau dossier de sauvegarde vide\xa0: une sauvegarde complète non chiffrée y sera créée.',
+    'Ten plik jest zaszyfrowany, a nie podano hasła do kopii. Wpisz hasło i przywróć jeszcze raz.':
+        'Ce fichier est chiffré, mais aucun mot de passe de la sauvegarde n’a été saisi. Saisissez le mot de passe et restaurez à nouveau.',
+    'Plik {key} jest w kopii zaszyfrowany: podaj hasło do kopii.':
+        'Le fichier {key} est chiffré dans la sauvegarde\xa0: saisissez le mot de passe de la sauvegarde.',
+    # szablony: zapamiętane hasło zostaje przy zastępowaniu szablonu; zapamiętujemy tylko poprawnie powtórzone
+    'Zaznaczono „Zapamiętaj hasło w Menedżerze poświadczeń Windows”, ale pole „Hasło do kopii” jest puste. Wpisz hasło w obu polach albo odznacz tę opcję.':
+        'L’option «\xa0Mémoriser le mot de passe dans le Gestionnaire d’identification Windows\xa0» est cochée, mais le champ «\xa0Mot de passe de la sauvegarde\xa0» est vide. Saisissez le mot de passe dans les deux champs ou décochez cette option.',
+    # formy neutralne zamiast męskich w zwrotach do użytkownika (tłumaczenia bez zmian)
+    'Wskaż główny folder kopii (ten wybrany jako cel kopii), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
+        'Indiquez le dossier principal de la sauvegarde (celui que vous avez choisi comme destination), et non un dossier daté isolé. Le programme lira lui-même la table des matières de la sauvegarde.',
+    'Bez tego kopia planowa ruszy dopiero po otwarciu programu.':
+        'Sans cela, une sauvegarde planifiée ne démarre que lorsque vous ouvrez vous-même le programme.',
+    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy włączysz kopię poza domem albo znaczniki czasu Sigelith.':
+        'Des sauvegardes de vos dossiers sur un disque externe, avec historique des versions et chiffrement. Tout se passe sur votre ordinateur, sans compte et sans télémétrie. Le programme ne se connecte à internet que si vous activez vous-même la copie hors site ou les horodatages Sigelith.',
+    'Samodzielnie wskażesz, co ma trafić do kopii.':
+        'Vous choisissez vous-même ce qui entre dans la sauvegarde.',
+    'Kopię uruchamiasz samodzielnie — przyciskiem w programie albo z menu ikony przy zegarze.':
+        'Vous lancez vous-même la sauvegarde — avec le bouton du programme ou depuis le menu de l’icône près de l’horloge.',
+    # hasło szablonu przy przywracaniu; przypomnienia o pieczęci w tle; naprawa uszkodzonych plików
+    'Kopia jest zaszyfrowana. Program użyje hasła zapamiętanego dla szablonu „{name}”, chyba że wpiszesz inne.':
+        'La sauvegarde est chiffrée. Le programme utilisera le mot de passe mémorisé pour le modèle «\xa0{name}\xa0», sauf si vous en saisissez un autre.',
+    'Pieczęć czeka jeszcze na kotwicę w Bitcoinie (zwykle kilka godzin).':
+        'Le sceau attend encore l’ancrage Bitcoin (en général quelques heures).',
+    'Uszkodzone pliki w kopii: {count}. Jeśli ich oryginały są na komputerze, następna kopia zapisze je od nowa.':
+        'Fichiers endommagés dans la sauvegarde\xa0: {count}. Si leurs originaux sont sur l’ordinateur, la prochaine sauvegarde les réécrira.',
+    'Pliki uszkodzone w kopii zapisane od nowa: {count}.':
+        'Fichiers endommagés réécrits dans la sauvegarde\xa0: {count}.',
+    'Pliki uszkodzone w kopii, które zostaną zapisane od nowa: {count}.':
+        'Fichiers endommagés dans la sauvegarde qui seront réécrits\xa0: {count}.',
+    # „Zakończ program” w menu przy zegarze; „Zakończ” kończy kreator płyt (Finish)
+    'Zakończ program':
+        'Quitter',
+    'Zakończ':
+        'Terminer',
+    # 3.1.0: przyciski „?” (podręcznik na sigelith.org), „Zapisz folder…”, „Usuń z rejestru…”
+    'Strona podręcznika o tym oknie — otwiera się w przeglądarce':
+        'La page du manuel sur cette fenêtre — s’ouvre dans le navigateur',
+    'Pomoc':
+        'Aide',
+    'Zapisz folder…':
+        'Enregistrer le dossier…',
+    'Odtwarza zaznaczony folder z tej wersji, razem z podfolderami, w wybranym miejscu':
+        'Restaure le dossier sélectionné de cette version, avec ses sous-dossiers, à l’emplacement de votre choix',
+    'Gdzie zapisać folder?':
+        'Où enregistrer le dossier\xa0?',
+    'Usuń z rejestru…':
+        'Retirer du registre…',
+    'Gdy płyta zginęła albo zniszczała, albo gdy obrazu ISO nigdy nie nagrano — program przestanie o niej przypominać':
+        'Lorsqu’un disque a été perdu ou s’est dégradé, ou lorsqu’une image ISO n’a jamais été gravée — le programme ne le rappellera plus',
+    'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
+        'Retirer le disque {label} du registre\xa0? Le programme ne rappellera plus ce disque. Cela ne change rien au disque lui-même, si vous l’avez.',
 }

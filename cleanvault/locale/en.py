@@ -546,10 +546,6 @@ TEXTS: dict[str, str] = {
     "Wskaż folder kopii.": "Point to the backup folder.",
     "Wskaż foldery objęte kopią. Podfoldery są uwzględniane automatycznie.":
         "Choose the folders to back up. Subfolders are included automatically.",
-    "Wskaż główny folder kopii (ten, który wybrałeś jako cel), a nie pojedynczy folder "
-    "z datą. Program sam odczyta spis treści kopii.":
-        "Point to the main backup folder (the one you chose as the destination), not a single "
-        "dated folder. The program reads the table of contents by itself.",
     "Wskaż katalog docelowy kopii.": "Point to the destination folder for the backup.",
     "Wskaż katalog docelowy.": "Point to the destination folder.",
     "Wstawia zalecaną listę wykluczeń": "Inserts the recommended list of exclusions",
@@ -823,7 +819,6 @@ TEXTS: dict[str, str] = {
     "Projekty i kod": "Projects and code",
     "Przechodzi do następnego kroku": "Goes on to the next step",
     "Przechodzi do pełnego okna programu": "Goes to the full program window",
-    "Sam wskażesz, co ma trafić do kopii.": "You choose what goes into the backup.",
     "System plików: {filesystem}, klaster {cluster}": "File system: {filesystem}, cluster {cluster}",
     "Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.":
         "This folder is inside a source folder — choose another one.",
@@ -891,8 +886,6 @@ TEXTS: dict[str, str] = {
     # ----------------------------------------- harmonogram i praca w tle
     "(brak zapisanych szablonów)":
         "(no saved templates)",
-    "Bez tego kopia planowa ruszy dopiero wtedy, gdy sam otworzysz program.":
-        "Without it, a scheduled backup only starts once you open the program yourself.",
     "Codziennie o godzinie":
         "Daily at a set time",
     "Codziennie o wybranej godzinie (zalecane)":
@@ -943,8 +936,6 @@ TEXTS: dict[str, str] = {
         "Scheduled backups will run on time. You can quit the program from the menu of the icon by the clock.",
     "Kopię uruchamiasz przyciskiem. Najprostsze, ale łatwo o niej zapomnieć.":
         "You start the backup with a button. The simplest option, but easy to forget.",
-    "Kopię uruchamiasz sam — przyciskiem w programie albo z menu ikony przy zegarze.":
-        "You start the backup yourself — with the button in the program or from the menu of the icon by the clock.",
     "Następna kopia: {when}. Jeśli komputer będzie wtedy wyłączony, kopia ruszy po jego włączeniu.":
         "Next backup: {when}. If the computer is off at that time, the backup starts once it is switched on.",
     "Nie udało się zmienić startu przy logowaniu — szczegóły w dzienniku.":
@@ -979,8 +970,6 @@ TEXTS: dict[str, str] = {
         "Start the program in the background when I sign in to Windows",
     "Wstrzymaj kopie planowe":
         "Pause scheduled backups",
-    "Zakończ":
-        "Quit",
     "Zamknięcie okna chowa je, a harmonogram pilnuje terminów. Program zamkniesz z menu ikony przy zegarze.":
         "Closing the window hides it while the schedule keeps watch. You quit the program from the menu of the icon by the clock.",
     "Zrób kopię teraz":
@@ -1529,8 +1518,6 @@ TEXTS: dict[str, str] = {
         "waiting for a connection to Sigelith",
     "Dowód, że kopia w tym kształcie istniała danego dnia (podpis Ed25519, kotwica\nw Bitcoinie). Do sigelith.org trafia wyłącznie suma kontrolna spisu wersji —\nżadne nazwy plików ani ich treść.":
         "Proof that the backup existed in exactly this shape on a given day (Ed25519 signature,\nBitcoin anchor). Only the checksum of the version list goes to sigelith.org —\nno file names and no content.",
-    "Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy sam włączysz kopię poza domem albo znaczniki czasu Sigelith.":
-        "Backups of your folders to an external drive, with version history and encryption. Everything happens on your computer, with no account and no telemetry. The program connects to the internet only when you turn on the off-site copy or Sigelith timestamps yourself.",
 
     # --------------------------------------------------- dowody Sigelith
     "Bez dokumentu: {count} {stamps} — plik zmienił się po stemplu albo zniknął i nie ma go w żadnej wersji tej kopii ({names}). Sam dowód jest zachowany.":
@@ -1827,4 +1814,771 @@ TEXTS: dict[str, str] = {
     "przywracanie": "restore",
     # tytuł kreatora, gdy zakłada kolejną kopię (nie pierwszą)
     "Nowa kopia krok po kroku": "New backup, step by step",
+    # płyty archiwalne (disc/export.py)
+    'Spis wersji nie zgadza się z jej pieczęcią, więc z tej wersji nie da się przygotować płyty. Sprawdź wersję audytem treści.':
+        'The version list does not match its seal, so a disc cannot be prepared from this version. Check the version with a content audit.',
+    'W kopii brakuje plików ze spisu wersji: {files}':
+        'Files from the version list are missing from the backup: {files}',
+    'Folder na zawartość płyty nie jest pusty: {path}':
+        'The folder for the disc contents is not empty: {path}',
+    'Płyta: zapisywanie plików…':
+        'Disc: writing files…',
+    'Płyta: pieczęć, opis i sumy kontrolne…':
+        'Disc: seal, description and checksums…',
+    'Tych plików nie da się odtworzyć z kopii w postaci zgodnej ze spisem wersji: {files}':
+        'These files cannot be restored from the backup in a form that matches the version list: {files}',
+    # płyty archiwalne: PAR2 (disc/par2.py, disc/export.py)
+    'Ścieżka folderu na zawartość płyty jest za długa ({length} znaków) — wybierz folder bliżej katalogu głównego dysku.':
+        'The path of the folder for the disc contents is too long ({length} characters) — choose a folder closer to the root of the drive.',
+    'Płyta: dane naprawcze PAR2, zestaw {number} z {count}…':
+        'Disc: PAR2 recovery data, set {number} of {count}…',
+    'Płyta: sprawdzanie danych naprawczych, zestaw {number} z {count}…':
+        'Disc: checking against recovery data, set {number} of {count}…',
+    'Płyta: naprawa z danych naprawczych, zestaw {number} z {count}…':
+        'Disc: repairing from recovery data, set {number} of {count}…',
+    'Nie udało się utworzyć danych naprawczych PAR2: {error}':
+        'Could not create the PAR2 recovery data: {error}',
+    # płyty archiwalne: obraz płyty (disc/image.py)
+    'Nazwy za długie dla płyty (najwyżej {limit} znaków w jednej nazwie): {files}':
+        'Names too long for a disc (at most {limit} characters per name): {files}',
+    'Płyta: obraz płyty (UDF)…':
+        'Disc: disc image (UDF)…',
+    'Windows nie zbudował obrazu płyty: {error}':
+        'Windows could not build the disc image: {error}',
+    'Zawartość nie mieści się na płycie: {need} MB, a płyta mieści {capacity} MB.':
+        'The contents do not fit on the disc: {need} MB, but the disc holds {capacity} MB.',
+    'Windows nie zamontował obrazu płyty.':
+        'Windows could not mount the disc image.',
+    # płyty archiwalne: sprawdzanie płyty i ścieżki (disc/verify.py, disc/export.py)
+    'Sprawdzanie płyty przerwane.':
+        'Disc check stopped.',
+    'pliki spoza spisu sum: {files}':
+        'files not in the checksum list: {files}',
+    'spis sum różni się od zapisanego w rejestrze płyt':
+        'the checksum list differs from the one in the disc register',
+    'Płyta {label} ma problemy — {details}.':
+        'Disc {label} has problems — {details}.',
+    'Płyta {label} jest cała: wszystkie pliki zgodne z sumami ({count}).':
+        'Disc {label} is intact: all files match their checksums ({count}).',
+    'To nie jest płyta archiwalna Sigelith Backup (brak opisu {name}).':
+        'This is not a Sigelith Backup archive disc (no {name} description).',
+    'Spis sum na płycie jest nieczytelny: {error}':
+        'The checksum list on the disc cannot be read: {error}',
+    'Płyta: sprawdzanie plików…':
+        'Disc: checking files…',
+    'Płyta: sprawdzanie pieczęci…':
+        'Disc: checking the seal…',
+    'Brak plików pieczęci na płycie: {error}':
+        'Seal files are missing on the disc: {error}',
+    'Spis wersji na płycie ma nieznany format.':
+        'The version list on the disc has an unknown format.',
+    'Pieczęć na płycie nie zgadza się ze spisem plików.':
+        'The seal on the disc does not match the file list.',
+    'Potwierdzenie Sigelith na płycie się nie sprawdza: {problems}':
+        'The Sigelith receipt on the disc does not check out: {problems}',
+    'Pliki na płycie różnią się od oznakowanego spisu: {files}':
+        'Files on the disc differ from the stamped list: {files}',
+    'Dowody plików na płycie nie prowadzą do korzenia pieczęci: {files}':
+        'File proofs on the disc do not lead to the seal root: {files}',
+    'Spis wersji zawiera ścieżki niedozwolone na płycie: {files}':
+        'The version list contains paths that are not allowed on a disc: {files}',
+    # płyty archiwalne: ścieżki z obcej płyty (disc/verify.py)
+    'ścieżki niedozwolone: {files}':
+        'paths that are not allowed: {files}',
+    # płyty archiwalne: poprawki po przeglądzie poprawności (disc/par2.py, disc/export.py)
+    'PAR2 objął {done} z {count} plików zestawu — dane naprawcze byłyby niepełne.':
+        'PAR2 covered {done} of {count} files of the set — the recovery data would be incomplete.',
+    'Nie udało się uruchomić programu par2: {error}':
+        'Could not start the par2 program: {error}',
+    'Za mało miejsca na dysku z folderem płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        'Not enough space on the drive with the disc folder: about {need} GB needed, {free} GB free.',
+    'Zapis w folderze płyty się nie udał: {error}':
+        'Writing to the disc folder failed: {error}',
+    'Nie znam rozmiaru części plików — podaj hasło kopii, żeby policzyć miejsce na płycie.':
+        'The size of some files is unknown — enter the backup password to calculate the space on the disc.',
+    # płyty archiwalne: poprawki po przeglądzie stabilności (disc/par2.py, disc/export.py)
+    'par2 zakończył się błędem (kod {code}): {error}':
+        'par2 ended with an error (code {code}): {error}',
+    'Tych plików z kopii nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        'These backup files cannot be read right now because another program has them open: {files}. Close that program and try again.',
+    # silnik kopii: nazwa pliku z niesparowanym znakiem zastępczym UTF-16 (snapshot.py, engine.py)
+    'Tych plików nie ma w kopii, bo ich nazwy zawierają uszkodzony znak, którego kopia nie zapisze: {files}. Zmień ich nazwy, a trafią do następnej kopii.':
+        'These files are not in the backup because their names contain a damaged character that the backup cannot store: {files}. Rename them and they will go into the next backup.',
+    # płyty archiwalne, etap 4b: podpisy „2 z 3” (disc/export.py, disc/verify.py); słowa jak na stronie Sigelith
+    'Podpisów strażników dziennika nie udało się pobrać ({error}) — płyta ma pieczęć bez nich.':
+        'The signatures of the log cosigners could not be downloaded ({error}) — the disc has the seal without them.',
+    'UWAGA: część podpisów pod stempel pobranych z Sigelith się nie zgadza ({names}) — na płytę trafiły tylko zgodne. Sprawdź stempel na stronie {page}':
+        'WARNING: some of the signatures for the stamp downloaded from Sigelith do not match ({names}) — only the matching ones went onto the disc. Check the stamp at {page}',
+    'Stempel ma na razie {valid} z 3 podpisów — strażnicy dziennika podpisują go zwykle w ciągu minuty. Płytę można przygotować ponownie później.':
+        'The stamp has {valid} of 3 signatures so far — the log cosigners usually sign it within a minute. You can prepare the disc again later.',
+    'Podpisy strażników dziennika na płycie nie dotyczą tej pieczęci.':
+        'The log cosigner signatures on the disc are not for this seal.',
+    'Podpisy pod stempel zapisane na płycie się nie zgadzają: {names}.':
+        'The signatures for the stamp stored on the disc do not match: {names}.',
+    # płyty archiwalne, etap 5: płyta szyfrowana age (disc/encryption.py, disc/verify.py)
+    'Podaj hasło płyty — bez niego nikt, także Ty, nie odczyta płyty.':
+        'Enter the disc password — without it nobody, not even you, can read the disc.',
+    'Hasło płyty powinno mieć co najmniej {count} znaków — płyta leży latami poza Twoją kontrolą.':
+        'The disc password should have at least {count} characters — the disc stays out of your hands for years.',
+    'W haśle płyty używaj tylko znaków z angielskiej klawiatury, bez polskich liter i bez spacji na początku i końcu — po latach wpiszesz je na każdym komputerze.':
+        'Use only characters from an English keyboard in the disc password — no accented letters and no spaces at the start or end — so you can type it on any computer years from now.',
+    'Na płycie brakuje klucza płyty ({name}): {error}':
+        'The disc key ({name}) is missing from the disc: {error}',
+    'Hasło płyty się nie zgadza.':
+        'The disc password does not match.',
+    'Klucz płyty ({name}) jest uszkodzony: {error}':
+        'The disc key ({name}) is damaged: {error}',
+    'Treść płyty szyfrowanej sprawdzisz po podaniu hasła płyty.':
+        'You can check the contents of the encrypted disc after entering the disc password.',
+    # płyty archiwalne, etap 6: archiwum ad hoc (disc/archive.py, disc/export.py, engine.py)
+    'Archiwum „{name}” ma już pełną pieczęć — można je nagrać na płytę.':
+        'The archive “{name}” now has a complete seal — it can be recorded on a disc.',
+    'Archiwum: liczenie sum kontrolnych…':
+        'Archive: calculating checksums…',
+    'Archiwum: wyszukiwanie plików…':
+        'Archive: finding files…',
+    'Archiwum: znakowanie czasem Sigelith (wysyłana jest tylko suma kontrolna)…':
+        'Archive: timestamping with Sigelith (only a checksum is sent)…',
+    'Nazwa archiwum jest za długa (najwyżej {count} znaków).':
+        'The archive name is too long (at most {count} characters).',
+    'Nie ma takiego pliku ani folderu: {path}':
+        'There is no such file or folder: {path}',
+    'Nie wskazano plików ani folderów do archiwum.':
+        'No files or folders were chosen for the archive.',
+    'Opis archiwum jest nieczytelny: {error}':
+        'The archive description cannot be read: {error}',
+    'Pieczęć archiwum się nie potwierdza: {problems}':
+        'The archive seal does not verify: {problems}',
+    'Spis archiwum nie zgadza się z jego pieczęcią — z tego archiwum nie da się przygotować płyty.':
+        'The archive’s file list does not match its seal — no disc can be prepared from this archive.',
+    'Te pliki zmieniły się od utworzenia archiwum: {files}.':
+        'These files have changed since the archive was created: {files}.',
+    'Tych plików nie da się odczytać: {files}':
+        'These files cannot be read: {files}',
+    'Tych plików nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        'These files cannot be read right now because another program has them open: {files}. Close that program and try again.',
+    'Tych plików nie ma już tam, gdzie były przy tworzeniu archiwum: {files}.':
+        'These files are no longer where they were when the archive was created: {files}.',
+    'Tych plików nie ma w archiwum, bo ich nazwy zawierają uszkodzony znak: {files}. Zmień ich nazwy i utwórz archiwum ponownie.':
+        'These files are not in the archive because their names contain a damaged character: {files}. Rename them and create the archive again.',
+    'Utwórz nowe archiwum z obecnych plików.':
+        'Create a new archive from the current files.',
+    'W wybranych folderach są nowe pliki, których to archiwum nie obejmuje: {files}':
+        'The chosen folders have new files that this archive does not include: {files}',
+    'W wybranych miejscach nie ma żadnych plików.':
+        'There are no files in the chosen places.',
+    'Wybrane miejsca zachodzą na siebie: {paths}':
+        'The chosen places overlap: {paths}',
+    # płyty archiwalne, etap 7: zestawy kilku płyt i części dużych plików (disc/sets.py, disc/export.py)
+    'Te pliki są większe niż płyta, a ich nazwa albo ścieżka jest za długa albo niedozwolona na płycie, więc nie da się ich podzielić na części: {files}. Wybierz pliki bez nich.':
+        'These files are larger than a disc, and their name or path is too long or not allowed on a disc, so they cannot be split into parts: {files}. Choose the files without them.',
+    'Te pliki zmieniły się od zapisu poprzedniej płyty zestawu, więc ich części nie złożyłyby się w całość: {files}. Przygotuj zestaw od nowa.':
+        'These files have changed since the previous disc of the set was written, so their parts would not join into a whole: {files}. Prepare the set again.',
+    'Na płycie tej pojemności nie zmieszczą się nawet opis płyty, pieczęć i narzędzia.':
+        'A disc of this capacity cannot hold even the disc description, the seal and the tools.',
+    # płyty archiwalne, etap 8: przywracanie z płyty i dowód pliku (disc/restore.py)
+    'Płyta jest zaszyfrowana — podaj hasło płyty.':
+        'The disc is encrypted — enter the disc password.',
+    'Część dowodów plików na płycie nie prowadzi do pieczęci ({count}) — te pliki przywrócę bez porównania z pieczęcią. Sprawdź płytę.':
+        'Some file proofs on the disc do not lead to the seal ({count}) — those files will be restored without comparing them with the seal. Check the disc.',
+    'Płyta zawiera ścieżki niedozwolone — tych plików nie przywrócę: {files}':
+        'The disc contains paths that are not allowed — these files will not be restored: {files}',
+    'Archiwum {name} na płycie jest nieczytelne: {error}':
+        'The archive {name} on the disc cannot be read: {error}',
+    'Ta płyta nie ma dowodów pojedynczych plików (płyta bez pieczęci albo z kopii sprzed wersji 3.0).':
+        'This disc has no proofs for individual files (a disc without a seal or from a backup made before version 3.0).',
+    'Oświadczenie pieczęci na płycie nie zgadza się z pieczęcią płyty.':
+        "The seal statement on the disc does not match the disc's seal.",
+    'Gdy nagrywano płytę, pieczęć nie miała jeszcze podpisu tygodnia — pełny dowód pobierzesz po skrócie pieczęci: {page}':
+        'When the disc was recorded, the seal did not have the weekly signature yet — get the complete proof by the hash of the seal: {page}',
+    'Dowód pliku z płyty się nie sprawdza: {problems}':
+        'The file proof from the disc does not check out: {problems}',
+    'Tego pliku nie ma w dowodach plików tej płyty: {file}':
+        'This file is not among the file proofs of this disc: {file}',
+    'Ta płyta nie należy do zestawu {set} — włóż płytę z tego zestawu.':
+        'This disc does not belong to the set {set} — insert a disc of that set.',
+    '{file}: brak w archiwum {archive} na płycie':
+        '{file}: missing from the archive {archive} on the disc',
+    '{file}: część {number} nieczytelna: {error}':
+        '{file}: part {number} cannot be read: {error}',
+    '{file}: część {number} ma inny rozmiar niż w opisie płyty.':
+        '{file}: part {number} has a different size than in the disc description.',
+    'Treść pliku z płyty nie zgadza się z pieczęcią — plik jest uszkodzony albo podmieniony. Sprawdź płytę i napraw ją danymi naprawczymi PAR2.':
+        'The content of the file on the disc does not match the seal — the file is damaged or was replaced. Check the disc and repair it with the PAR2 recovery data.',
+    # płyty archiwalne, etap 8: plik z dowodów, którego nie ma na płycie (disc/restore.py)
+    'Tych plików z dowodów nie ma na płycie: {files}. Sprawdź płytę.':
+        'These files from the file proofs are not on the disc: {files}. Check the disc.',
+    # płyty archiwalne, etap 9: nagrywanie przez IMAPI2 (disc/burn.py, disc/image.py)
+    'Płyta: przygotowanie napędu…':
+        'Disc: preparing the drive…',
+    'Płyta: nagrywanie…':
+        'Disc: recording…',
+    'Płyta: zamykanie płyty…':
+        'Disc: closing the disc…',
+    'W napędzie nie ma płyty.':
+        'There is no disc in the drive.',
+    'Napęd nie obsługuje tej płyty.':
+        'The drive does not support this disc.',
+    'Płyta jest włożona odwrotnie.':
+        'The disc is inserted upside down.',
+    'Płyta jeszcze się nie przygotowała — spróbuj za chwilę.':
+        'The disc is not ready yet — try again in a moment.',
+    'Napęd jest zajęty przez inny program.':
+        'The drive is in use by another program.',
+    'Płyta jest zabezpieczona przed zapisem.':
+        'The disc is write-protected.',
+    'Napęd nie odpowiedział w wyznaczonym czasie.':
+        'The drive did not respond in time.',
+    'Tej płyty nie da się nagrać w tym napędzie.':
+        'This disc cannot be recorded in this drive.',
+    'Obraz nie zmieści się na tej płycie.':
+        'The image will not fit on this disc.',
+    'Płyta nie jest pusta.':
+        'The disc is not blank.',
+    'Windows nie nagrywa płyt z danymi w tym napędzie.':
+        'Windows cannot record data discs in this drive.',
+    'W napędzie nie ma płyty — włóż czystą płytę.':
+        'There is no disc in the drive — insert a blank disc.',
+    'Napęd zgłasza, że płyta jest uszkodzona albo nieobsługiwana.':
+        'The drive reports that the disc is damaged or not supported.',
+    'Płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę, jedną zamkniętą sesją.':
+        'The disc is not blank — the archive is recorded only on a blank disc, as one closed session.',
+    'To płyta wielokrotnego zapisu — archiwum na niej da się nadpisać albo skasować. Na archiwum lepsza jest płyta jednokrotnego zapisu, najlepiej M-DISC.':
+        'This is a rewritable disc — an archive on it can be overwritten or erased. A write-once disc is better for an archive, ideally M-DISC.',
+    'Płytę BD-R XL odczytają tylko napędy BDXL — starsze napędy Blu-ray już nie.':
+        'A BD-R XL disc can be read only by BDXL drives — older Blu-ray drives cannot read it.',
+    'Napęd jest zajęty przez inny program ({owner}) — zamknij go i spróbuj ponownie.':
+        'The drive is in use by another program ({owner}) — close it and try again.',
+    'Na tej płycie ({name}) nie nagramy archiwum — włóż czystą płytę DVD±R albo BD-R.':
+        'The archive cannot be recorded on this disc ({name}) — insert a blank DVD±R or BD-R disc.',
+    'Obraz ({need} MB) nie zmieści się na tej płycie (wolne {free} MB).':
+        'The image ({need} MB) will not fit on this disc ({free} MB free).',
+    'Obraz płyty nie przeszedł sprawdzenia — nie nagram go: {details}':
+        'The disc image did not pass its check — it will not be recorded: {details}',
+    'Napęd nie odpowiada: {error}':
+        'The drive is not responding: {error}',
+    'Nie udało się otworzyć obrazu płyty: {error}':
+        'Could not open the disc image: {error}',
+    'Płyta {label} nie pojawiła się w napędzie — włóż ją i spróbuj ponownie.':
+        'The disc {label} did not appear in the drive — insert it and try again.',
+    'Nagrywanie się nie udało: {error}':
+        'Recording failed: {error}',
+    'Za mało miejsca na dysku na obraz płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        'Not enough space on the disk for the disc image: about {need} GB needed, {free} GB free.',
+    # płyty archiwalne, etap 10a: okno „Płyty archiwalne” (ui/disc_dialog.py)
+    'Płyty archiwalne…':
+        'Archive discs…',
+    'Rejestr płyt archiwalnych: co jest na której płycie, gdzie leży i kiedy ją sprawdzić':
+        'Register of archive discs: what is on which disc, where it is kept and when to check it',
+    'Płyty archiwalne':
+        'Archive discs',
+    'Etykieta':
+        'Label',
+    'Nagrana':
+        'Recorded',
+    'Nośnik':
+        'Media',
+    'Zawartość':
+        'Contents',
+    'Pieczęć':
+        'Seal',
+    'Miejsce':
+        'Location',
+    'Następne sprawdzenie':
+        'Next check',
+    'pełna':
+        'complete',
+    'czeka na Bitcoin':
+        'waiting for Bitcoin',
+    'czeka na podpis tygodnia':
+        "waiting for the week's signature",
+    'czeka na Sigelith':
+        'waiting for Sigelith',
+    'Zatrzymuje sprawdzanie — płyta zostaje nietknięta':
+        'Stops the check — the disc is left untouched',
+    'Inny folder (kopia płyty na dysku)…':
+        'Another folder (a copy of the disc on a drive)…',
+    'Płyta:':
+        'Disc:',
+    'Rejestr płyt leży tylko na tym komputerze i w katalogach kopii — do Sigelith nie trafia z niego nic. Płytę sprawdzaj co dwa lata: program przeczyta każdy plik, sprawdzi sumy i pieczęć, a wynik zapisze tutaj.':
+        'The disc register is kept only on this computer and in the backup folders — nothing from it is sent to Sigelith. Check each disc every two years: the program reads every file, checks the checksums and the seal, and records the result here.',
+    'Płyty z rejestru — zaznacz płytę, żeby zobaczyć szczegóły':
+        'Discs in the register — select a disc to see its details',
+    'Szukaj pliku na płytach — część nazwy albo ścieżki':
+        'Search for a file on the discs — part of a name or path',
+    'Pokazuje, na której płycie leży plik — według list plików w rejestrze':
+        'Shows which disc holds a file — based on the file lists in the register',
+    'Sprawdź płytę…':
+        'Check disc…',
+    'Czyta każdy plik płyty i sprawdza sumy, pieczęć i dowody plików; wynik trafia do rejestru':
+        'Reads every file on the disc and checks the checksums, the seal and the file proofs; the result goes into the register',
+    'Wczytaj rejestr…':
+        'Load register…',
+    'Dołącza rejestr z płyty (folder „catalog”) albo z katalogu kopii — np. na nowym komputerze':
+        'Adds the register from a disc (the “catalog” folder) or from a backup folder — e.g. on a new computer',
+    'Miejsce przechowywania…':
+        'Storage location…',
+    'Zapisuje, gdzie leży zaznaczona płyta':
+        'Records where the selected disc is kept',
+    'Zamyka okno':
+        'Closes the window',
+    'Czas sprawdzić płyty (co dwa lata): {labels}.':
+        'Time to check these discs (every two years): {labels}.',
+    'Zaznacz płytę, żeby zobaczyć szczegóły.':
+        'Select a disc to see its details.',
+    'W rejestrze nie ma jeszcze płyt — pojawią się tu po nagraniu albo po wczytaniu rejestru z płyty.':
+        'There are no discs in the register yet — they appear here after recording or after loading the register from a disc.',
+    'Płyta {label} (nr {number}), nagrana {date} UTC.':
+        'Disc {label} (no. {number}), recorded {date} UTC.',
+    'Płyta {disc} z {discs} zestawu {set}.':
+        'Disc {disc} of {discs} of the set {set}.',
+    'Źródło: archiwum „{name}”.':
+        'Source: the archive “{name}”.',
+    'Źródło: wersja kopii {version}.':
+        'Source: backup version {version}.',
+    'SHA-256 obrazu płyty: {sha}':
+        'SHA-256 of the disc image: {sha}',
+    'Sprawdzenie {date}: {summary}':
+        'Check {date}: {summary}',
+    '(część {part})':
+        '(part {part})',
+    'Na płytach z rejestru nie ma takiego pliku.':
+        'No such file on the discs in the register.',
+    'Sprawdź płytę':
+        'Check disc',
+    'Hasło płyty':
+        'Disc password',
+    'Płyta {label} jest zaszyfrowana. Bez hasła sprawdzę, czy pliki są nienaruszone, a z hasłem także, czy ich treść zgadza się z pieczęcią.':
+        'The disc {label} is encrypted. Without the password I will check that the files are intact; with it, also that their content matches the seal.',
+    'Sprawdzanie płyty {label}…':
+        'Checking the disc {label}…',
+    'Wczytaj rejestr':
+        'Load register',
+    'Wskaż płytę, jej folder „catalog” albo katalog kopii':
+        'Choose a disc, its “catalog” folder or a backup folder',
+    'Rejestr wczytany — nowych płyt: {count}.':
+        'Register loaded — new discs: {count}.',
+    'Miejsce przechowywania':
+        'Storage location',
+    'Gdzie leży płyta {label}? Np. szafa w biurze, sejf u rodziców.':
+        "Where is the disc {label} kept? E.g. a cupboard at the office, a safe at your parents'.",
+    'Nie ma tu rejestru płyt — wskaż płytę, jej folder „catalog” albo katalog kopii.':
+        'There is no disc register here — choose a disc, its “catalog” folder or a backup folder.',
+    'Rejestr na tej płycie jest zaszyfrowany — podaj hasło płyty.':
+        'The register on this disc is encrypted — enter the disc password.',
+    'Listy plików płyt w tym katalogu kopii są zaszyfrowane — podaj hasło kopii.':
+        'The disc file lists in this backup folder are encrypted — enter the backup password.',
+    'zestaw {disc}/{discs}':
+        'set {disc}/{discs}',
+    # płyty archiwalne, etap 10a: płyta spoza rejestru dopisana z niej samej
+    'Tej płyty nie ma w rejestrze. Dopisać ją na podstawie danych z płyty — razem z wcześniejszymi płytami z jej katalogu?':
+        'This disc is not in the register. Add it from the data on the disc — together with the earlier discs from its catalog?',
+    'Listę plików płyty szyfrowanej odczytam dopiero z hasłem płyty.':
+        'I can read the file list of an encrypted disc only with the disc password.',
+    'Płyta {label} jest już w rejestrze — razem z wynikiem sprawdzenia.':
+        'The disc {label} is now in the register — together with the result of the check.',
+    'Opis płyty {label} jest niepełny — płyty nie da się dopisać do rejestru.':
+        'The description of the disc {label} is incomplete — the disc cannot be added to the register.',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — źródło, płyta, plan
+    'Nagraj płytę archiwalną':
+        'Record an archive disc',
+    'Nagraj płytę…':
+        'Record disc…',
+    'Kreator: wersja kopii albo archiwum → płyta albo zestaw płyt, sprawdzenie i wpis do rejestru':
+        'Wizard: backup version or archive → disc or set of discs, check and entry in the register',
+    'Co nagrać?':
+        'What to record?',
+    'Krok 1 z 4 — źródło płyty':
+        'Step 1 of 4 — source of the disc',
+    'Wersja kopii':
+        'Backup version',
+    'Archiwum wybranych plików i folderów':
+        'Archive of selected files and folders',
+    'Nowe archiwum…':
+        'New archive…',
+    'Nowe archiwum':
+        'New archive',
+    'Spis, oświadczenie i znacznik czasu Sigelith dla wybranych plików — potem nagrasz je na płytę':
+        'List, statement and Sigelith timestamp for the selected files — then you can record them on a disc',
+    'Wersje kopii pokażą się, gdy na stronie „Przywracanie” wskażesz folder kopii.':
+        'Backup versions appear here once you choose the backup folder on the “Restore” page.',
+    'Przypomnij, gdy pieczęć będzie pełna':
+        'Remind me when the seal is complete',
+    'Foldery do nagrania — odznacz te, których nie chcesz na płycie:':
+        'Folders to record — untick the ones you do not want on the disc:',
+    'Wybierz wersję kopii albo utwórz archiwum przyciskiem „Nowe archiwum…”.':
+        'Choose a backup version or create an archive with “New archive…”.',
+    'Wczytywanie źródła…':
+        'Loading the source…',
+    '(tylko pliki wprost w tym folderze)':
+        '(only files directly in this folder)',
+    'Źródło bez pieczęci — płyta będzie miała tylko sumy kontrolne plików.':
+        'The source has no seal — the disc will have only the checksums of the files.',
+    'Pieczęć pełna (podpis tygodnia i kotwica w Bitcoinie) — trafi na płytę w całości.':
+        "The seal is complete (week's signature and Bitcoin anchor) — it goes on the disc in full.",
+    'Pieczęć czeka jeszcze na podpis tygodnia (po zamknięciu tygodnia w Sigelith).':
+        "The seal is still waiting for the week's signature (after the week is closed in Sigelith).",
+    'Pieczęć czeka jeszcze na zapis w Sigelith.':
+        'The seal is still waiting to be recorded in Sigelith.',
+    'Możesz nagrać płytę teraz — README na płycie powie, gdzie znaleźć pełny dowód — albo poczekać, aż pieczęć będzie pełna.':
+        'You can record the disc now — the README on the disc will say where to find the complete proof — or wait until the seal is complete.',
+    'Przypomnę, gdy pieczęć archiwum „{name}” będzie pełna — wtedy nagrasz je na płytę.':
+        'I will remind you when the seal of the archive “{name}” is complete — then you can record it on a disc.',
+    'Tworzenie archiwum…':
+        'Creating the archive…',
+    'Program policzy sumy wybranych plików i oznakuje ich spis czasem Sigelith — do Sigelith trafia tylko suma kontrolna spisu.':
+        'The program computes the checksums of the selected files and timestamps their list with Sigelith — only the checksum of the list is sent to Sigelith.',
+    'Dodaj folder…':
+        'Add folder…',
+    'Dodaj pliki…':
+        'Add files…',
+    'Dodaje folder z całą zawartością':
+        'Adds a folder with all its contents',
+    'Dodaje wybrane pliki':
+        'Adds the selected files',
+    'Usuń z listy':
+        'Remove from list',
+    'Usuwa zaznaczone pozycje z listy':
+        'Removes the selected items from the list',
+    'Nazwa archiwum, np. Zdjęcia 2019–2025':
+        'Archive name, e.g. Photos 2019–2025',
+    'Utwórz archiwum':
+        'Create archive',
+    'Liczy sumy plików i znakuje spis czasem Sigelith':
+        'Computes the checksums of the files and timestamps the list with Sigelith',
+    'Zamyka okno bez tworzenia archiwum':
+        'Closes the window without creating an archive',
+    'Dodaj co najmniej jeden plik albo folder.':
+        'Add at least one file or folder.',
+    'Na czym nagrać?':
+        'Record on what?',
+    'Krok 2 z 4 — płyta, dane naprawcze i szyfrowanie':
+        'Step 2 of 4 — disc, recovery data and encryption',
+    'Nagraj w nagrywarce':
+        'Record in the disc burner',
+    'Tylko obraz ISO — nagram go później':
+        'ISO image only — I will record it later',
+    'Sprawdź płytę w napędzie':
+        'Check the disc in the drive',
+    'Odczytuje rodzaj płyty i wolne miejsce — nic nie zapisuje':
+        'Reads the type of disc and the free space — writes nothing',
+    'Rodzaj płyty:':
+        'Disc type:',
+    'Według niego program liczy miejsce, gdy w napędzie nie ma jeszcze płyty albo przygotowujesz tylko obraz':
+        'The program plans the space by it when there is no disc in the drive yet or you prepare only the image',
+    'Płyta M-DISC':
+        'M-DISC disc',
+    'Zapisuje w rejestrze, że to płyta M-DISC — przeznaczona do przechowywania przez dziesięciolecia':
+        'Records in the register that this is an M-DISC — made to be kept for decades',
+    'Dane naprawcze PAR2:':
+        'PAR2 recovery data:',
+    'Ile danych płyty da się odtworzyć, gdy jej część stanie się nieczytelna':
+        'How much of the disc can be rebuilt when part of it becomes unreadable',
+    'Szyfruj płytę hasłem płyty':
+        'Encrypt the disc with a disc password',
+    'Pliki na płycie zaszyfrowane (age) — bez hasła nikt ich nie odczyta, także Ty':
+        'Files on the disc encrypted (age) — without the password nobody can read them, you included',
+    'Hasło z generatora (zalecane)':
+        'Generated password (recommended)',
+    'Hasło płyty — kreski są jego częścią':
+        'Disc password — the dashes are part of it',
+    'Nowe hasło':
+        'New password',
+    'Losuje nowe hasło':
+        'Draws a new password',
+    'Własne hasło':
+        'Own password',
+    'Własne hasło płyty':
+        'Own disc password',
+    'Zapisz hasło albo po nagraniu wydrukuj kartę płyty — bez hasła nikt nie odczyta płyty. Hasło nie trafia do rejestru.':
+        'Write the password down or print the disc card after recording — without the password nobody can read the disc. The password does not go into the register.',
+    'Nie znaleziono nagrywarki — możesz przygotować obraz ISO i nagrać go później.':
+        'No disc burner found — you can prepare an ISO image and record it later.',
+    '{kind}: czysta, wolne {size}.':
+        '{kind}: blank, {size} free.',
+    '{kind}: płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę.':
+        '{kind}: the disc is not blank — the archive is recorded only on a blank disc.',
+    'Plan płyt':
+        'Disc plan',
+    'Krok 3 z 4 — ile płyt i gdzie powstaną obrazy':
+        'Step 3 of 4 — how many discs and where the images are made',
+    'Folder roboczy płyt':
+        'Disc working folder',
+    'Zachowaj obrazy ISO po nagraniu (np. na drugi egzemplarz płyty)':
+        'Keep the ISO images after recording (e.g. for a second copy of the disc)',
+    'Bez tego obraz znika po nagraniu i sprawdzeniu płyty':
+        'Otherwise the image is removed after the disc is recorded and checked',
+    'Planowanie płyt…':
+        'Planning the discs…',
+    'Płyt: {count} ({media}). Dane: {size}, {files}.':
+        'Discs: {count} ({media}). Data: {size}, {files}.',
+    'Pliki większe niż płyta, podzielone na części: {files}.':
+        'Files larger than a disc, split into parts: {files}.',
+    'Foldery z mnóstwem drobnych plików, spakowane do archiwów tar: {folders}.':
+        'Folders with lots of small files, packed into tar archives: {folders}.',
+    'Płyta {number}: ok. {size}':
+        'Disc {number}: about {size}',
+    'Płyty zestawu nagrywasz po kolei — program poprosi o każdą następną. Zestaw trzeba skończyć w tym oknie.':
+        'You record the discs of the set one after another — the program asks for each next one. The set has to be finished in this window.',
+    'Wskaż folder na zawartość i obrazy płyt.':
+        'Choose a folder for the contents and images of the discs.',
+    'Ścieżka folderu jest za długa — wybierz folder bliżej katalogu głównego dysku.':
+        'The folder path is too long — choose a folder closer to the root of the drive.',
+    'Za mało miejsca na dysku z folderem: potrzeba ok. {need}, wolne {free}.':
+        'Not enough space on the drive with the folder: about {need} needed, {free} free.',
+    'Sprawdzanie hasła kopii…':
+        'Checking the backup password…',
+    'Poprzedni krok':
+        'Previous step',
+    'Następny krok':
+        'Next step',
+    'Zatrzymuje bieżący krok (samego zapisu płyty przerwać się nie da)':
+        'Stops the current step (the writing of the disc itself cannot be interrupted)',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — płyta po płycie, karta płyty
+    'Nagrywanie':
+        'Recording',
+    'Krok 4 z 4 — płyta po płycie':
+        'Step 4 of 4 — disc by disc',
+    'Sprawdza płytę w napędzie i po Twoim potwierdzeniu nagrywa obraz':
+        'Checks the disc in the drive and records the image after you confirm',
+    'Spróbuj ponownie':
+        'Try again',
+    'Powtarza krok, który się nie udał':
+        'Repeats the step that failed',
+    'Następna płyta':
+        'Next disc',
+    'Przygotowuje kolejną płytę zestawu':
+        'Prepares the next disc of the set',
+    'Drukuj kartę płyty…':
+        'Print disc card…',
+    'Karta z hasłem płyty — trzymaj ją osobno od płyty':
+        'Card with the disc password — keep it apart from the disc',
+    'Zapisz kartę płyty (PDF)…':
+        'Save disc card (PDF)…',
+    'Plik z hasłem płyty — tajny jak samo hasło':
+        'File with the disc password — as secret as the password itself',
+    'Płyta {disc} z {discs} — {label}':
+        'Disc {disc} of {discs} — {label}',
+    'Program przygotowuje zawartość płyty, obraz ISO i sprawdza obraz — płyta nie jest jeszcze potrzebna.':
+        'The program prepares the contents of the disc and the ISO image and checks the image — the disc is not needed yet.',
+    'Płyta {label}: zawartość, obraz ISO i sprawdzenie obrazu…':
+        'Disc {label}: contents, ISO image and image check…',
+    'Przygotowanie płyty {label}…':
+        'Preparing disc {label}…',
+    'Obraz płyty nie przeszedł sprawdzenia: {details}':
+        'The disc image did not pass the check: {details}',
+    'Obraz gotowy i sprawdzony: {path} ({size}).':
+        'Image ready and checked: {path} ({size}).',
+    'Płyta {label} jest w rejestrze. Obraz nagrasz dowolnym programem do nagrywania płyt; potem sprawdź płytę w oknie „Płyty archiwalne”.':
+        'The disc {label} is in the register. Record the image with any disc burning program; then check the disc in the “Archive discs” window.',
+    'Włóż czystą płytę do napędu {drive} i kliknij „Nagraj płytę…”.':
+        'Insert a blank disc into the drive {drive} and click “Record disc…”.',
+    'Wpis do rejestru się nie udał: {error}':
+        'The entry in the register failed: {error}',
+    'Nagrać płytę {label} ({size}) w napędzie {drive}?':
+        'Record the disc {label} ({size}) in the drive {drive}?',
+    'Zapisu nie da się przerwać ani cofnąć. Nie wyjmuj płyty i nie odłączaj nagrywarki, dopóki program nie skończy.':
+        'The writing cannot be interrupted or undone. Do not remove the disc or disconnect the burner until the program has finished.',
+    'Nagrywanie płyty':
+        'Recording the disc',
+    'Nagrywanie anulowane — płyta nietknięta.':
+        'Recording cancelled — the disc is untouched.',
+    'Trwa zapis płyty — nie wyjmuj płyty i nie odłączaj nagrywarki.':
+        'The disc is being written — do not remove the disc or disconnect the burner.',
+    'Nagrywanie płyty {label}…':
+        'Recording disc {label}…',
+    'Nagranie się nie udało. Włóż nową czystą płytę i spróbuj jeszcze raz — obraz jest gotowy.':
+        'The recording failed. Insert a new blank disc and try again — the image is ready.',
+    'Nagraj na nowej płycie…':
+        'Record on a new disc…',
+    'Płyta {label} nagrana i wpisana do rejestru.':
+        'Disc {label} recorded and entered in the register.',
+    'Napęd wysunął płytę. Wsuń ją z powrotem i kliknij OK — sprawdzę, czy nagranie jest całe.':
+        'The drive has ejected the disc. Push it back in and click OK — I will check that the recording is intact.',
+    'Sprawdzanie nagranej płyty: program czyta każdy plik.':
+        'Checking the recorded disc: the program reads every file.',
+    'Sprawdzanie nagranej płyty {label}…':
+        'Checking the recorded disc {label}…',
+    'Sprawdzanie przerwane — sprawdź płytę później w oknie „Płyty archiwalne”.':
+        'Check interrupted — check the disc later in the “Archive discs” window.',
+    'Nagrana płyta nie przeszła sprawdzenia. Zniszcz ją i nagraj obraz jeszcze raz na nowej płycie — z tą samą etykietą.':
+        'The recorded disc did not pass the check. Destroy it and record the image again on a new disc — with the same label.',
+    'Płyta {label} gotowa.':
+        'Disc {label} done.',
+    'Przygotuj płytę {disc} z {discs}':
+        'Prepare disc {disc} of {discs}',
+    'Gotowe — płyt w rejestrze: {count}.':
+        'Done — discs in the register: {count}.',
+    'Wydrukuj kartę płyty z hasłem i przechowuj ją osobno od płyty.':
+        'Print the disc card with the password and keep it apart from the disc.',
+    'Karta płyty':
+        'Disc card',
+    'Karta płyty {label} z hasłem nie została wydrukowana ani zapisana. Bez hasła nikt nie odczyta płyty. Przejść dalej mimo to?':
+        'The card of the disc {label} with the password has been neither printed nor saved. Without the password nobody can read the disc. Continue anyway?',
+    'Karta płyty {label} wysłana do drukarki.':
+        'Card of the disc {label} sent to the printer.',
+    'Plik PDF z kartą zawiera hasło płyty — jest tak samo tajny jak hasło. Nie zapisuj go w chmurze, w telefonie ani obok płyty. Zapisać mimo to?':
+        'The PDF file with the card contains the disc password — it is as secret as the password. Do not save it in the cloud, on a phone or next to the disc. Save anyway?',
+    'Karta płyty {label} zapisana: {path}':
+        'Card of the disc {label} saved: {path}',
+    'Trwa zapis płyty — okno zamkniesz po jego zakończeniu.':
+        'The disc is being written — you can close the window when it has finished.',
+    'Zestaw nie jest skończony — gotowe płyty: {done} z {count}. Brakujących płyt nie da się później dograć do tego zestawu. Zamknąć?':
+        'The set is not finished — discs done: {done} of {count}. The missing discs cannot be added to this set later. Close?',
+    # płyty archiwalne, etap 10c: przywracanie z płyty (ui/disc_restore.py)
+    'Przywróć z płyty…':
+        'Restore from disc…',
+    'Przywróć z płyty':
+        'Restore from disc',
+    'Pliki z płyty z powrotem na dysk — także pliki podzielone między płyty zestawu':
+        'Files from the disc back onto the drive — including files split across the discs of a set',
+    'Zaznacz pliki do przywrócenia i wskaż, dokąd je zapisać.':
+        'Tick the files to restore and choose where to save them.',
+    'Na płycie':
+        'On the disc',
+    'Zaznacz wszystko':
+        'Select all',
+    'Zaznacza wszystkie pliki z płyty':
+        'Ticks all files on the disc',
+    'Odznacz wszystko':
+        'Clear all',
+    'Odznacza wszystkie pliki':
+        'Unticks all files',
+    'Zatrzymuje przywracanie — pliki zapisane do tej pory zostają':
+        'Stops the restore — files saved so far remain',
+    'Przywróć zaznaczone':
+        'Restore selected',
+    'Zapisuje zaznaczone pliki w katalogu docelowym; każdy plik sprawdzony sumą z płyty':
+        'Saves the selected files in the destination folder; each file is checked against the checksum from the disc',
+    'Wczytaj następną płytę…':
+        'Load the next disc…',
+    'Następna płyta zestawu z częściami plików':
+        'The next disc of the set with parts of files',
+    'Inna płyta…':
+        'Another disc…',
+    'Otwiera inną płytę albo folder z kopią płyty':
+        'Opens another disc or a folder with a copy of a disc',
+    'Zapisz dowód pliku…':
+        'Save file proof…',
+    'Dowód zaznaczonego pliku (.sigelith-proof) z pieczęci na płycie — do sprawdzenia bez programu':
+        'Proof of the selected file (.sigelith-proof) from the seal on the disc — can be checked without the program',
+    'Sprawdź zestaw…':
+        'Check the set…',
+    'Czyta części plików podzielonych z kolejnych płyt zestawu i porównuje całość z pieczęcią — nic nie zapisuje':
+        'Reads the parts of split files from the discs of the set in turn and compares the whole with the seal — writes nothing',
+    'Wczytywanie płyty…':
+        'Loading the disc…',
+    'Płyta {label}: {count} {files}.':
+        'Disc {label}: {count} {files}.',
+    'Zaznacz pliki do przywrócenia.':
+        'Tick the files to restore.',
+    'Przywracanie z płyty {label}…':
+        'Restoring from disc {label}…',
+    'Pliki podzielone czekają na płytę {disc} z {discs} zestawu {set}.':
+        'Split files are waiting for disc {disc} of {discs} of the set {set}.',
+    'To płyta {label}, leży: {location}.':
+        'It is the disc {label}, kept at: {location}.',
+    'To płyta {label}.':
+        'It is the disc {label}.',
+    'Włóż ją i kliknij „Wczytaj następną płytę…”.':
+        'Insert it and click “Load the next disc…”.',
+    'Dowód pliku zapisany: {path}':
+        'File proof saved: {path}',
+    'Sprawdzanie zestawu: płyta {label}…':
+        'Checking the set: disc {label}…',
+    'Sprawdzanie zestawu potrzebuje płyty {disc} z {discs}.':
+        'The set check needs disc {disc} of {discs}.',
+    'Włóż ją i wskaż w następnym oknie.':
+        'Insert it and choose it in the next window.',
+    'Pliki podzielone zestawu zgodne z pieczęcią: {count}.':
+        'Split files of the set matching the seal: {count}.',
+    'Niezgodne albo nieczytelne: {files}':
+        'Not matching or unreadable: {files}',
+    'Bez sumy całości do porównania (płyta szyfrowana bez pieczęci): {files}':
+        'No whole-file checksum to compare with (encrypted disc without a seal): {files}',
+    'Pliki podzielone nie są złożone — brakuje płyty {disc}. Zamknięcie usunie ich części zapisane do tej pory. Zamknąć?':
+        'The split files are not joined — disc {disc} is missing. Closing removes the parts saved so far. Close?',
+    'w archiwum {name}':
+        'in the archive {name}',
+    'części na płytach {discs}':
+        'parts on discs {discs}',
+    # płyty archiwalne, etap 10d: przypomnienia o wersjach i płytach, blokada wersji na czas nagrywania
+    'Program przypomni o nagraniu, gdy pieczęć będzie pełna':
+        'The program reminds you to record the disc once the seal is complete',
+    'Przypomnę po kopii, przy której pieczęć wersji {version} będzie już pełna — wtedy nagrasz ją na płytę.':
+        'I will remind you after the backup run at which the seal of the version {version} is complete — then you can record it on a disc.',
+    'Wersja kopii {version} ma już pełną pieczęć — można ją nagrać na płytę.':
+        'The backup version {version} now has a complete seal — it can be recorded on a disc.',
+    # płyty archiwalne, etap 12: zaznaczanie wszystkich folderów w kreatorze nagrania
+    'Zaznacza wszystkie foldery':
+        'Ticks all folders',
+    'Odznacza wszystkie foldery':
+        'Unticks all folders',
+    # płyty archiwalne, etap 12: instalacja próbna — pieczęć czekająca na podpis tygodnia, uzupełnianie oznakowanej wersji, spis sprzed 3.0, miejsce w folderze roboczym
+    'Potwierdzenie Sigelith na płycie nie ma jeszcze podpisu tygodnia — pełny dowód czasu pokaże strona podana w README płyty.':
+        "The Sigelith receipt on the disc does not have the week's signature yet — the page named in the disc's README will show the complete proof of time.",
+    'Wersja {name} ma pieczęć Sigelith. Uzupełnienie bez znakowania czasem podmieniłoby w niej zmienione pliki i pieczęć przestałaby się zgadzać z treścią. Włącz „Znakuj wersję czasem Sigelith” — pieczęć powstanie wtedy od nowa — albo zrób nową wersję.':
+        'Version {name} has a Sigelith seal. Topping it up without a timestamp would replace changed files in it, and the seal would no longer match the content. Turn on “Timestamp the version with Sigelith” — the seal is then made anew — or make a new version.',
+    'Folder na zawartość i obrazy płyt:':
+        'Folder for the disc contents and images:',
+    'Potrzebne miejsce w tym folderze: ok. {size}.':
+        'Space needed in this folder: about {size}.',
+    'Pieczęć tej wersji powstała przed wersją 3.0 programu. Żeby płytę dało się sprawdzić, trafi na nią pełny spis wersji — nazwy i sumy wszystkich jej plików ({count}), także tych, których na płycie nie ma.':
+        "This version's seal was made before version 3.0 of the program. So that the disc can be checked, it will carry the full version list — the names and checksums of all its files ({count}), including those not on the disc.",
+    # kopie: szyfrowania nie zmieniamy dla istniejącej kopii; przywracanie, przeglądanie i płyty rozpoznają zapis po treści (błąd do 3.0.0)
+    'Kopia tych folderów w {path} jest bez szyfrowania. Szyfrowania nie da się włączyć dla istniejącej kopii: pliki zapisane wcześniej zostałyby jawne. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia zaszyfrowana.':
+        'The backup of these folders in {path} is not encrypted. Encryption cannot be turned on for an existing backup: files saved earlier would stay unencrypted. Choose a new, empty backup folder and a full encrypted backup will be made there.',
+    'Kopia tych folderów w {path} jest zaszyfrowana. Szyfrowania nie da się wyłączyć dla istniejącej kopii. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia bez szyfrowania.':
+        'The backup of these folders in {path} is encrypted. Encryption cannot be turned off for an existing backup. Choose a new, empty backup folder and a full unencrypted backup will be made there.',
+    'Ten plik jest zaszyfrowany, a nie podano hasła do kopii. Wpisz hasło i przywróć jeszcze raz.':
+        'This file is encrypted, but no backup password was given. Enter the password and restore again.',
+    'Plik {key} jest w kopii zaszyfrowany: podaj hasło do kopii.':
+        'The file {key} is encrypted in the backup: enter the backup password.',
+    # szablony: zapamiętane hasło zostaje przy zastępowaniu szablonu; zapamiętujemy tylko poprawnie powtórzone
+    'Zaznaczono „Zapamiętaj hasło w Menedżerze poświadczeń Windows”, ale pole „Hasło do kopii” jest puste. Wpisz hasło w obu polach albo odznacz tę opcję.':
+        '“Remember the password in Windows Credential Manager” is selected, but the “Backup password” field is empty. Enter the password in both fields or clear that option.',
+    # formy neutralne zamiast męskich w zwrotach do użytkownika (tłumaczenia bez zmian)
+    'Wskaż główny folder kopii (ten wybrany jako cel kopii), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
+        'Point to the main backup folder (the one you chose as the destination), not a single dated folder. The program reads the table of contents by itself.',
+    'Bez tego kopia planowa ruszy dopiero po otwarciu programu.':
+        'Without it, a scheduled backup only starts once you open the program yourself.',
+    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy włączysz kopię poza domem albo znaczniki czasu Sigelith.':
+        'Backups of your folders to an external drive, with version history and encryption. Everything happens on your computer, with no account and no telemetry. The program connects to the internet only when you turn on the off-site copy or Sigelith timestamps yourself.',
+    'Samodzielnie wskażesz, co ma trafić do kopii.':
+        'You choose what goes into the backup.',
+    'Kopię uruchamiasz samodzielnie — przyciskiem w programie albo z menu ikony przy zegarze.':
+        'You start the backup yourself — with the button in the program or from the menu of the icon by the clock.',
+    # hasło szablonu przy przywracaniu; przypomnienia o pieczęci w tle; naprawa uszkodzonych plików
+    'Kopia jest zaszyfrowana. Program użyje hasła zapamiętanego dla szablonu „{name}”, chyba że wpiszesz inne.':
+        'The backup is encrypted. The program will use the password remembered for the template “{name}” unless you enter a different one.',
+    'Pieczęć czeka jeszcze na kotwicę w Bitcoinie (zwykle kilka godzin).':
+        'The seal is still waiting for the Bitcoin anchor (usually a few hours).',
+    'Uszkodzone pliki w kopii: {count}. Jeśli ich oryginały są na komputerze, następna kopia zapisze je od nowa.':
+        'Damaged files in the backup: {count}. If their originals are on the computer, the next backup will write them again.',
+    'Pliki uszkodzone w kopii zapisane od nowa: {count}.':
+        'Damaged files written again to the backup: {count}.',
+    'Pliki uszkodzone w kopii, które zostaną zapisane od nowa: {count}.':
+        'Files damaged in the backup that will be written again: {count}.',
+    # „Zakończ program” w menu przy zegarze; „Zakończ” kończy kreator płyt (Finish)
+    'Zakończ program':
+        'Quit',
+    'Zakończ':
+        'Finish',
+    # 3.1.0: przyciski „?” (podręcznik na sigelith.org), „Zapisz folder…”, „Usuń z rejestru…”
+    'Strona podręcznika o tym oknie — otwiera się w przeglądarce':
+        'The manual page about this window — opens in your browser',
+    'Pomoc':
+        'Help',
+    'Zapisz folder…':
+        'Save folder…',
+    'Odtwarza zaznaczony folder z tej wersji, razem z podfolderami, w wybranym miejscu':
+        'Restores the selected folder from this version, with its subfolders, to a location you choose',
+    'Gdzie zapisać folder?':
+        'Where should the folder go?',
+    'Usuń z rejestru…':
+        'Remove from register…',
+    'Gdy płyta zginęła albo zniszczała, albo gdy obrazu ISO nigdy nie nagrano — program przestanie o niej przypominać':
+        'When a disc has been lost or destroyed, or an ISO image was never recorded — the program stops reminding you about it',
+    'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
+        'Remove disc {label} from the register? The program stops reminding you about this disc. It changes nothing on the disc itself, if you have it.',
 }

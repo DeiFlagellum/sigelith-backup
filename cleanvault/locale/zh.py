@@ -580,8 +580,6 @@ TEXTS: dict[str, str] = {
         '请指定备份文件夹。',
     'Wskaż foldery objęte kopią. Podfoldery są uwzględniane automatycznie.':
         '请选择要备份的文件夹。子文件夹会自动包含在内。',
-    'Wskaż główny folder kopii (ten, który wybrałeś jako cel), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
-        '请指定备份主文件夹（即你选作目标的那个文件夹），而不是单个带日期的文件夹。程序会自行读取备份的内容清单。',
     'Wskaż katalog docelowy kopii.':
         '请指定备份的目标文件夹。',
     'Wskaż katalog docelowy.':
@@ -902,8 +900,6 @@ TEXTS: dict[str, str] = {
         '进入下一步',
     'Przechodzi do pełnego okna programu':
         '进入完整的程序窗口',
-    'Sam wskażesz, co ma trafić do kopii.':
-        '由你自己选择要备份的内容。',
     'System plików: {filesystem}, klaster {cluster}':
         '文件系统：{filesystem}，簇大小 {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
@@ -982,8 +978,6 @@ TEXTS: dict[str, str] = {
         '恢复演练',
     '(brak zapisanych szablonów)':
         '（没有已保存的模板）',
-    'Bez tego kopia planowa ruszy dopiero wtedy, gdy sam otworzysz program.':
-        '否则，计划备份只会在你自己打开程序时才开始。',
     'Codziennie o godzinie':
         '每天定时',
     'Codziennie o wybranej godzinie (zalecane)':
@@ -1034,8 +1028,6 @@ TEXTS: dict[str, str] = {
         '计划备份会按时进行。可通过时钟旁图标的菜单退出程序。',
     'Kopię uruchamiasz przyciskiem. Najprostsze, ale łatwo o niej zapomnieć.':
         '通过按钮启动备份。最简单，但容易忘记。',
-    'Kopię uruchamiasz sam — przyciskiem w programie albo z menu ikony przy zegarze.':
-        '由你自己启动备份——使用程序中的按钮，或时钟旁图标的菜单。',
     'Następna kopia: {when}. Jeśli komputer będzie wtedy wyłączony, kopia ruszy po jego włączeniu.':
         '下次备份：{when}。如果届时计算机处于关机状态，备份会在开机后开始。',
     'Nie udało się zmienić startu przy logowaniu — szczegóły w dzienniku.':
@@ -1070,8 +1062,6 @@ TEXTS: dict[str, str] = {
         '登录 Windows 时在后台启动程序',
     'Wstrzymaj kopie planowe':
         '暂停计划备份',
-    'Zakończ':
-        '退出',
     'Zamknięcie okna chowa je, a harmonogram pilnuje terminów. Program zamkniesz z menu ikony przy zegarze.':
         '关闭窗口只会将其隐藏，计划会继续按时执行。可通过时钟旁图标的菜单退出程序。',
     'Zrób kopię teraz':
@@ -1590,8 +1580,6 @@ TEXTS: dict[str, str] = {
         '等待连接 Sigelith',
     'Dowód, że kopia w tym kształcie istniała danego dnia (podpis Ed25519, kotwica\nw Bitcoinie). Do sigelith.org trafia wyłącznie suma kontrolna spisu wersji —\nżadne nazwy plików ani ich treść.':
         '证明备份在某一天以完全相同的状态存在（Ed25519 签名、Bitcoin\n锚定）。只有版本清单的校验和会发送到 sigelith.org——\n不含任何文件名，也不含文件内容。',
-    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy sam włączysz kopię poza domem albo znaczniki czasu Sigelith.':
-        '将文件夹备份到外部驱动器，带版本历史和加密。一切都在你的电脑上进行，无需账户，没有遥测。只有在你自己开启异地副本或 Sigelith 时间戳时，程序才会连接互联网。',
     'Bez dokumentu: {count} {stamps} — plik zmienił się po stemplu albo zniknął i nie ma go w żadnej wersji tej kopii ({names}). Sam dowód jest zachowany.':
         '缺少文档：{count} {stamps}——文件在盖戳后被更改或已消失，且此备份的任何版本中都没有它（{names}）。证明本身已保留。',
     'Brak pliku dowodu albo dowód jest zaszyfrowany.':
@@ -1884,4 +1872,771 @@ TEXTS: dict[str, str] = {
         '恢复',
     'Nowa kopia krok po kroku':
         '逐步设置新备份',
+    # płyty archiwalne (disc/export.py)
+    'Spis wersji nie zgadza się z jej pieczęcią, więc z tej wersji nie da się przygotować płyty. Sprawdź wersję audytem treści.':
+        '版本清单与其封印不符，因此无法用此版本准备光盘。请用内容审计检查该版本。',
+    'W kopii brakuje plików ze spisu wersji: {files}':
+        '备份中缺少版本清单里的文件：{files}',
+    'Folder na zawartość płyty nie jest pusty: {path}':
+        '用于存放光盘内容的文件夹不是空的：{path}',
+    'Płyta: zapisywanie plików…':
+        '光盘：正在写入文件…',
+    'Płyta: pieczęć, opis i sumy kontrolne…':
+        '光盘：封印、说明和校验和…',
+    'Tych plików nie da się odtworzyć z kopii w postaci zgodnej ze spisem wersji: {files}':
+        '无法以与版本清单一致的形式从备份中恢复这些文件：{files}',
+    # płyty archiwalne: PAR2 (disc/par2.py, disc/export.py)
+    'Ścieżka folderu na zawartość płyty jest za długa ({length} znaków) — wybierz folder bliżej katalogu głównego dysku.':
+        '用于存放光盘内容的文件夹路径过长（{length} 个字符）——请选择更靠近驱动器根目录的文件夹。',
+    'Płyta: dane naprawcze PAR2, zestaw {number} z {count}…':
+        '光盘：PAR2 修复数据，第 {number}/{count} 组…',
+    'Płyta: sprawdzanie danych naprawczych, zestaw {number} z {count}…':
+        '光盘：正在用修复数据检查，第 {number}/{count} 组…',
+    'Płyta: naprawa z danych naprawczych, zestaw {number} z {count}…':
+        '光盘：正在用修复数据修复，第 {number}/{count} 组…',
+    'Nie udało się utworzyć danych naprawczych PAR2: {error}':
+        '无法创建 PAR2 修复数据：{error}',
+    # płyty archiwalne: obraz płyty (disc/image.py)
+    'Nazwy za długie dla płyty (najwyżej {limit} znaków w jednej nazwie): {files}':
+        '名称对光盘来说过长（每个名称最多 {limit} 个字符）：{files}',
+    'Płyta: obraz płyty (UDF)…':
+        '光盘：光盘映像（UDF）…',
+    'Windows nie zbudował obrazu płyty: {error}':
+        'Windows 无法创建光盘映像：{error}',
+    'Zawartość nie mieści się na płycie: {need} MB, a płyta mieści {capacity} MB.':
+        '内容放不进光盘：需要 {need} MB，而光盘只能容纳 {capacity} MB。',
+    'Windows nie zamontował obrazu płyty.':
+        'Windows 无法装载光盘映像。',
+    # płyty archiwalne: sprawdzanie płyty i ścieżki (disc/verify.py, disc/export.py)
+    'Sprawdzanie płyty przerwane.':
+        '光盘检查已中断。',
+    'pliki spoza spisu sum: {files}':
+        '校验和清单之外的文件：{files}',
+    'spis sum różni się od zapisanego w rejestrze płyt':
+        '校验和清单与光盘登记中的记录不一致',
+    'Płyta {label} ma problemy — {details}.':
+        '光盘 {label} 有问题——{details}。',
+    'Płyta {label} jest cała: wszystkie pliki zgodne z sumami ({count}).':
+        '光盘 {label} 完好：所有文件都与校验和一致（{count}）。',
+    'To nie jest płyta archiwalna Sigelith Backup (brak opisu {name}).':
+        '这不是 Sigelith Backup 归档光盘（缺少说明文件 {name}）。',
+    'Spis sum na płycie jest nieczytelny: {error}':
+        '无法读取光盘上的校验和清单：{error}',
+    'Płyta: sprawdzanie plików…':
+        '光盘：正在检查文件…',
+    'Płyta: sprawdzanie pieczęci…':
+        '光盘：正在检查封印…',
+    'Brak plików pieczęci na płycie: {error}':
+        '光盘上缺少封印文件：{error}',
+    'Spis wersji na płycie ma nieznany format.':
+        '光盘上的版本清单格式未知。',
+    'Pieczęć na płycie nie zgadza się ze spisem plików.':
+        '光盘上的封印与文件清单不符。',
+    'Potwierdzenie Sigelith na płycie się nie sprawdza: {problems}':
+        '光盘上的 Sigelith 确认未通过核验：{problems}',
+    'Pliki na płycie różnią się od oznakowanego spisu: {files}':
+        '光盘上的文件与加盖时间戳的清单不一致：{files}',
+    'Dowody plików na płycie nie prowadzą do korzenia pieczęci: {files}':
+        '光盘上的文件证明无法通到封印的根：{files}',
+    'Spis wersji zawiera ścieżki niedozwolone na płycie: {files}':
+        '版本清单中含有光盘上不允许的路径：{files}',
+    # płyty archiwalne: ścieżki z obcej płyty (disc/verify.py)
+    'ścieżki niedozwolone: {files}':
+        '不允许的路径：{files}',
+    # płyty archiwalne: poprawki po przeglądzie poprawności (disc/par2.py, disc/export.py)
+    'PAR2 objął {done} z {count} plików zestawu — dane naprawcze byłyby niepełne.':
+        'PAR2 只涵盖了该组 {count} 个文件中的 {done} 个——修复数据将不完整。',
+    'Nie udało się uruchomić programu par2: {error}':
+        '无法启动 par2 程序：{error}',
+    'Za mało miejsca na dysku z folderem płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        '光盘文件夹所在驱动器空间不足：约需 {need} GB，剩余 {free} GB。',
+    'Zapis w folderze płyty się nie udał: {error}':
+        '写入光盘文件夹失败：{error}',
+    'Nie znam rozmiaru części plików — podaj hasło kopii, żeby policzyć miejsce na płycie.':
+        '部分文件大小未知——请输入备份密码以计算光盘空间。',
+    # płyty archiwalne: poprawki po przeglądzie stabilności (disc/par2.py, disc/export.py)
+    'par2 zakończył się błędem (kod {code}): {error}':
+        'par2 出错退出（代码 {code}）：{error}',
+    'Tych plików z kopii nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        '这些备份文件正被其他程序打开，暂时无法读取：{files}。请关闭该程序后重试。',
+    # silnik kopii: nazwa pliku z niesparowanym znakiem zastępczym UTF-16 (snapshot.py, engine.py)
+    'Tych plików nie ma w kopii, bo ich nazwy zawierają uszkodzony znak, którego kopia nie zapisze: {files}. Zmień ich nazwy, a trafią do następnej kopii.':
+        '这些文件不在备份中，因为文件名含有备份无法保存的损坏字符：{files}。重命名后，它们会进入下一次备份。',
+    # płyty archiwalne, etap 4b: podpisy „2 z 3” (disc/export.py, disc/verify.py); słowa jak na stronie Sigelith
+    'Podpisów strażników dziennika nie udało się pobrać ({error}) — płyta ma pieczęć bez nich.':
+        '无法下载日志共同签署者的签名（{error}）——光盘上的封印将不含这些签名。',
+    'UWAGA: część podpisów pod stempel pobranych z Sigelith się nie zgadza ({names}) — na płytę trafiły tylko zgodne. Sprawdź stempel na stronie {page}':
+        '警告：从 Sigelith 下载的部分戳记签名不一致（{names}）——光盘上只放入了一致的签名。请在此页面核对戳记：{page}',
+    'Stempel ma na razie {valid} z 3 podpisów — strażnicy dziennika podpisują go zwykle w ciągu minuty. Płytę można przygotować ponownie później.':
+        '该戳记目前只有 3 个签名中的 {valid} 个——日志共同签署者通常在一分钟内签署。稍后可以重新准备光盘。',
+    'Podpisy strażników dziennika na płycie nie dotyczą tej pieczęci.':
+        '光盘上的日志共同签署者签名不属于此封印。',
+    'Podpisy pod stempel zapisane na płycie się nie zgadzają: {names}.':
+        '光盘上保存的戳记签名不一致：{names}。',
+    # płyty archiwalne, etap 5: płyta szyfrowana age (disc/encryption.py, disc/verify.py)
+    'Podaj hasło płyty — bez niego nikt, także Ty, nie odczyta płyty.':
+        '请输入光盘密码——没有它，任何人（包括您自己）都无法读取光盘。',
+    'Hasło płyty powinno mieć co najmniej {count} znaków — płyta leży latami poza Twoją kontrolą.':
+        '光盘密码应至少有 {count} 个字符——光盘会在多年里处于您的控制之外。',
+    'W haśle płyty używaj tylko znaków z angielskiej klawiatury, bez polskich liter i bez spacji na początku i końcu — po latach wpiszesz je na każdym komputerze.':
+        '光盘密码只能使用英文键盘上的字符（不要用中文或带重音的字母，开头和结尾不要有空格），这样多年后在任何电脑上都能输入。',
+    'Na płycie brakuje klucza płyty ({name}): {error}':
+        '光盘上缺少光盘密钥（{name}）：{error}',
+    'Hasło płyty się nie zgadza.':
+        '光盘密码不正确。',
+    'Klucz płyty ({name}) jest uszkodzony: {error}':
+        '光盘密钥（{name}）已损坏：{error}',
+    'Treść płyty szyfrowanej sprawdzisz po podaniu hasła płyty.':
+        '输入光盘密码后即可检查加密光盘的内容。',
+    # płyty archiwalne, etap 6: archiwum ad hoc (disc/archive.py, disc/export.py, engine.py)
+    'Archiwum „{name}” ma już pełną pieczęć — można je nagrać na płytę.':
+        '归档“{name}”的封印已经完整——可以刻录到光盘了。',
+    'Archiwum: liczenie sum kontrolnych…':
+        '归档：正在计算校验和…',
+    'Archiwum: wyszukiwanie plików…':
+        '归档：正在查找文件…',
+    'Archiwum: znakowanie czasem Sigelith (wysyłana jest tylko suma kontrolna)…':
+        '归档：正在用 Sigelith 加盖时间戳（只发送校验和）…',
+    'Nazwa archiwum jest za długa (najwyżej {count} znaków).':
+        '归档名称太长（最多 {count} 个字符）。',
+    'Nie ma takiego pliku ani folderu: {path}':
+        '没有这个文件或文件夹：{path}',
+    'Nie wskazano plików ani folderów do archiwum.':
+        '没有为归档选择任何文件或文件夹。',
+    'Opis archiwum jest nieczytelny: {error}':
+        '无法读取归档说明：{error}',
+    'Pieczęć archiwum się nie potwierdza: {problems}':
+        '归档封印无法验证：{problems}',
+    'Spis archiwum nie zgadza się z jego pieczęcią — z tego archiwum nie da się przygotować płyty.':
+        '归档的文件清单与封印不符——无法用此归档准备光盘。',
+    'Te pliki zmieniły się od utworzenia archiwum: {files}.':
+        '这些文件在创建归档后已更改：{files}。',
+    'Tych plików nie da się odczytać: {files}':
+        '无法读取这些文件：{files}',
+    'Tych plików nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        '这些文件正被其他程序打开，暂时无法读取：{files}。请关闭该程序后重试。',
+    'Tych plików nie ma już tam, gdzie były przy tworzeniu archiwum: {files}.':
+        '这些文件已不在创建归档时所在的位置：{files}。',
+    'Tych plików nie ma w archiwum, bo ich nazwy zawierają uszkodzony znak: {files}. Zmień ich nazwy i utwórz archiwum ponownie.':
+        '这些文件不在归档中，因为文件名含有损坏的字符：{files}。请重命名后重新创建归档。',
+    'Utwórz nowe archiwum z obecnych plików.':
+        '请用当前文件创建新的归档。',
+    'W wybranych folderach są nowe pliki, których to archiwum nie obejmuje: {files}':
+        '所选文件夹中有此归档未包含的新文件：{files}',
+    'W wybranych miejscach nie ma żadnych plików.':
+        '所选位置中没有任何文件。',
+    'Wybrane miejsca zachodzą na siebie: {paths}':
+        '所选位置相互重叠：{paths}',
+    # płyty archiwalne, etap 7: zestawy kilku płyt i części dużych plików (disc/sets.py, disc/export.py)
+    'Te pliki są większe niż płyta, a ich nazwa albo ścieżka jest za długa albo niedozwolona na płycie, więc nie da się ich podzielić na części: {files}. Wybierz pliki bez nich.':
+        '这些文件比光盘还大，且名称或路径过长或在光盘上不允许，因此无法拆分成多个部分：{files}。请选择不含这些文件的内容。',
+    'Te pliki zmieniły się od zapisu poprzedniej płyty zestawu, więc ich części nie złożyłyby się w całość: {files}. Przygotuj zestaw od nowa.':
+        '这些文件在写入本套光盘的上一张之后已更改，因此其各部分无法拼合成完整文件：{files}。请重新准备这套光盘。',
+    'Na płycie tej pojemności nie zmieszczą się nawet opis płyty, pieczęć i narzędzia.':
+        '这种容量的光盘连光盘说明、封印和工具都放不下。',
+    # płyty archiwalne, etap 8: przywracanie z płyty i dowód pliku (disc/restore.py)
+    'Płyta jest zaszyfrowana — podaj hasło płyty.':
+        '光盘已加密——请输入光盘密码。',
+    'Część dowodów plików na płycie nie prowadzi do pieczęci ({count}) — te pliki przywrócę bez porównania z pieczęcią. Sprawdź płytę.':
+        '光盘上的部分文件证明无法通到封印（{count}）——这些文件将不经与封印比对而恢复。请检查光盘。',
+    'Płyta zawiera ścieżki niedozwolone — tych plików nie przywrócę: {files}':
+        '光盘中含有不允许的路径——这些文件不会恢复：{files}',
+    'Archiwum {name} na płycie jest nieczytelne: {error}':
+        '无法读取光盘上的归档 {name}：{error}',
+    'Ta płyta nie ma dowodów pojedynczych plików (płyta bez pieczęci albo z kopii sprzed wersji 3.0).':
+        '这张光盘没有单个文件的证明（没有封印的光盘，或来自 3.0 版之前的备份）。',
+    'Oświadczenie pieczęci na płycie nie zgadza się z pieczęcią płyty.':
+        '光盘上的封印声明与光盘的封印不符。',
+    'Gdy nagrywano płytę, pieczęć nie miała jeszcze podpisu tygodnia — pełny dowód pobierzesz po skrócie pieczęci: {page}':
+        '刻录光盘时，封印还没有周签名——可通过封印的哈希获取完整证明：{page}',
+    'Dowód pliku z płyty się nie sprawdza: {problems}':
+        '光盘上的文件证明无法通过验证：{problems}',
+    'Tego pliku nie ma w dowodach plików tej płyty: {file}':
+        '这张光盘的文件证明中没有此文件：{file}',
+    'Ta płyta nie należy do zestawu {set} — włóż płytę z tego zestawu.':
+        '这张光盘不属于套盘 {set}——请放入该套中的光盘。',
+    '{file}: brak w archiwum {archive} na płycie':
+        '{file}：光盘上的归档 {archive} 中没有此文件',
+    '{file}: część {number} nieczytelna: {error}':
+        '{file}：第 {number} 部分无法读取：{error}',
+    '{file}: część {number} ma inny rozmiar niż w opisie płyty.':
+        '{file}：第 {number} 部分的大小与光盘说明中的不同。',
+    'Treść pliku z płyty nie zgadza się z pieczęcią — plik jest uszkodzony albo podmieniony. Sprawdź płytę i napraw ją danymi naprawczymi PAR2.':
+        '光盘上文件的内容与封印不符——文件已损坏或被替换。请检查光盘，并用 PAR2 修复数据修复。',
+    # płyty archiwalne, etap 8: plik z dowodów, którego nie ma na płycie (disc/restore.py)
+    'Tych plików z dowodów nie ma na płycie: {files}. Sprawdź płytę.':
+        '文件证明中的这些文件不在光盘上：{files}。请检查光盘。',
+    # płyty archiwalne, etap 9: nagrywanie przez IMAPI2 (disc/burn.py, disc/image.py)
+    'Płyta: przygotowanie napędu…':
+        '光盘：正在准备驱动器…',
+    'Płyta: nagrywanie…':
+        '光盘：正在刻录…',
+    'Płyta: zamykanie płyty…':
+        '光盘：正在关闭光盘…',
+    'W napędzie nie ma płyty.':
+        '驱动器中没有光盘。',
+    'Napęd nie obsługuje tej płyty.':
+        '驱动器不支持这张光盘。',
+    'Płyta jest włożona odwrotnie.':
+        '光盘放反了。',
+    'Płyta jeszcze się nie przygotowała — spróbuj za chwilę.':
+        '光盘尚未就绪——请稍后再试。',
+    'Napęd jest zajęty przez inny program.':
+        '驱动器正被另一个程序占用。',
+    'Płyta jest zabezpieczona przed zapisem.':
+        '光盘处于写保护状态。',
+    'Napęd nie odpowiedział w wyznaczonym czasie.':
+        '驱动器未能及时响应。',
+    'Tej płyty nie da się nagrać w tym napędzie.':
+        '这张光盘无法在此驱动器中刻录。',
+    'Obraz nie zmieści się na tej płycie.':
+        '映像放不下这张光盘。',
+    'Płyta nie jest pusta.':
+        '光盘不是空白的。',
+    'Windows nie nagrywa płyt z danymi w tym napędzie.':
+        'Windows 无法在此驱动器中刻录数据光盘。',
+    'W napędzie nie ma płyty — włóż czystą płytę.':
+        '驱动器中没有光盘——请放入空白光盘。',
+    'Napęd zgłasza, że płyta jest uszkodzona albo nieobsługiwana.':
+        '驱动器报告光盘已损坏或不受支持。',
+    'Płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę, jedną zamkniętą sesją.':
+        '光盘不是空白的——归档只刻录到空白光盘上，并作为一个关闭的会话。',
+    'To płyta wielokrotnego zapisu — archiwum na niej da się nadpisać albo skasować. Na archiwum lepsza jest płyta jednokrotnego zapisu, najlepiej M-DISC.':
+        '这是可擦写光盘——上面的归档可能被覆盖或擦除。归档更适合使用一次性刻录光盘，最好是 M-DISC。',
+    'Płytę BD-R XL odczytają tylko napędy BDXL — starsze napędy Blu-ray już nie.':
+        'BD-R XL 光盘只能用 BDXL 驱动器读取——较旧的蓝光驱动器无法读取。',
+    'Napęd jest zajęty przez inny program ({owner}) — zamknij go i spróbuj ponownie.':
+        '驱动器正被另一个程序（{owner}）占用——请关闭该程序后重试。',
+    'Na tej płycie ({name}) nie nagramy archiwum — włóż czystą płytę DVD±R albo BD-R.':
+        '这张光盘（{name}）无法刻录归档——请放入空白的 DVD±R 或 BD-R 光盘。',
+    'Obraz ({need} MB) nie zmieści się na tej płycie (wolne {free} MB).':
+        '映像（{need} MB）放不下这张光盘（可用 {free} MB）。',
+    'Obraz płyty nie przeszedł sprawdzenia — nie nagram go: {details}':
+        '光盘映像未通过检查——不会刻录：{details}',
+    'Napęd nie odpowiada: {error}':
+        '驱动器没有响应：{error}',
+    'Nie udało się otworzyć obrazu płyty: {error}':
+        '无法打开光盘映像：{error}',
+    'Płyta {label} nie pojawiła się w napędzie — włóż ją i spróbuj ponownie.':
+        '光盘 {label} 没有出现在驱动器中——请放入后重试。',
+    'Nagrywanie się nie udało: {error}':
+        '刻录失败：{error}',
+    'Za mało miejsca na dysku na obraz płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        '磁盘空间不足以存放光盘映像：约需 {need} GB，可用 {free} GB。',
+    # płyty archiwalne, etap 10a: okno „Płyty archiwalne” (ui/disc_dialog.py)
+    'Płyty archiwalne…':
+        '归档光盘…',
+    'Rejestr płyt archiwalnych: co jest na której płycie, gdzie leży i kiedy ją sprawdzić':
+        '归档光盘登记：每张光盘上有什么、存放在哪里、何时检查',
+    'Płyty archiwalne':
+        '归档光盘',
+    'Etykieta':
+        '标签',
+    'Nagrana':
+        '刻录日期',
+    'Nośnik':
+        '介质',
+    'Zawartość':
+        '内容',
+    'Pieczęć':
+        '封印',
+    'Miejsce':
+        '存放位置',
+    'Następne sprawdzenie':
+        '下次检查',
+    'pełna':
+        '完整',
+    'czeka na Bitcoin':
+        '等待 Bitcoin',
+    'czeka na podpis tygodnia':
+        '等待周签名',
+    'czeka na Sigelith':
+        '等待 Sigelith',
+    'Zatrzymuje sprawdzanie — płyta zostaje nietknięta':
+        '停止检查——光盘不会被改动',
+    'Inny folder (kopia płyty na dysku)…':
+        '其他文件夹（硬盘上的光盘副本）…',
+    'Płyta:':
+        '光盘：',
+    'Rejestr płyt leży tylko na tym komputerze i w katalogach kopii — do Sigelith nie trafia z niego nic. Płytę sprawdzaj co dwa lata: program przeczyta każdy plik, sprawdzi sumy i pieczęć, a wynik zapisze tutaj.':
+        '光盘登记只保存在这台电脑和备份文件夹中——不会向 Sigelith 发送任何内容。请每两年检查一次光盘：程序会读取每个文件，检查校验和与封印，并把结果记录在这里。',
+    'Płyty z rejestru — zaznacz płytę, żeby zobaczyć szczegóły':
+        '登记中的光盘——选择光盘即可查看详情',
+    'Szukaj pliku na płytach — część nazwy albo ścieżki':
+        '在光盘上搜索文件——名称或路径的一部分',
+    'Pokazuje, na której płycie leży plik — według list plików w rejestrze':
+        '显示文件位于哪张光盘——依据登记中的文件清单',
+    'Sprawdź płytę…':
+        '检查光盘…',
+    'Czyta każdy plik płyty i sprawdza sumy, pieczęć i dowody plików; wynik trafia do rejestru':
+        '读取光盘上的每个文件，检查校验和、封印和文件证明；结果记入登记',
+    'Wczytaj rejestr…':
+        '导入登记…',
+    'Dołącza rejestr z płyty (folder „catalog”) albo z katalogu kopii — np. na nowym komputerze':
+        '从光盘（“catalog”文件夹）或备份文件夹导入登记——例如在新电脑上',
+    'Miejsce przechowywania…':
+        '存放位置…',
+    'Zapisuje, gdzie leży zaznaczona płyta':
+        '记录所选光盘的存放位置',
+    'Zamyka okno':
+        '关闭窗口',
+    'Czas sprawdzić płyty (co dwa lata): {labels}.':
+        '该检查这些光盘了（每两年一次）：{labels}。',
+    'Zaznacz płytę, żeby zobaczyć szczegóły.':
+        '选择光盘即可查看详情。',
+    'W rejestrze nie ma jeszcze płyt — pojawią się tu po nagraniu albo po wczytaniu rejestru z płyty.':
+        '登记中还没有光盘——刻录后或从光盘导入登记后会显示在这里。',
+    'Płyta {label} (nr {number}), nagrana {date} UTC.':
+        '光盘 {label}（编号 {number}），刻录于 {date} UTC。',
+    'Płyta {disc} z {discs} zestawu {set}.':
+        '套盘 {set} 中的第 {disc} 张，共 {discs} 张。',
+    'Źródło: archiwum „{name}”.':
+        '来源：归档“{name}”。',
+    'Źródło: wersja kopii {version}.':
+        '来源：备份版本 {version}。',
+    'SHA-256 obrazu płyty: {sha}':
+        '光盘映像的 SHA-256：{sha}',
+    'Sprawdzenie {date}: {summary}':
+        '检查 {date}：{summary}',
+    '(część {part})':
+        '（分卷 {part}）',
+    'Na płytach z rejestru nie ma takiego pliku.':
+        '登记中的光盘上没有这样的文件。',
+    'Sprawdź płytę':
+        '检查光盘',
+    'Hasło płyty':
+        '光盘密码',
+    'Płyta {label} jest zaszyfrowana. Bez hasła sprawdzę, czy pliki są nienaruszone, a z hasłem także, czy ich treść zgadza się z pieczęcią.':
+        '光盘 {label} 已加密。不输入密码时，我会检查文件是否完好；输入密码后，还会检查其内容是否与封印一致。',
+    'Sprawdzanie płyty {label}…':
+        '正在检查光盘 {label}…',
+    'Wczytaj rejestr':
+        '导入登记',
+    'Wskaż płytę, jej folder „catalog” albo katalog kopii':
+        '请指定光盘、其“catalog”文件夹或备份文件夹',
+    'Rejestr wczytany — nowych płyt: {count}.':
+        '登记已导入——新光盘：{count}。',
+    'Miejsce przechowywania':
+        '存放位置',
+    'Gdzie leży płyta {label}? Np. szafa w biurze, sejf u rodziców.':
+        '光盘 {label} 放在哪里？例如：办公室的柜子、父母家的保险箱。',
+    'Nie ma tu rejestru płyt — wskaż płytę, jej folder „catalog” albo katalog kopii.':
+        '这里没有光盘登记——请指定光盘、其“catalog”文件夹或备份文件夹。',
+    'Rejestr na tej płycie jest zaszyfrowany — podaj hasło płyty.':
+        '此光盘上的登记已加密——请输入光盘密码。',
+    'Listy plików płyt w tym katalogu kopii są zaszyfrowane — podaj hasło kopii.':
+        '此备份文件夹中的光盘文件清单已加密——请输入备份密码。',
+    'zestaw {disc}/{discs}':
+        '套盘 {disc}/{discs}',
+    # płyty archiwalne, etap 10a: płyta spoza rejestru dopisana z niej samej
+    'Tej płyty nie ma w rejestrze. Dopisać ją na podstawie danych z płyty — razem z wcześniejszymi płytami z jej katalogu?':
+        '此光盘不在登记中。要根据光盘上的数据把它连同其目录中的早期光盘一起加入登记吗？',
+    'Listę plików płyty szyfrowanej odczytam dopiero z hasłem płyty.':
+        '加密光盘的文件清单只有在输入光盘密码后才能读取。',
+    'Płyta {label} jest już w rejestrze — razem z wynikiem sprawdzenia.':
+        '光盘 {label} 已连同检查结果加入登记。',
+    'Opis płyty {label} jest niepełny — płyty nie da się dopisać do rejestru.':
+        '光盘 {label} 的说明不完整——无法将该光盘加入登记。',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — źródło, płyta, plan
+    'Nagraj płytę archiwalną':
+        '刻录归档光盘',
+    'Nagraj płytę…':
+        '刻录光盘…',
+    'Kreator: wersja kopii albo archiwum → płyta albo zestaw płyt, sprawdzenie i wpis do rejestru':
+        '向导：备份版本或归档 → 光盘或套盘，检查并记入登记',
+    'Co nagrać?':
+        '要刻录什么？',
+    'Krok 1 z 4 — źródło płyty':
+        '第 1 步（共 4 步）——光盘来源',
+    'Wersja kopii':
+        '备份版本',
+    'Archiwum wybranych plików i folderów':
+        '所选文件和文件夹的归档',
+    'Nowe archiwum…':
+        '新建归档…',
+    'Nowe archiwum':
+        '新建归档',
+    'Spis, oświadczenie i znacznik czasu Sigelith dla wybranych plików — potem nagrasz je na płytę':
+        '为所选文件生成清单、声明和 Sigelith 时间戳——之后即可刻录到光盘',
+    'Wersje kopii pokażą się, gdy na stronie „Przywracanie” wskażesz folder kopii.':
+        '在“恢复”页面指定备份文件夹后，这里会显示备份版本。',
+    'Przypomnij, gdy pieczęć będzie pełna':
+        '封印完整时提醒我',
+    'Foldery do nagrania — odznacz te, których nie chcesz na płycie:':
+        '要刻录的文件夹——取消勾选不想放到光盘上的文件夹：',
+    'Wybierz wersję kopii albo utwórz archiwum przyciskiem „Nowe archiwum…”.':
+        '请选择备份版本，或用“新建归档…”创建归档。',
+    'Wczytywanie źródła…':
+        '正在载入来源…',
+    '(tylko pliki wprost w tym folderze)':
+        '（仅限直接位于此文件夹中的文件）',
+    'Źródło bez pieczęci — płyta będzie miała tylko sumy kontrolne plików.':
+        '来源没有封印——光盘上只有文件的校验和。',
+    'Pieczęć pełna (podpis tygodnia i kotwica w Bitcoinie) — trafi na płytę w całości.':
+        '封印完整（周签名和 Bitcoin 锚定）——将完整写入光盘。',
+    'Pieczęć czeka jeszcze na podpis tygodnia (po zamknięciu tygodnia w Sigelith).':
+        '封印仍在等待周签名（Sigelith 关闭该周之后）。',
+    'Pieczęć czeka jeszcze na zapis w Sigelith.':
+        '封印仍在等待记入 Sigelith。',
+    'Możesz nagrać płytę teraz — README na płycie powie, gdzie znaleźć pełny dowód — albo poczekać, aż pieczęć będzie pełna.':
+        '你可以现在刻录光盘（光盘上的 README 会说明在哪里获取完整证明），也可以等封印完整后再刻录。',
+    'Przypomnę, gdy pieczęć archiwum „{name}” będzie pełna — wtedy nagrasz je na płytę.':
+        '归档“{name}”的封印完整时我会提醒你——届时即可刻录到光盘。',
+    'Tworzenie archiwum…':
+        '正在创建归档…',
+    'Program policzy sumy wybranych plików i oznakuje ich spis czasem Sigelith — do Sigelith trafia tylko suma kontrolna spisu.':
+        '程序会计算所选文件的校验和，并用 Sigelith 为其清单加盖时间戳——发送到 Sigelith 的只有清单的校验和。',
+    'Dodaj folder…':
+        '添加文件夹…',
+    'Dodaj pliki…':
+        '添加文件…',
+    'Dodaje folder z całą zawartością':
+        '添加文件夹及其全部内容',
+    'Dodaje wybrane pliki':
+        '添加所选文件',
+    'Usuń z listy':
+        '从列表中移除',
+    'Usuwa zaznaczone pozycje z listy':
+        '从列表中移除所选项目',
+    'Nazwa archiwum, np. Zdjęcia 2019–2025':
+        '归档名称，例如：照片 2019–2025',
+    'Utwórz archiwum':
+        '创建归档',
+    'Liczy sumy plików i znakuje spis czasem Sigelith':
+        '计算文件的校验和，并用 Sigelith 为清单加盖时间戳',
+    'Zamyka okno bez tworzenia archiwum':
+        '关闭窗口，不创建归档',
+    'Dodaj co najmniej jeden plik albo folder.':
+        '请至少添加一个文件或文件夹。',
+    'Na czym nagrać?':
+        '刻录到哪里？',
+    'Krok 2 z 4 — płyta, dane naprawcze i szyfrowanie':
+        '第 2 步（共 4 步）——光盘、修复数据和加密',
+    'Nagraj w nagrywarce':
+        '用刻录机刻录',
+    'Tylko obraz ISO — nagram go później':
+        '仅生成 ISO 映像——稍后再刻录',
+    'Sprawdź płytę w napędzie':
+        '检查驱动器中的光盘',
+    'Odczytuje rodzaj płyty i wolne miejsce — nic nie zapisuje':
+        '读取光盘类型和可用空间——不写入任何内容',
+    'Rodzaj płyty:':
+        '光盘类型：',
+    'Według niego program liczy miejsce, gdy w napędzie nie ma jeszcze płyty albo przygotowujesz tylko obraz':
+        '驱动器中还没有光盘或只生成映像时，程序按此计算空间',
+    'Płyta M-DISC':
+        'M-DISC 光盘',
+    'Zapisuje w rejestrze, że to płyta M-DISC — przeznaczona do przechowywania przez dziesięciolecia':
+        '在登记中注明这是 M-DISC——专为保存数十年而设计',
+    'Dane naprawcze PAR2:':
+        'PAR2 修复数据：',
+    'Ile danych płyty da się odtworzyć, gdy jej część stanie się nieczytelna':
+        '光盘部分无法读取时可以恢复多少数据',
+    'Szyfruj płytę hasłem płyty':
+        '用光盘密码加密光盘',
+    'Pliki na płycie zaszyfrowane (age) — bez hasła nikt ich nie odczyta, także Ty':
+        '光盘上的文件已加密（age）——没有密码，任何人（包括你）都无法读取',
+    'Hasło z generatora (zalecane)':
+        '生成的密码（推荐）',
+    'Hasło płyty — kreski są jego częścią':
+        '光盘密码——短横线也是密码的一部分',
+    'Nowe hasło':
+        '新密码',
+    'Losuje nowe hasło':
+        '随机生成新密码',
+    'Własne hasło':
+        '自定义密码',
+    'Własne hasło płyty':
+        '自定义光盘密码',
+    'Zapisz hasło albo po nagraniu wydrukuj kartę płyty — bez hasła nikt nie odczyta płyty. Hasło nie trafia do rejestru.':
+        '请记下密码，或在刻录后打印光盘卡片——没有密码，任何人都无法读取光盘。密码不会记入登记。',
+    'Nie znaleziono nagrywarki — możesz przygotować obraz ISO i nagrać go później.':
+        '未找到刻录机——可以先生成 ISO 映像，稍后再刻录。',
+    '{kind}: czysta, wolne {size}.':
+        '{kind}：空白，可用 {size}。',
+    '{kind}: płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę.':
+        '{kind}：光盘不是空白的——归档只刻录到空白光盘上。',
+    'Plan płyt':
+        '光盘计划',
+    'Krok 3 z 4 — ile płyt i gdzie powstaną obrazy':
+        '第 3 步（共 4 步）——需要几张光盘以及映像生成位置',
+    'Folder roboczy płyt':
+        '光盘工作文件夹',
+    'Zachowaj obrazy ISO po nagraniu (np. na drugi egzemplarz płyty)':
+        '刻录后保留 ISO 映像（例如用于再刻一张光盘）',
+    'Bez tego obraz znika po nagraniu i sprawdzeniu płyty':
+        '否则在光盘刻录并检查后会删除映像',
+    'Planowanie płyt…':
+        '正在规划光盘…',
+    'Płyt: {count} ({media}). Dane: {size}, {files}.':
+        '光盘：{count} 张（{media}）。数据：{size}，{files}。',
+    'Pliki większe niż płyta, podzielone na części: {files}.':
+        '大于一张光盘、被拆分为多个部分的文件：{files}。',
+    'Foldery z mnóstwem drobnych plików, spakowane do archiwów tar: {folders}.':
+        '包含大量小文件、打包为 tar 归档的文件夹：{folders}。',
+    'Płyta {number}: ok. {size}':
+        '光盘 {number}：约 {size}',
+    'Płyty zestawu nagrywasz po kolei — program poprosi o każdą następną. Zestaw trzeba skończyć w tym oknie.':
+        '套盘中的光盘需依次刻录——程序会提示放入下一张。套盘必须在此窗口中完成。',
+    'Wskaż folder na zawartość i obrazy płyt.':
+        '请指定存放光盘内容和映像的文件夹。',
+    'Ścieżka folderu jest za długa — wybierz folder bliżej katalogu głównego dysku.':
+        '文件夹路径太长——请选择更靠近磁盘根目录的文件夹。',
+    'Za mało miejsca na dysku z folderem: potrzeba ok. {need}, wolne {free}.':
+        '文件夹所在磁盘空间不足：约需 {need}，可用 {free}。',
+    'Sprawdzanie hasła kopii…':
+        '正在检查备份密码…',
+    'Poprzedni krok':
+        '上一步',
+    'Następny krok':
+        '下一步',
+    'Zatrzymuje bieżący krok (samego zapisu płyty przerwać się nie da)':
+        '停止当前步骤（刻录本身无法中断）',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — płyta po płycie, karta płyty
+    'Nagrywanie':
+        '刻录',
+    'Krok 4 z 4 — płyta po płycie':
+        '第 4 步（共 4 步）——逐张刻录',
+    'Sprawdza płytę w napędzie i po Twoim potwierdzeniu nagrywa obraz':
+        '检查驱动器中的光盘，经你确认后刻录映像',
+    'Spróbuj ponownie':
+        '重试',
+    'Powtarza krok, który się nie udał':
+        '重新执行失败的步骤',
+    'Następna płyta':
+        '下一张光盘',
+    'Przygotowuje kolejną płytę zestawu':
+        '准备套盘中的下一张光盘',
+    'Drukuj kartę płyty…':
+        '打印光盘卡片…',
+    'Karta z hasłem płyty — trzymaj ją osobno od płyty':
+        '印有光盘密码的卡片——请与光盘分开保管',
+    'Zapisz kartę płyty (PDF)…':
+        '保存光盘卡片（PDF）…',
+    'Plik z hasłem płyty — tajny jak samo hasło':
+        '包含光盘密码的文件——与密码本身一样需要保密',
+    'Płyta {disc} z {discs} — {label}':
+        '第 {disc} 张，共 {discs} 张——{label}',
+    'Program przygotowuje zawartość płyty, obraz ISO i sprawdza obraz — płyta nie jest jeszcze potrzebna.':
+        '程序正在准备光盘内容和 ISO 映像并检查映像——暂时还不需要光盘。',
+    'Płyta {label}: zawartość, obraz ISO i sprawdzenie obrazu…':
+        '光盘 {label}：内容、ISO 映像和映像检查…',
+    'Przygotowanie płyty {label}…':
+        '正在准备光盘 {label}…',
+    'Obraz płyty nie przeszedł sprawdzenia: {details}':
+        '光盘映像未通过检查：{details}',
+    'Obraz gotowy i sprawdzony: {path} ({size}).':
+        '映像已就绪并通过检查：{path}（{size}）。',
+    'Płyta {label} jest w rejestrze. Obraz nagrasz dowolnym programem do nagrywania płyt; potem sprawdź płytę w oknie „Płyty archiwalne”.':
+        '光盘 {label} 已记入登记。请用任意刻录软件刻录映像，然后在“归档光盘”窗口中检查光盘。',
+    'Włóż czystą płytę do napędu {drive} i kliknij „Nagraj płytę…”.':
+        '请将空白光盘放入驱动器 {drive}，然后点击“刻录光盘…”。',
+    'Wpis do rejestru się nie udał: {error}':
+        '记入登记失败：{error}',
+    'Nagrać płytę {label} ({size}) w napędzie {drive}?':
+        '要在驱动器 {drive} 中刻录光盘 {label}（{size}）吗？',
+    'Zapisu nie da się przerwać ani cofnąć. Nie wyjmuj płyty i nie odłączaj nagrywarki, dopóki program nie skończy.':
+        '刻录无法中断或撤销。在程序完成之前，请勿取出光盘或断开刻录机。',
+    'Nagrywanie płyty':
+        '刻录光盘',
+    'Nagrywanie anulowane — płyta nietknięta.':
+        '已取消刻录——光盘未被改动。',
+    'Trwa zapis płyty — nie wyjmuj płyty i nie odłączaj nagrywarki.':
+        '正在刻录光盘——请勿取出光盘或断开刻录机。',
+    'Nagrywanie płyty {label}…':
+        '正在刻录光盘 {label}…',
+    'Nagranie się nie udało. Włóż nową czystą płytę i spróbuj jeszcze raz — obraz jest gotowy.':
+        '刻录失败。请放入一张新的空白光盘后重试——映像已准备好。',
+    'Nagraj na nowej płycie…':
+        '刻录到新光盘…',
+    'Płyta {label} nagrana i wpisana do rejestru.':
+        '光盘 {label} 已刻录并记入登记。',
+    'Napęd wysunął płytę. Wsuń ją z powrotem i kliknij OK — sprawdzę, czy nagranie jest całe.':
+        '驱动器已弹出光盘。请将其推回并点击“确定”——我会检查刻录是否完整。',
+    'Sprawdzanie nagranej płyty: program czyta każdy plik.':
+        '正在检查已刻录的光盘：程序会读取每个文件。',
+    'Sprawdzanie nagranej płyty {label}…':
+        '正在检查已刻录的光盘 {label}…',
+    'Sprawdzanie przerwane — sprawdź płytę później w oknie „Płyty archiwalne”.':
+        '检查已中断——请稍后在“归档光盘”窗口中检查光盘。',
+    'Nagrana płyta nie przeszła sprawdzenia. Zniszcz ją i nagraj obraz jeszcze raz na nowej płycie — z tą samą etykietą.':
+        '已刻录的光盘未通过检查。请销毁该光盘，并用相同的标签在新光盘上重新刻录映像。',
+    'Płyta {label} gotowa.':
+        '光盘 {label} 已完成。',
+    'Przygotuj płytę {disc} z {discs}':
+        '准备第 {disc} 张光盘（共 {discs} 张）',
+    'Gotowe — płyt w rejestrze: {count}.':
+        '完成——登记中的光盘：{count} 张。',
+    'Wydrukuj kartę płyty z hasłem i przechowuj ją osobno od płyty.':
+        '请打印印有密码的光盘卡片，并与光盘分开保管。',
+    'Karta płyty':
+        '光盘卡片',
+    'Karta płyty {label} z hasłem nie została wydrukowana ani zapisana. Bez hasła nikt nie odczyta płyty. Przejść dalej mimo to?':
+        '光盘 {label} 的密码卡片既未打印也未保存。没有密码，任何人都无法读取光盘。仍要继续吗？',
+    'Karta płyty {label} wysłana do drukarki.':
+        '光盘 {label} 的卡片已发送到打印机。',
+    'Plik PDF z kartą zawiera hasło płyty — jest tak samo tajny jak hasło. Nie zapisuj go w chmurze, w telefonie ani obok płyty. Zapisać mimo to?':
+        '卡片 PDF 文件包含光盘密码——与密码一样需要保密。请勿将其保存在云端、手机上或光盘旁边。仍要保存吗？',
+    'Karta płyty {label} zapisana: {path}':
+        '光盘 {label} 的卡片已保存：{path}',
+    'Trwa zapis płyty — okno zamkniesz po jego zakończeniu.':
+        '正在刻录光盘——刻录完成后才能关闭窗口。',
+    'Zestaw nie jest skończony — gotowe płyty: {done} z {count}. Brakujących płyt nie da się później dograć do tego zestawu. Zamknąć?':
+        '套盘尚未完成——已完成光盘：{done}/{count}。缺少的光盘之后无法再加入此套盘。要关闭吗？',
+    # płyty archiwalne, etap 10c: przywracanie z płyty (ui/disc_restore.py)
+    'Przywróć z płyty…':
+        '从光盘恢复…',
+    'Przywróć z płyty':
+        '从光盘恢复',
+    'Pliki z płyty z powrotem na dysk — także pliki podzielone między płyty zestawu':
+        '把光盘上的文件恢复到磁盘——包括拆分在套盘各光盘上的文件',
+    'Zaznacz pliki do przywrócenia i wskaż, dokąd je zapisać.':
+        '勾选要恢复的文件，并指定保存位置。',
+    'Na płycie':
+        '光盘上',
+    'Zaznacz wszystko':
+        '全选',
+    'Zaznacza wszystkie pliki z płyty':
+        '勾选光盘上的所有文件',
+    'Odznacz wszystko':
+        '全部取消',
+    'Odznacza wszystkie pliki':
+        '取消勾选所有文件',
+    'Zatrzymuje przywracanie — pliki zapisane do tej pory zostają':
+        '停止恢复——已保存的文件会保留',
+    'Przywróć zaznaczone':
+        '恢复所选项',
+    'Zapisuje zaznaczone pliki w katalogu docelowym; każdy plik sprawdzony sumą z płyty':
+        '将所选文件保存到目标文件夹；每个文件都用光盘上的校验和核对',
+    'Wczytaj następną płytę…':
+        '载入下一张光盘…',
+    'Następna płyta zestawu z częściami plików':
+        '套盘中含有文件分卷的下一张光盘',
+    'Inna płyta…':
+        '其他光盘…',
+    'Otwiera inną płytę albo folder z kopią płyty':
+        '打开另一张光盘或存有光盘副本的文件夹',
+    'Zapisz dowód pliku…':
+        '保存文件证明…',
+    'Dowód zaznaczonego pliku (.sigelith-proof) z pieczęci na płycie — do sprawdzenia bez programu':
+        '根据光盘上的封印生成所选文件的证明（.sigelith-proof）——无需本程序即可核验',
+    'Sprawdź zestaw…':
+        '检查套盘…',
+    'Czyta części plików podzielonych z kolejnych płyt zestawu i porównuje całość z pieczęcią — nic nie zapisuje':
+        '依次读取套盘各光盘上的拆分文件分卷，并将整体与封印比对——不写入任何内容',
+    'Wczytywanie płyty…':
+        '正在载入光盘…',
+    'Płyta {label}: {count} {files}.':
+        '光盘 {label}：{count} {files}。',
+    'Zaznacz pliki do przywrócenia.':
+        '请勾选要恢复的文件。',
+    'Przywracanie z płyty {label}…':
+        '正在从光盘 {label} 恢复…',
+    'Pliki podzielone czekają na płytę {disc} z {discs} zestawu {set}.':
+        '拆分文件正在等待套盘 {set} 的第 {disc} 张光盘（共 {discs} 张）。',
+    'To płyta {label}, leży: {location}.':
+        '这是光盘 {label}，存放位置：{location}。',
+    'To płyta {label}.':
+        '这是光盘 {label}。',
+    'Włóż ją i kliknij „Wczytaj następną płytę…”.':
+        '放入后点击“载入下一张光盘…”。',
+    'Dowód pliku zapisany: {path}':
+        '文件证明已保存：{path}',
+    'Sprawdzanie zestawu: płyta {label}…':
+        '正在检查套盘：光盘 {label}…',
+    'Sprawdzanie zestawu potrzebuje płyty {disc} z {discs}.':
+        '检查套盘需要第 {disc} 张光盘（共 {discs} 张）。',
+    'Włóż ją i wskaż w następnym oknie.':
+        '放入后在下一个窗口中选择它。',
+    'Pliki podzielone zestawu zgodne z pieczęcią: {count}.':
+        '与封印一致的套盘拆分文件：{count}。',
+    'Niezgodne albo nieczytelne: {files}':
+        '不一致或无法读取：{files}',
+    'Bez sumy całości do porównania (płyta szyfrowana bez pieczęci): {files}':
+        '没有可比对的整个文件校验和（无封印的加密光盘）：{files}',
+    'Pliki podzielone nie są złożone — brakuje płyty {disc}. Zamknięcie usunie ich części zapisane do tej pory. Zamknąć?':
+        '拆分文件尚未合并——缺少光盘 {disc}。关闭会删除目前已保存的分卷。要关闭吗？',
+    'w archiwum {name}':
+        '在归档 {name} 中',
+    'części na płytach {discs}':
+        '分卷位于光盘 {discs}',
+    # płyty archiwalne, etap 10d: przypomnienia o wersjach i płytach, blokada wersji na czas nagrywania
+    'Program przypomni o nagraniu, gdy pieczęć będzie pełna':
+        '封印完整后，程序会提醒你刻录',
+    'Przypomnę po kopii, przy której pieczęć wersji {version} będzie już pełna — wtedy nagrasz ją na płytę.':
+        '在版本 {version} 的封印变得完整的那次备份之后，我会提醒你——届时即可刻录到光盘。',
+    'Wersja kopii {version} ma już pełną pieczęć — można ją nagrać na płytę.':
+        '备份版本 {version} 的封印已经完整——可以刻录到光盘了。',
+    # płyty archiwalne, etap 12: zaznaczanie wszystkich folderów w kreatorze nagrania
+    'Zaznacza wszystkie foldery':
+        '勾选所有文件夹',
+    'Odznacza wszystkie foldery':
+        '取消勾选所有文件夹',
+    # płyty archiwalne, etap 12: instalacja próbna — pieczęć czekająca na podpis tygodnia, uzupełnianie oznakowanej wersji, spis sprzed 3.0, miejsce w folderze roboczym
+    'Potwierdzenie Sigelith na płycie nie ma jeszcze podpisu tygodnia — pełny dowód czasu pokaże strona podana w README płyty.':
+        '光盘上的 Sigelith 确认尚无周签名——完整的时间证明请见光盘 README 中注明的页面。',
+    'Wersja {name} ma pieczęć Sigelith. Uzupełnienie bez znakowania czasem podmieniłoby w niej zmienione pliki i pieczęć przestałaby się zgadzać z treścią. Włącz „Znakuj wersję czasem Sigelith” — pieczęć powstanie wtedy od nowa — albo zrób nową wersję.':
+        '版本 {name} 带有 Sigelith 封印。不加盖时间戳就补全，会替换其中已更改的文件，封印将与内容不再相符。请开启“用 Sigelith 为版本加盖时间戳”（封印会重新生成），或创建一个新版本。',
+    'Folder na zawartość i obrazy płyt:':
+        '存放光盘内容和映像的文件夹：',
+    'Potrzebne miejsce w tym folderze: ok. {size}.':
+        '此文件夹所需空间：约 {size}。',
+    'Pieczęć tej wersji powstała przed wersją 3.0 programu. Żeby płytę dało się sprawdzić, trafi na nią pełny spis wersji — nazwy i sumy wszystkich jej plików ({count}), także tych, których na płycie nie ma.':
+        '此版本的封印早于程序 3.0 版本生成。为了能核验光盘，光盘上将包含该版本的完整清单——其全部文件（{count}）的名称和校验和，也包括不在光盘上的文件。',
+    # kopie: szyfrowania nie zmieniamy dla istniejącej kopii; przywracanie, przeglądanie i płyty rozpoznają zapis po treści (błąd do 3.0.0)
+    'Kopia tych folderów w {path} jest bez szyfrowania. Szyfrowania nie da się włączyć dla istniejącej kopii: pliki zapisane wcześniej zostałyby jawne. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia zaszyfrowana.':
+        '{path} 中这些文件夹的备份未加密。现有备份无法开启加密：之前保存的文件仍会是未加密的。请选择一个新的空备份文件夹，将在其中创建完整的加密备份。',
+    'Kopia tych folderów w {path} jest zaszyfrowana. Szyfrowania nie da się wyłączyć dla istniejącej kopii. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia bez szyfrowania.':
+        '{path} 中这些文件夹的备份已加密。现有备份无法关闭加密。请选择一个新的空备份文件夹，将在其中创建完整的未加密备份。',
+    'Ten plik jest zaszyfrowany, a nie podano hasła do kopii. Wpisz hasło i przywróć jeszcze raz.':
+        '此文件已加密，但未提供备份密码。请输入密码后重新恢复。',
+    'Plik {key} jest w kopii zaszyfrowany: podaj hasło do kopii.':
+        '文件 {key} 在备份中已加密：请输入备份密码。',
+    # szablony: zapamiętane hasło zostaje przy zastępowaniu szablonu; zapamiętujemy tylko poprawnie powtórzone
+    'Zaznaczono „Zapamiętaj hasło w Menedżerze poświadczeń Windows”, ale pole „Hasło do kopii” jest puste. Wpisz hasło w obu polach albo odznacz tę opcję.':
+        '已勾选“在 Windows 凭据管理器中记住密码”，但“备份密码”字段为空。请在两个字段中都输入密码，或取消勾选此选项。',
+    # formy neutralne zamiast męskich w zwrotach do użytkownika (tłumaczenia bez zmian)
+    'Wskaż główny folder kopii (ten wybrany jako cel kopii), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
+        '请指定备份主文件夹（即你选作目标的那个文件夹），而不是单个带日期的文件夹。程序会自行读取备份的内容清单。',
+    'Bez tego kopia planowa ruszy dopiero po otwarciu programu.':
+        '否则，计划备份只会在你自己打开程序时才开始。',
+    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy włączysz kopię poza domem albo znaczniki czasu Sigelith.':
+        '将文件夹备份到外部驱动器，带版本历史和加密。一切都在你的电脑上进行，无需账户，没有遥测。只有在你自己开启异地副本或 Sigelith 时间戳时，程序才会连接互联网。',
+    'Samodzielnie wskażesz, co ma trafić do kopii.':
+        '由你自己选择要备份的内容。',
+    'Kopię uruchamiasz samodzielnie — przyciskiem w programie albo z menu ikony przy zegarze.':
+        '由你自己启动备份——使用程序中的按钮，或时钟旁图标的菜单。',
+    # hasło szablonu przy przywracaniu; przypomnienia o pieczęci w tle; naprawa uszkodzonych plików
+    'Kopia jest zaszyfrowana. Program użyje hasła zapamiętanego dla szablonu „{name}”, chyba że wpiszesz inne.':
+        '备份已加密。除非您输入其他密码，程序将使用为模板“{name}”记住的密码。',
+    'Pieczęć czeka jeszcze na kotwicę w Bitcoinie (zwykle kilka godzin).':
+        '封印仍在等待 Bitcoin 锚定（通常需要几个小时）。',
+    'Uszkodzone pliki w kopii: {count}. Jeśli ich oryginały są na komputerze, następna kopia zapisze je od nowa.':
+        '备份中损坏的文件：{count}。如果原始文件仍在电脑上，下次备份会重新写入它们。',
+    'Pliki uszkodzone w kopii zapisane od nowa: {count}.':
+        '已重新写入备份的损坏文件：{count}。',
+    'Pliki uszkodzone w kopii, które zostaną zapisane od nowa: {count}.':
+        '备份中损坏、将重新写入的文件：{count}。',
+    # „Zakończ program” w menu przy zegarze; „Zakończ” kończy kreator płyt (Finish)
+    'Zakończ program':
+        '退出',
+    'Zakończ':
+        '完成',
+    # 3.1.0: przyciski „?” (podręcznik na sigelith.org), „Zapisz folder…”, „Usuń z rejestru…”
+    'Strona podręcznika o tym oknie — otwiera się w przeglądarce':
+        '关于此窗口的手册页面 — 在浏览器中打开',
+    'Pomoc':
+        '帮助',
+    'Zapisz folder…':
+        '保存文件夹…',
+    'Odtwarza zaznaczony folder z tej wersji, razem z podfolderami, w wybranym miejscu':
+        '将所选文件夹（含子文件夹）从此版本恢复到你选择的位置',
+    'Gdzie zapisać folder?':
+        '将文件夹保存到哪里？',
+    'Usuń z rejestru…':
+        '从登记中移除…',
+    'Gdy płyta zginęła albo zniszczała, albo gdy obrazu ISO nigdy nie nagrano — program przestanie o niej przypominać':
+        '当光盘丢失或损坏，或者 ISO 映像从未刻录时 — 程序将不再提醒这张光盘',
+    'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
+        '要从登记中移除光盘 {label} 吗？程序将不再提醒这张光盘。如果你仍保有这张光盘，它本身不受任何影响。',
 }

@@ -580,8 +580,6 @@ TEXTS: dict[str, str] = {
         'Elige la carpeta de la copia.',
     'Wskaż foldery objęte kopią. Podfoldery są uwzględniane automatycznie.':
         'Elige las carpetas que se copiarán. Las subcarpetas se incluyen automáticamente.',
-    'Wskaż główny folder kopii (ten, który wybrałeś jako cel), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
-        'Elige la carpeta principal de la copia (la que elegiste como destino), no una sola carpeta fechada. El programa leerá por sí solo el índice de la copia.',
     'Wskaż katalog docelowy kopii.':
         'Elige la carpeta de destino de la copia.',
     'Wskaż katalog docelowy.':
@@ -902,8 +900,6 @@ TEXTS: dict[str, str] = {
         'Pasa al paso siguiente',
     'Przechodzi do pełnego okna programu':
         'Va a la ventana completa del programa',
-    'Sam wskażesz, co ma trafić do kopii.':
-        'Tú eliges qué se copia.',
     'System plików: {filesystem}, klaster {cluster}':
         'Sistema de archivos: {filesystem}, clúster {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
@@ -982,8 +978,6 @@ TEXTS: dict[str, str] = {
         'restauración de prueba',
     '(brak zapisanych szablonów)':
         '(no hay plantillas guardadas)',
-    'Bez tego kopia planowa ruszy dopiero wtedy, gdy sam otworzysz program.':
-        'Sin esto, una copia programada solo empezará cuando abras tú el programa.',
     'Codziennie o godzinie':
         'A diario a una hora fija',
     'Codziennie o wybranej godzinie (zalecane)':
@@ -1034,8 +1028,6 @@ TEXTS: dict[str, str] = {
         'Las copias programadas se harán a su hora. Puedes salir del programa desde el menú del icono junto al reloj.',
     'Kopię uruchamiasz przyciskiem. Najprostsze, ale łatwo o niej zapomnieć.':
         'Inicias la copia con un botón. Es lo más sencillo, pero es fácil olvidarla.',
-    'Kopię uruchamiasz sam — przyciskiem w programie albo z menu ikony przy zegarze.':
-        'Inicias tú la copia: con el botón del programa o desde el menú del icono junto al reloj.',
     'Następna kopia: {when}. Jeśli komputer będzie wtedy wyłączony, kopia ruszy po jego włączeniu.':
         'Próxima copia: {when}. Si a esa hora el equipo está apagado, la copia empezará al encenderlo.',
     'Nie udało się zmienić startu przy logowaniu — szczegóły w dzienniku.':
@@ -1070,8 +1062,6 @@ TEXTS: dict[str, str] = {
         'Abrir el programa en segundo plano al iniciar sesión en Windows',
     'Wstrzymaj kopie planowe':
         'Pausar las copias programadas',
-    'Zakończ':
-        'Salir',
     'Zamknięcie okna chowa je, a harmonogram pilnuje terminów. Program zamkniesz z menu ikony przy zegarze.':
         'Cerrar la ventana solo la oculta, y la programación vigila los horarios. Para salir del programa, usa el menú del icono junto al reloj.',
     'Zrób kopię teraz':
@@ -1590,8 +1580,6 @@ TEXTS: dict[str, str] = {
         'esperando a conectar con Sigelith',
     'Dowód, że kopia w tym kształcie istniała danego dnia (podpis Ed25519, kotwica\nw Bitcoinie). Do sigelith.org trafia wyłącznie suma kontrolna spisu wersji —\nżadne nazwy plików ani ich treść.':
         'Prueba de que la copia existía exactamente así en un día dado (firma Ed25519, anclaje\nen Bitcoin). A sigelith.org solo llega el hash de la lista de archivos de la versión:\nni nombres de archivo ni su contenido.',
-    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy sam włączysz kopię poza domem albo znaczniki czasu Sigelith.':
-        'Copias de seguridad de tus carpetas en un disco externo, con historial de versiones y cifrado. Todo ocurre en tu equipo, sin cuenta y sin telemetría. El programa solo se conecta a internet si tú activas la copia externa o los sellos de tiempo de Sigelith.',
     'Bez dokumentu: {count} {stamps} — plik zmienił się po stemplu albo zniknął i nie ma go w żadnej wersji tej kopii ({names}). Sam dowód jest zachowany.':
         'Sin documento: {count} {stamps} — el archivo cambió después del sellado o desapareció, y no está en ninguna versión de esta copia ({names}). La prueba en sí se conserva.',
     'Brak pliku dowodu albo dowód jest zaszyfrowany.':
@@ -1884,4 +1872,771 @@ TEXTS: dict[str, str] = {
         'restauración',
     'Nowa kopia krok po kroku':
         'Nueva copia paso a paso',
+    # płyty archiwalne (disc/export.py)
+    'Spis wersji nie zgadza się z jej pieczęcią, więc z tej wersji nie da się przygotować płyty. Sprawdź wersję audytem treści.':
+        'La lista de archivos de la versión no coincide con su sello, así que no se puede preparar un disco a partir de esta versión. Comprueba la versión con una auditoría de contenido.',
+    'W kopii brakuje plików ze spisu wersji: {files}':
+        'Faltan en la copia archivos de la lista de la versión: {files}',
+    'Folder na zawartość płyty nie jest pusty: {path}':
+        'La carpeta para el contenido del disco no está vacía: {path}',
+    'Płyta: zapisywanie plików…':
+        'Disco: escribiendo archivos…',
+    'Płyta: pieczęć, opis i sumy kontrolne…':
+        'Disco: sello, descripción y sumas de comprobación…',
+    'Tych plików nie da się odtworzyć z kopii w postaci zgodnej ze spisem wersji: {files}':
+        'Estos archivos no se pueden restaurar desde la copia de forma que coincidan con la lista de la versión: {files}',
+    # płyty archiwalne: PAR2 (disc/par2.py, disc/export.py)
+    'Ścieżka folderu na zawartość płyty jest za długa ({length} znaków) — wybierz folder bliżej katalogu głównego dysku.':
+        'La ruta de la carpeta para el contenido del disco es demasiado larga ({length} caracteres): elige una carpeta más cerca de la raíz de la unidad.',
+    'Płyta: dane naprawcze PAR2, zestaw {number} z {count}…':
+        'Disco: datos de recuperación PAR2, conjunto {number} de {count}…',
+    'Płyta: sprawdzanie danych naprawczych, zestaw {number} z {count}…':
+        'Disco: comprobando con los datos de recuperación, conjunto {number} de {count}…',
+    'Płyta: naprawa z danych naprawczych, zestaw {number} z {count}…':
+        'Disco: reparando con los datos de recuperación, conjunto {number} de {count}…',
+    'Nie udało się utworzyć danych naprawczych PAR2: {error}':
+        'No se pudieron crear los datos de recuperación PAR2: {error}',
+    # płyty archiwalne: obraz płyty (disc/image.py)
+    'Nazwy za długie dla płyty (najwyżej {limit} znaków w jednej nazwie): {files}':
+        'Nombres demasiado largos para un disco (como máximo {limit} caracteres por nombre): {files}',
+    'Płyta: obraz płyty (UDF)…':
+        'Disco: imagen del disco (UDF)…',
+    'Windows nie zbudował obrazu płyty: {error}':
+        'Windows no pudo crear la imagen del disco: {error}',
+    'Zawartość nie mieści się na płycie: {need} MB, a płyta mieści {capacity} MB.':
+        'El contenido no cabe en el disco: {need} MB, pero el disco admite {capacity} MB.',
+    'Windows nie zamontował obrazu płyty.':
+        'Windows no pudo montar la imagen del disco.',
+    # płyty archiwalne: sprawdzanie płyty i ścieżki (disc/verify.py, disc/export.py)
+    'Sprawdzanie płyty przerwane.':
+        'Comprobación del disco interrumpida.',
+    'pliki spoza spisu sum: {files}':
+        'archivos fuera de la lista de sumas: {files}',
+    'spis sum różni się od zapisanego w rejestrze płyt':
+        'la lista de sumas difiere de la guardada en el registro de discos',
+    'Płyta {label} ma problemy — {details}.':
+        'El disco {label} tiene problemas: {details}.',
+    'Płyta {label} jest cała: wszystkie pliki zgodne z sumami ({count}).':
+        'El disco {label} está intacto: todos los archivos coinciden con sus sumas ({count}).',
+    'To nie jest płyta archiwalna Sigelith Backup (brak opisu {name}).':
+        'Esto no es un disco de archivo de Sigelith Backup (falta la descripción {name}).',
+    'Spis sum na płycie jest nieczytelny: {error}':
+        'La lista de sumas del disco no se puede leer: {error}',
+    'Płyta: sprawdzanie plików…':
+        'Disco: comprobando archivos…',
+    'Płyta: sprawdzanie pieczęci…':
+        'Disco: comprobando el sello…',
+    'Brak plików pieczęci na płycie: {error}':
+        'Faltan archivos del sello en el disco: {error}',
+    'Spis wersji na płycie ma nieznany format.':
+        'La lista de archivos de la versión en el disco tiene un formato desconocido.',
+    'Pieczęć na płycie nie zgadza się ze spisem plików.':
+        'El sello del disco no coincide con la lista de archivos.',
+    'Potwierdzenie Sigelith na płycie się nie sprawdza: {problems}':
+        'La confirmación de Sigelith del disco no se verifica: {problems}',
+    'Pliki na płycie różnią się od oznakowanego spisu: {files}':
+        'Los archivos del disco difieren de la lista sellada: {files}',
+    'Dowody plików na płycie nie prowadzą do korzenia pieczęci: {files}':
+        'Las pruebas de archivo del disco no llevan a la raíz del sello: {files}',
+    'Spis wersji zawiera ścieżki niedozwolone na płycie: {files}':
+        'La lista de archivos de la versión contiene rutas no permitidas en un disco: {files}',
+    # płyty archiwalne: ścieżki z obcej płyty (disc/verify.py)
+    'ścieżki niedozwolone: {files}':
+        'rutas no permitidas: {files}',
+    # płyty archiwalne: poprawki po przeglądzie poprawności (disc/par2.py, disc/export.py)
+    'PAR2 objął {done} z {count} plików zestawu — dane naprawcze byłyby niepełne.':
+        'PAR2 abarcó {done} de {count} archivos del conjunto: los datos de recuperación quedarían incompletos.',
+    'Nie udało się uruchomić programu par2: {error}':
+        'No se pudo iniciar el programa par2: {error}',
+    'Za mało miejsca na dysku z folderem płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        'No hay espacio suficiente en la unidad de la carpeta del disco: se necesitan unos {need} GB y hay {free} GB libres.',
+    'Zapis w folderze płyty się nie udał: {error}':
+        'No se pudo escribir en la carpeta del disco: {error}',
+    'Nie znam rozmiaru części plików — podaj hasło kopii, żeby policzyć miejsce na płycie.':
+        'Se desconoce el tamaño de algunos archivos: introduce la contraseña de la copia para calcular el espacio en el disco.',
+    # płyty archiwalne: poprawki po przeglądzie stabilności (disc/par2.py, disc/export.py)
+    'par2 zakończył się błędem (kod {code}): {error}':
+        'par2 terminó con un error (código {code}): {error}',
+    'Tych plików z kopii nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        'Estos archivos de la copia no se pueden leer ahora porque otro programa los tiene abiertos: {files}. Cierra ese programa e inténtalo de nuevo.',
+    # silnik kopii: nazwa pliku z niesparowanym znakiem zastępczym UTF-16 (snapshot.py, engine.py)
+    'Tych plików nie ma w kopii, bo ich nazwy zawierają uszkodzony znak, którego kopia nie zapisze: {files}. Zmień ich nazwy, a trafią do następnej kopii.':
+        'Estos archivos no están en la copia porque sus nombres contienen un carácter dañado que la copia no puede guardar: {files}. Cámbiales el nombre y entrarán en la próxima copia.',
+    # płyty archiwalne, etap 4b: podpisy „2 z 3” (disc/export.py, disc/verify.py); słowa jak na stronie Sigelith
+    'Podpisów strażników dziennika nie udało się pobrać ({error}) — płyta ma pieczęć bez nich.':
+        'No se pudieron descargar las firmas de los cofirmantes del registro ({error}): el disco tiene el sello sin ellas.',
+    'UWAGA: część podpisów pod stempel pobranych z Sigelith się nie zgadza ({names}) — na płytę trafiły tylko zgodne. Sprawdź stempel na stronie {page}':
+        'ATENCIÓN: algunas de las firmas del sello descargadas de Sigelith no coinciden ({names}); al disco solo pasaron las que coinciden. Comprueba el sello en {page}',
+    'Stempel ma na razie {valid} z 3 podpisów — strażnicy dziennika podpisują go zwykle w ciągu minuty. Płytę można przygotować ponownie później.':
+        'Por ahora el sello tiene {valid} de 3 firmas: los cofirmantes del registro suelen firmarlo en un minuto. Puedes preparar el disco de nuevo más tarde.',
+    'Podpisy strażników dziennika na płycie nie dotyczą tej pieczęci.':
+        'Las firmas de los cofirmantes del registro en el disco no corresponden a este sello.',
+    'Podpisy pod stempel zapisane na płycie się nie zgadzają: {names}.':
+        'Las firmas del sello guardadas en el disco no coinciden: {names}.',
+    # płyty archiwalne, etap 5: płyta szyfrowana age (disc/encryption.py, disc/verify.py)
+    'Podaj hasło płyty — bez niego nikt, także Ty, nie odczyta płyty.':
+        'Introduce la contraseña del disco: sin ella nadie, ni siquiera tú, podrá leer el disco.',
+    'Hasło płyty powinno mieć co najmniej {count} znaków — płyta leży latami poza Twoją kontrolą.':
+        'La contraseña del disco debe tener al menos {count} caracteres: el disco pasará años fuera de tu control.',
+    'W haśle płyty używaj tylko znaków z angielskiej klawiatury, bez polskich liter i bez spacji na początku i końcu — po latach wpiszesz je na każdym komputerze.':
+        'Usa en la contraseña del disco solo caracteres de un teclado inglés —sin tildes ni letras especiales y sin espacios al principio o al final— para poder escribirla en cualquier ordenador dentro de años.',
+    'Na płycie brakuje klucza płyty ({name}): {error}':
+        'Falta la clave del disco ({name}) en el disco: {error}',
+    'Hasło płyty się nie zgadza.':
+        'La contraseña del disco no coincide.',
+    'Klucz płyty ({name}) jest uszkodzony: {error}':
+        'La clave del disco ({name}) está dañada: {error}',
+    'Treść płyty szyfrowanej sprawdzisz po podaniu hasła płyty.':
+        'Podrás comprobar el contenido del disco cifrado después de introducir su contraseña.',
+    # płyty archiwalne, etap 6: archiwum ad hoc (disc/archive.py, disc/export.py, engine.py)
+    'Archiwum „{name}” ma już pełną pieczęć — można je nagrać na płytę.':
+        'El archivo «{name}» ya tiene el sello completo: se puede grabar en un disco.',
+    'Archiwum: liczenie sum kontrolnych…':
+        'Archivo: calculando las sumas de comprobación…',
+    'Archiwum: wyszukiwanie plików…':
+        'Archivo: buscando los archivos…',
+    'Archiwum: znakowanie czasem Sigelith (wysyłana jest tylko suma kontrolna)…':
+        'Archivo: sellando la hora con Sigelith (solo se envía una suma de comprobación)…',
+    'Nazwa archiwum jest za długa (najwyżej {count} znaków).':
+        'El nombre del archivo es demasiado largo (como máximo {count} caracteres).',
+    'Nie ma takiego pliku ani folderu: {path}':
+        'No existe ese archivo ni esa carpeta: {path}',
+    'Nie wskazano plików ani folderów do archiwum.':
+        'No se eligieron archivos ni carpetas para el archivo.',
+    'Opis archiwum jest nieczytelny: {error}':
+        'No se puede leer la descripción del archivo: {error}',
+    'Pieczęć archiwum się nie potwierdza: {problems}':
+        'El sello del archivo no se confirma: {problems}',
+    'Spis archiwum nie zgadza się z jego pieczęcią — z tego archiwum nie da się przygotować płyty.':
+        'La lista de archivos no coincide con el sello: con este archivo no se puede preparar un disco.',
+    'Te pliki zmieniły się od utworzenia archiwum: {files}.':
+        'Estos archivos cambiaron después de crear el archivo: {files}.',
+    'Tych plików nie da się odczytać: {files}':
+        'Estos archivos no se pueden leer: {files}',
+    'Tych plików nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        'Estos archivos no se pueden leer ahora porque otro programa los tiene abiertos: {files}. Cierra ese programa e inténtalo de nuevo.',
+    'Tych plików nie ma już tam, gdzie były przy tworzeniu archiwum: {files}.':
+        'Estos archivos ya no están donde estaban al crear el archivo: {files}.',
+    'Tych plików nie ma w archiwum, bo ich nazwy zawierają uszkodzony znak: {files}. Zmień ich nazwy i utwórz archiwum ponownie.':
+        'Estos archivos quedaron fuera del archivo porque sus nombres contienen un carácter dañado: {files}. Cámbiales el nombre y vuelve a crear el archivo.',
+    'Utwórz nowe archiwum z obecnych plików.':
+        'Crea un archivo nuevo con los archivos actuales.',
+    'W wybranych folderach są nowe pliki, których to archiwum nie obejmuje: {files}':
+        'En las carpetas elegidas hay archivos nuevos que este archivo no incluye: {files}',
+    'W wybranych miejscach nie ma żadnych plików.':
+        'En los lugares elegidos no hay ningún archivo.',
+    'Wybrane miejsca zachodzą na siebie: {paths}':
+        'Los lugares elegidos se solapan: {paths}',
+    # płyty archiwalne, etap 7: zestawy kilku płyt i części dużych plików (disc/sets.py, disc/export.py)
+    'Te pliki są większe niż płyta, a ich nazwa albo ścieżka jest za długa albo niedozwolona na płycie, więc nie da się ich podzielić na części: {files}. Wybierz pliki bez nich.':
+        'Estos archivos son más grandes que un disco y su nombre o ruta es demasiado largo o no está permitido en un disco, así que no se pueden dividir en partes: {files}. Elige los archivos sin ellos.',
+    'Te pliki zmieniły się od zapisu poprzedniej płyty zestawu, więc ich części nie złożyłyby się w całość: {files}. Przygotuj zestaw od nowa.':
+        'Estos archivos cambiaron después de escribir el disco anterior del conjunto, así que sus partes no formarían un todo: {files}. Prepara el conjunto de nuevo.',
+    'Na płycie tej pojemności nie zmieszczą się nawet opis płyty, pieczęć i narzędzia.':
+        'En un disco de esta capacidad no caben ni siquiera la descripción del disco, el sello y las herramientas.',
+    # płyty archiwalne, etap 8: przywracanie z płyty i dowód pliku (disc/restore.py)
+    'Płyta jest zaszyfrowana — podaj hasło płyty.':
+        'El disco está cifrado: introduce la contraseña del disco.',
+    'Część dowodów plików na płycie nie prowadzi do pieczęci ({count}) — te pliki przywrócę bez porównania z pieczęcią. Sprawdź płytę.':
+        'Algunas pruebas de archivo del disco no llevan al sello ({count}): esos archivos se restaurarán sin compararlos con el sello. Comprueba el disco.',
+    'Płyta zawiera ścieżki niedozwolone — tych plików nie przywrócę: {files}':
+        'El disco contiene rutas no permitidas: estos archivos no se restaurarán: {files}',
+    'Archiwum {name} na płycie jest nieczytelne: {error}':
+        'El archivo comprimido {name} del disco no se puede leer: {error}',
+    'Ta płyta nie ma dowodów pojedynczych plików (płyta bez pieczęci albo z kopii sprzed wersji 3.0).':
+        'Este disco no tiene pruebas de archivos individuales (disco sin sello o de una copia anterior a la versión 3.0).',
+    'Oświadczenie pieczęci na płycie nie zgadza się z pieczęcią płyty.':
+        'La declaración del sello del disco no coincide con el sello del disco.',
+    'Gdy nagrywano płytę, pieczęć nie miała jeszcze podpisu tygodnia — pełny dowód pobierzesz po skrócie pieczęci: {page}':
+        'Cuando se grabó el disco, el sello aún no tenía la firma semanal: obtén la prueba completa con el hash del sello: {page}',
+    'Dowód pliku z płyty się nie sprawdza: {problems}':
+        'La prueba de archivo del disco no se verifica: {problems}',
+    'Tego pliku nie ma w dowodach plików tej płyty: {file}':
+        'Este archivo no está entre las pruebas de archivo de este disco: {file}',
+    'Ta płyta nie należy do zestawu {set} — włóż płytę z tego zestawu.':
+        'Este disco no pertenece al conjunto {set}: inserta un disco de ese conjunto.',
+    '{file}: brak w archiwum {archive} na płycie':
+        '{file}: no está en el archivo comprimido {archive} del disco',
+    '{file}: część {number} nieczytelna: {error}':
+        '{file}: la parte {number} no se puede leer: {error}',
+    '{file}: część {number} ma inny rozmiar niż w opisie płyty.':
+        '{file}: la parte {number} tiene un tamaño distinto del que indica la descripción del disco.',
+    'Treść pliku z płyty nie zgadza się z pieczęcią — plik jest uszkodzony albo podmieniony. Sprawdź płytę i napraw ją danymi naprawczymi PAR2.':
+        'El contenido del archivo del disco no coincide con el sello: el archivo está dañado o fue sustituido. Comprueba el disco y repáralo con los datos de recuperación PAR2.',
+    # płyty archiwalne, etap 8: plik z dowodów, którego nie ma na płycie (disc/restore.py)
+    'Tych plików z dowodów nie ma na płycie: {files}. Sprawdź płytę.':
+        'Estos archivos de las pruebas de archivo no están en el disco: {files}. Comprueba el disco.',
+    # płyty archiwalne, etap 9: nagrywanie przez IMAPI2 (disc/burn.py, disc/image.py)
+    'Płyta: przygotowanie napędu…':
+        'Disco: preparando la unidad…',
+    'Płyta: nagrywanie…':
+        'Disco: grabando…',
+    'Płyta: zamykanie płyty…':
+        'Disco: cerrando el disco…',
+    'W napędzie nie ma płyty.':
+        'No hay ningún disco en la unidad.',
+    'Napęd nie obsługuje tej płyty.':
+        'La unidad no admite este disco.',
+    'Płyta jest włożona odwrotnie.':
+        'El disco está insertado al revés.',
+    'Płyta jeszcze się nie przygotowała — spróbuj za chwilę.':
+        'El disco aún no está listo: inténtalo de nuevo en un momento.',
+    'Napęd jest zajęty przez inny program.':
+        'Otro programa está usando la unidad.',
+    'Płyta jest zabezpieczona przed zapisem.':
+        'El disco está protegido contra escritura.',
+    'Napęd nie odpowiedział w wyznaczonym czasie.':
+        'La unidad no respondió a tiempo.',
+    'Tej płyty nie da się nagrać w tym napędzie.':
+        'Este disco no se puede grabar en esta unidad.',
+    'Obraz nie zmieści się na tej płycie.':
+        'La imagen no cabe en este disco.',
+    'Płyta nie jest pusta.':
+        'El disco no está vacío.',
+    'Windows nie nagrywa płyt z danymi w tym napędzie.':
+        'Windows no puede grabar discos de datos en esta unidad.',
+    'W napędzie nie ma płyty — włóż czystą płytę.':
+        'No hay ningún disco en la unidad: inserta un disco vacío.',
+    'Napęd zgłasza, że płyta jest uszkodzona albo nieobsługiwana.':
+        'La unidad indica que el disco está dañado o no es compatible.',
+    'Płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę, jedną zamkniętą sesją.':
+        'El disco no está vacío: el archivo solo se graba en un disco vacío, en una única sesión cerrada.',
+    'To płyta wielokrotnego zapisu — archiwum na niej da się nadpisać albo skasować. Na archiwum lepsza jest płyta jednokrotnego zapisu, najlepiej M-DISC.':
+        'Es un disco regrabable: el archivo que contenga se puede sobrescribir o borrar. Para un archivo es mejor un disco de una sola escritura, idealmente M-DISC.',
+    'Płytę BD-R XL odczytają tylko napędy BDXL — starsze napędy Blu-ray już nie.':
+        'Un disco BD-R XL solo lo leen las unidades BDXL; las unidades Blu-ray más antiguas no.',
+    'Napęd jest zajęty przez inny program ({owner}) — zamknij go i spróbuj ponownie.':
+        'Otro programa está usando la unidad ({owner}): ciérralo e inténtalo de nuevo.',
+    'Na tej płycie ({name}) nie nagramy archiwum — włóż czystą płytę DVD±R albo BD-R.':
+        'En este disco ({name}) no se puede grabar el archivo: inserta un disco DVD±R o BD-R vacío.',
+    'Obraz ({need} MB) nie zmieści się na tej płycie (wolne {free} MB).':
+        'La imagen ({need} MB) no cabe en este disco ({free} MB libres).',
+    'Obraz płyty nie przeszedł sprawdzenia — nie nagram go: {details}':
+        'La imagen del disco no superó la comprobación, así que no se grabará: {details}',
+    'Napęd nie odpowiada: {error}':
+        'La unidad no responde: {error}',
+    'Nie udało się otworzyć obrazu płyty: {error}':
+        'No se pudo abrir la imagen del disco: {error}',
+    'Płyta {label} nie pojawiła się w napędzie — włóż ją i spróbuj ponownie.':
+        'El disco {label} no apareció en la unidad: insértalo e inténtalo de nuevo.',
+    'Nagrywanie się nie udało: {error}':
+        'La grabación falló: {error}',
+    'Za mało miejsca na dysku na obraz płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        'No hay espacio suficiente en el disco para la imagen: se necesitan unos {need} GB y hay {free} GB libres.',
+    # płyty archiwalne, etap 10a: okno „Płyty archiwalne” (ui/disc_dialog.py)
+    'Płyty archiwalne…':
+        'Discos de archivo…',
+    'Rejestr płyt archiwalnych: co jest na której płycie, gdzie leży i kiedy ją sprawdzić':
+        'Registro de discos de archivo: qué hay en cada disco, dónde está y cuándo comprobarlo',
+    'Płyty archiwalne':
+        'Discos de archivo',
+    'Etykieta':
+        'Etiqueta',
+    'Nagrana':
+        'Grabado',
+    'Nośnik':
+        'Soporte',
+    'Zawartość':
+        'Contenido',
+    'Pieczęć':
+        'Sello',
+    'Miejsce':
+        'Ubicación',
+    'Następne sprawdzenie':
+        'Próxima comprobación',
+    'pełna':
+        'completo',
+    'czeka na Bitcoin':
+        'espera Bitcoin',
+    'czeka na podpis tygodnia':
+        'espera la firma semanal',
+    'czeka na Sigelith':
+        'espera a Sigelith',
+    'Zatrzymuje sprawdzanie — płyta zostaje nietknięta':
+        'Detiene la comprobación: el disco no se modifica',
+    'Inny folder (kopia płyty na dysku)…':
+        'Otra carpeta (copia del disco en una unidad)…',
+    'Płyta:':
+        'Disco:',
+    'Rejestr płyt leży tylko na tym komputerze i w katalogach kopii — do Sigelith nie trafia z niego nic. Płytę sprawdzaj co dwa lata: program przeczyta każdy plik, sprawdzi sumy i pieczęć, a wynik zapisze tutaj.':
+        'El registro de discos solo se guarda en este ordenador y en las carpetas de las copias: nada de él llega a Sigelith. Comprueba cada disco cada dos años: el programa leerá cada archivo, comprobará las sumas y el sello y guardará aquí el resultado.',
+    'Płyty z rejestru — zaznacz płytę, żeby zobaczyć szczegóły':
+        'Discos del registro: selecciona un disco para ver los detalles',
+    'Szukaj pliku na płytach — część nazwy albo ścieżki':
+        'Buscar un archivo en los discos: parte del nombre o de la ruta',
+    'Pokazuje, na której płycie leży plik — według list plików w rejestrze':
+        'Muestra en qué disco está un archivo, según las listas de archivos del registro',
+    'Sprawdź płytę…':
+        'Comprobar disco…',
+    'Czyta każdy plik płyty i sprawdza sumy, pieczęć i dowody plików; wynik trafia do rejestru':
+        'Lee cada archivo del disco y comprueba las sumas, el sello y las pruebas de los archivos; el resultado se guarda en el registro',
+    'Wczytaj rejestr…':
+        'Cargar registro…',
+    'Dołącza rejestr z płyty (folder „catalog”) albo z katalogu kopii — np. na nowym komputerze':
+        'Añade el registro de un disco (carpeta «catalog») o de la carpeta de una copia, por ejemplo en un ordenador nuevo',
+    'Miejsce przechowywania…':
+        'Lugar de almacenamiento…',
+    'Zapisuje, gdzie leży zaznaczona płyta':
+        'Guarda dónde está el disco seleccionado',
+    'Zamyka okno':
+        'Cierra la ventana',
+    'Czas sprawdzić płyty (co dwa lata): {labels}.':
+        'Es hora de comprobar estos discos (cada dos años): {labels}.',
+    'Zaznacz płytę, żeby zobaczyć szczegóły.':
+        'Selecciona un disco para ver los detalles.',
+    'W rejestrze nie ma jeszcze płyt — pojawią się tu po nagraniu albo po wczytaniu rejestru z płyty.':
+        'Todavía no hay discos en el registro: aparecerán aquí después de grabarlos o de cargar el registro desde un disco.',
+    'Płyta {label} (nr {number}), nagrana {date} UTC.':
+        'Disco {label} (n.º {number}), grabado el {date} UTC.',
+    'Płyta {disc} z {discs} zestawu {set}.':
+        'Disco {disc} de {discs} del conjunto {set}.',
+    'Źródło: archiwum „{name}”.':
+        'Origen: el archivo «{name}».',
+    'Źródło: wersja kopii {version}.':
+        'Origen: versión de la copia {version}.',
+    'SHA-256 obrazu płyty: {sha}':
+        'SHA-256 de la imagen del disco: {sha}',
+    'Sprawdzenie {date}: {summary}':
+        'Comprobación {date}: {summary}',
+    '(część {part})':
+        '(parte {part})',
+    'Na płytach z rejestru nie ma takiego pliku.':
+        'No hay ningún archivo así en los discos del registro.',
+    'Sprawdź płytę':
+        'Comprobar disco',
+    'Hasło płyty':
+        'Contraseña del disco',
+    'Płyta {label} jest zaszyfrowana. Bez hasła sprawdzę, czy pliki są nienaruszone, a z hasłem także, czy ich treść zgadza się z pieczęcią.':
+        'El disco {label} está cifrado. Sin la contraseña comprobaré que los archivos están intactos; con ella, también que su contenido coincide con el sello.',
+    'Sprawdzanie płyty {label}…':
+        'Comprobando el disco {label}…',
+    'Wczytaj rejestr':
+        'Cargar registro',
+    'Wskaż płytę, jej folder „catalog” albo katalog kopii':
+        'Elige un disco, su carpeta «catalog» o la carpeta de una copia',
+    'Rejestr wczytany — nowych płyt: {count}.':
+        'Registro cargado. Discos nuevos: {count}.',
+    'Miejsce przechowywania':
+        'Lugar de almacenamiento',
+    'Gdzie leży płyta {label}? Np. szafa w biurze, sejf u rodziców.':
+        '¿Dónde está el disco {label}? Por ejemplo, el armario de la oficina o la caja fuerte de tus padres.',
+    'Nie ma tu rejestru płyt — wskaż płytę, jej folder „catalog” albo katalog kopii.':
+        'Aquí no hay ningún registro de discos: elige un disco, su carpeta «catalog» o la carpeta de una copia.',
+    'Rejestr na tej płycie jest zaszyfrowany — podaj hasło płyty.':
+        'El registro de este disco está cifrado: introduce la contraseña del disco.',
+    'Listy plików płyt w tym katalogu kopii są zaszyfrowane — podaj hasło kopii.':
+        'Las listas de archivos de los discos en esta carpeta de la copia están cifradas: introduce la contraseña de la copia.',
+    'zestaw {disc}/{discs}':
+        'conjunto {disc}/{discs}',
+    # płyty archiwalne, etap 10a: płyta spoza rejestru dopisana z niej samej
+    'Tej płyty nie ma w rejestrze. Dopisać ją na podstawie danych z płyty — razem z wcześniejszymi płytami z jej katalogu?':
+        'Este disco no está en el registro. ¿Añadirlo a partir de los datos del disco, junto con los discos anteriores de su catálogo?',
+    'Listę plików płyty szyfrowanej odczytam dopiero z hasłem płyty.':
+        'Solo puedo leer la lista de archivos de un disco cifrado con la contraseña del disco.',
+    'Płyta {label} jest już w rejestrze — razem z wynikiem sprawdzenia.':
+        'El disco {label} ya está en el registro, junto con el resultado de la comprobación.',
+    'Opis płyty {label} jest niepełny — płyty nie da się dopisać do rejestru.':
+        'La descripción del disco {label} está incompleta: no se puede añadir el disco al registro.',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — źródło, płyta, plan
+    'Nagraj płytę archiwalną':
+        'Grabar un disco de archivo',
+    'Nagraj płytę…':
+        'Grabar disco…',
+    'Kreator: wersja kopii albo archiwum → płyta albo zestaw płyt, sprawdzenie i wpis do rejestru':
+        'Asistente: versión de la copia o archivo → disco o conjunto de discos, comprobación y anotación en el registro',
+    'Co nagrać?':
+        '¿Qué grabar?',
+    'Krok 1 z 4 — źródło płyty':
+        'Paso 1 de 4: origen del disco',
+    'Wersja kopii':
+        'Versión de la copia',
+    'Archiwum wybranych plików i folderów':
+        'Archivo de archivos y carpetas seleccionados',
+    'Nowe archiwum…':
+        'Archivo nuevo…',
+    'Nowe archiwum':
+        'Archivo nuevo',
+    'Spis, oświadczenie i znacznik czasu Sigelith dla wybranych plików — potem nagrasz je na płytę':
+        'Lista, declaración y sello de tiempo de Sigelith para los archivos seleccionados; después podrás grabarlos en un disco',
+    'Wersje kopii pokażą się, gdy na stronie „Przywracanie” wskażesz folder kopii.':
+        'Las versiones de la copia aparecerán cuando elijas la carpeta de la copia en la página «Restauración».',
+    'Przypomnij, gdy pieczęć będzie pełna':
+        'Recordármelo cuando el sello esté completo',
+    'Foldery do nagrania — odznacz te, których nie chcesz na płycie:':
+        'Carpetas para grabar: desmarca las que no quieras en el disco:',
+    'Wybierz wersję kopii albo utwórz archiwum przyciskiem „Nowe archiwum…”.':
+        'Elige una versión de la copia o crea un archivo con «Archivo nuevo…».',
+    'Wczytywanie źródła…':
+        'Cargando el origen…',
+    '(tylko pliki wprost w tym folderze)':
+        '(solo los archivos directamente en esta carpeta)',
+    'Źródło bez pieczęci — płyta będzie miała tylko sumy kontrolne plików.':
+        'El origen no tiene sello: el disco tendrá solo las sumas de control de los archivos.',
+    'Pieczęć pełna (podpis tygodnia i kotwica w Bitcoinie) — trafi na płytę w całości.':
+        'El sello está completo (firma semanal y anclaje en Bitcoin): se grabará entero en el disco.',
+    'Pieczęć czeka jeszcze na podpis tygodnia (po zamknięciu tygodnia w Sigelith).':
+        'El sello aún espera la firma semanal (tras el cierre de la semana en Sigelith).',
+    'Pieczęć czeka jeszcze na zapis w Sigelith.':
+        'El sello aún espera su registro en Sigelith.',
+    'Możesz nagrać płytę teraz — README na płycie powie, gdzie znaleźć pełny dowód — albo poczekać, aż pieczęć będzie pełna.':
+        'Puedes grabar el disco ahora (el README del disco dirá dónde encontrar la prueba completa) o esperar a que el sello esté completo.',
+    'Przypomnę, gdy pieczęć archiwum „{name}” będzie pełna — wtedy nagrasz je na płytę.':
+        'Te avisaré cuando el sello del archivo «{name}» esté completo; entonces podrás grabarlo en un disco.',
+    'Tworzenie archiwum…':
+        'Creando el archivo…',
+    'Program policzy sumy wybranych plików i oznakuje ich spis czasem Sigelith — do Sigelith trafia tylko suma kontrolna spisu.':
+        'El programa calculará las sumas de los archivos seleccionados y sellará su lista con la hora de Sigelith; a Sigelith solo llega la suma de control de la lista.',
+    'Dodaj folder…':
+        'Añadir carpeta…',
+    'Dodaj pliki…':
+        'Añadir archivos…',
+    'Dodaje folder z całą zawartością':
+        'Añade una carpeta con todo su contenido',
+    'Dodaje wybrane pliki':
+        'Añade los archivos seleccionados',
+    'Usuń z listy':
+        'Quitar de la lista',
+    'Usuwa zaznaczone pozycje z listy':
+        'Quita de la lista los elementos seleccionados',
+    'Nazwa archiwum, np. Zdjęcia 2019–2025':
+        'Nombre del archivo, p. ej. Fotos 2019–2025',
+    'Utwórz archiwum':
+        'Crear archivo',
+    'Liczy sumy plików i znakuje spis czasem Sigelith':
+        'Calcula las sumas de los archivos y sella la lista con la hora de Sigelith',
+    'Zamyka okno bez tworzenia archiwum':
+        'Cierra la ventana sin crear el archivo',
+    'Dodaj co najmniej jeden plik albo folder.':
+        'Añade al menos un archivo o una carpeta.',
+    'Na czym nagrać?':
+        '¿Dónde grabar?',
+    'Krok 2 z 4 — płyta, dane naprawcze i szyfrowanie':
+        'Paso 2 de 4: disco, datos de recuperación y cifrado',
+    'Nagraj w nagrywarce':
+        'Grabar en la grabadora',
+    'Tylko obraz ISO — nagram go później':
+        'Solo la imagen ISO: la grabaré más tarde',
+    'Sprawdź płytę w napędzie':
+        'Comprobar el disco de la unidad',
+    'Odczytuje rodzaj płyty i wolne miejsce — nic nie zapisuje':
+        'Lee el tipo de disco y el espacio libre; no escribe nada',
+    'Rodzaj płyty:':
+        'Tipo de disco:',
+    'Według niego program liczy miejsce, gdy w napędzie nie ma jeszcze płyty albo przygotowujesz tylko obraz':
+        'El programa calcula el espacio según él cuando aún no hay disco en la unidad o solo preparas la imagen',
+    'Płyta M-DISC':
+        'Disco M-DISC',
+    'Zapisuje w rejestrze, że to płyta M-DISC — przeznaczona do przechowywania przez dziesięciolecia':
+        'Anota en el registro que es un M-DISC, hecho para conservarse durante décadas',
+    'Dane naprawcze PAR2:':
+        'Datos de recuperación PAR2:',
+    'Ile danych płyty da się odtworzyć, gdy jej część stanie się nieczytelna':
+        'Cuántos datos del disco se pueden reconstruir si una parte se vuelve ilegible',
+    'Szyfruj płytę hasłem płyty':
+        'Cifrar el disco con una contraseña del disco',
+    'Pliki na płycie zaszyfrowane (age) — bez hasła nikt ich nie odczyta, także Ty':
+        'Archivos del disco cifrados (age): sin la contraseña nadie podrá leerlos, ni siquiera tú',
+    'Hasło z generatora (zalecane)':
+        'Contraseña generada (recomendado)',
+    'Hasło płyty — kreski są jego częścią':
+        'Contraseña del disco: los guiones forman parte de ella',
+    'Nowe hasło':
+        'Nueva contraseña',
+    'Losuje nowe hasło':
+        'Genera una nueva contraseña',
+    'Własne hasło':
+        'Contraseña propia',
+    'Własne hasło płyty':
+        'Contraseña propia del disco',
+    'Zapisz hasło albo po nagraniu wydrukuj kartę płyty — bez hasła nikt nie odczyta płyty. Hasło nie trafia do rejestru.':
+        'Anota la contraseña o imprime la tarjeta del disco tras la grabación: sin la contraseña nadie podrá leer el disco. La contraseña no se guarda en el registro.',
+    'Nie znaleziono nagrywarki — możesz przygotować obraz ISO i nagrać go później.':
+        'No se ha encontrado ninguna grabadora: puedes preparar una imagen ISO y grabarla más tarde.',
+    '{kind}: czysta, wolne {size}.':
+        '{kind}: virgen, {size} libres.',
+    '{kind}: płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę.':
+        '{kind}: el disco no está vacío; el archivo solo se graba en un disco virgen.',
+    'Plan płyt':
+        'Plan de discos',
+    'Krok 3 z 4 — ile płyt i gdzie powstaną obrazy':
+        'Paso 3 de 4: cuántos discos y dónde se crean las imágenes',
+    'Folder roboczy płyt':
+        'Carpeta de trabajo de los discos',
+    'Zachowaj obrazy ISO po nagraniu (np. na drugi egzemplarz płyty)':
+        'Conservar las imágenes ISO tras la grabación (p. ej., para una segunda copia del disco)',
+    'Bez tego obraz znika po nagraniu i sprawdzeniu płyty':
+        'Si no, la imagen se borra tras grabar y comprobar el disco',
+    'Planowanie płyt…':
+        'Planificando los discos…',
+    'Płyt: {count} ({media}). Dane: {size}, {files}.':
+        'Discos: {count} ({media}). Datos: {size}, {files}.',
+    'Pliki większe niż płyta, podzielone na części: {files}.':
+        'Archivos más grandes que un disco, divididos en partes: {files}.',
+    'Foldery z mnóstwem drobnych plików, spakowane do archiwów tar: {folders}.':
+        'Carpetas con muchísimos archivos pequeños, empaquetadas en archivos tar: {folders}.',
+    'Płyta {number}: ok. {size}':
+        'Disco {number}: unos {size}',
+    'Płyty zestawu nagrywasz po kolei — program poprosi o każdą następną. Zestaw trzeba skończyć w tym oknie.':
+        'Los discos del conjunto se graban uno tras otro: el programa pedirá cada uno. El conjunto debe terminarse en esta ventana.',
+    'Wskaż folder na zawartość i obrazy płyt.':
+        'Elige una carpeta para el contenido y las imágenes de los discos.',
+    'Ścieżka folderu jest za długa — wybierz folder bliżej katalogu głównego dysku.':
+        'La ruta de la carpeta es demasiado larga: elige una carpeta más cerca de la raíz de la unidad.',
+    'Za mało miejsca na dysku z folderem: potrzeba ok. {need}, wolne {free}.':
+        'No hay espacio suficiente en la unidad de la carpeta: se necesitan unos {need}, libres {free}.',
+    'Sprawdzanie hasła kopii…':
+        'Comprobando la contraseña de la copia…',
+    'Poprzedni krok':
+        'Paso anterior',
+    'Następny krok':
+        'Paso siguiente',
+    'Zatrzymuje bieżący krok (samego zapisu płyty przerwać się nie da)':
+        'Detiene el paso actual (la grabación del disco en sí no se puede interrumpir)',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — płyta po płycie, karta płyty
+    'Nagrywanie':
+        'Grabación',
+    'Krok 4 z 4 — płyta po płycie':
+        'Paso 4 de 4: disco a disco',
+    'Sprawdza płytę w napędzie i po Twoim potwierdzeniu nagrywa obraz':
+        'Comprueba el disco de la unidad y graba la imagen cuando lo confirmes',
+    'Spróbuj ponownie':
+        'Reintentar',
+    'Powtarza krok, który się nie udał':
+        'Repite el paso que ha fallado',
+    'Następna płyta':
+        'Disco siguiente',
+    'Przygotowuje kolejną płytę zestawu':
+        'Prepara el siguiente disco del conjunto',
+    'Drukuj kartę płyty…':
+        'Imprimir tarjeta del disco…',
+    'Karta z hasłem płyty — trzymaj ją osobno od płyty':
+        'Tarjeta con la contraseña del disco: guárdala separada del disco',
+    'Zapisz kartę płyty (PDF)…':
+        'Guardar tarjeta del disco (PDF)…',
+    'Plik z hasłem płyty — tajny jak samo hasło':
+        'Archivo con la contraseña del disco: tan secreto como la propia contraseña',
+    'Płyta {disc} z {discs} — {label}':
+        'Disco {disc} de {discs}: {label}',
+    'Program przygotowuje zawartość płyty, obraz ISO i sprawdza obraz — płyta nie jest jeszcze potrzebna.':
+        'El programa prepara el contenido del disco y la imagen ISO y comprueba la imagen; todavía no hace falta el disco.',
+    'Płyta {label}: zawartość, obraz ISO i sprawdzenie obrazu…':
+        'Disco {label}: contenido, imagen ISO y comprobación de la imagen…',
+    'Przygotowanie płyty {label}…':
+        'Preparando el disco {label}…',
+    'Obraz płyty nie przeszedł sprawdzenia: {details}':
+        'La imagen del disco no ha superado la comprobación: {details}',
+    'Obraz gotowy i sprawdzony: {path} ({size}).':
+        'Imagen lista y comprobada: {path} ({size}).',
+    'Płyta {label} jest w rejestrze. Obraz nagrasz dowolnym programem do nagrywania płyt; potem sprawdź płytę w oknie „Płyty archiwalne”.':
+        'El disco {label} está en el registro. Graba la imagen con cualquier programa de grabación y después comprueba el disco en la ventana «Discos de archivo».',
+    'Włóż czystą płytę do napędu {drive} i kliknij „Nagraj płytę…”.':
+        'Inserta un disco virgen en la unidad {drive} y haz clic en «Grabar disco…».',
+    'Wpis do rejestru się nie udał: {error}':
+        'No se ha podido anotar en el registro: {error}',
+    'Nagrać płytę {label} ({size}) w napędzie {drive}?':
+        '¿Grabar el disco {label} ({size}) en la unidad {drive}?',
+    'Zapisu nie da się przerwać ani cofnąć. Nie wyjmuj płyty i nie odłączaj nagrywarki, dopóki program nie skończy.':
+        'La grabación no se puede interrumpir ni deshacer. No saques el disco ni desconectes la grabadora hasta que el programa termine.',
+    'Nagrywanie płyty':
+        'Grabación del disco',
+    'Nagrywanie anulowane — płyta nietknięta.':
+        'Grabación cancelada: el disco no se ha modificado.',
+    'Trwa zapis płyty — nie wyjmuj płyty i nie odłączaj nagrywarki.':
+        'Se está grabando el disco: no lo saques ni desconectes la grabadora.',
+    'Nagrywanie płyty {label}…':
+        'Grabando el disco {label}…',
+    'Nagranie się nie udało. Włóż nową czystą płytę i spróbuj jeszcze raz — obraz jest gotowy.':
+        'La grabación ha fallado. Inserta un disco virgen nuevo y vuelve a intentarlo: la imagen está lista.',
+    'Nagraj na nowej płycie…':
+        'Grabar en un disco nuevo…',
+    'Płyta {label} nagrana i wpisana do rejestru.':
+        'Disco {label} grabado y anotado en el registro.',
+    'Napęd wysunął płytę. Wsuń ją z powrotem i kliknij OK — sprawdzę, czy nagranie jest całe.':
+        'La unidad ha expulsado el disco. Vuelve a introducirlo y haz clic en Aceptar: comprobaré que la grabación esté íntegra.',
+    'Sprawdzanie nagranej płyty: program czyta każdy plik.':
+        'Comprobando el disco grabado: el programa lee cada archivo.',
+    'Sprawdzanie nagranej płyty {label}…':
+        'Comprobando el disco grabado {label}…',
+    'Sprawdzanie przerwane — sprawdź płytę później w oknie „Płyty archiwalne”.':
+        'Comprobación interrumpida: comprueba el disco más tarde en la ventana «Discos de archivo».',
+    'Nagrana płyta nie przeszła sprawdzenia. Zniszcz ją i nagraj obraz jeszcze raz na nowej płycie — z tą samą etykietą.':
+        'El disco grabado no ha superado la comprobación. Destrúyelo y vuelve a grabar la imagen en un disco nuevo, con la misma etiqueta.',
+    'Płyta {label} gotowa.':
+        'Disco {label} listo.',
+    'Przygotuj płytę {disc} z {discs}':
+        'Preparar el disco {disc} de {discs}',
+    'Gotowe — płyt w rejestrze: {count}.':
+        'Listo. Discos en el registro: {count}.',
+    'Wydrukuj kartę płyty z hasłem i przechowuj ją osobno od płyty.':
+        'Imprime la tarjeta del disco con la contraseña y guárdala separada del disco.',
+    'Karta płyty':
+        'Tarjeta del disco',
+    'Karta płyty {label} z hasłem nie została wydrukowana ani zapisana. Bez hasła nikt nie odczyta płyty. Przejść dalej mimo to?':
+        'La tarjeta del disco {label} con la contraseña no se ha impreso ni guardado. Sin la contraseña nadie podrá leer el disco. ¿Continuar de todos modos?',
+    'Karta płyty {label} wysłana do drukarki.':
+        'Tarjeta del disco {label} enviada a la impresora.',
+    'Plik PDF z kartą zawiera hasło płyty — jest tak samo tajny jak hasło. Nie zapisuj go w chmurze, w telefonie ani obok płyty. Zapisać mimo to?':
+        'El PDF con la tarjeta contiene la contraseña del disco: es tan secreto como la contraseña. No lo guardes en la nube, en el teléfono ni junto al disco. ¿Guardarlo de todos modos?',
+    'Karta płyty {label} zapisana: {path}':
+        'Tarjeta del disco {label} guardada: {path}',
+    'Trwa zapis płyty — okno zamkniesz po jego zakończeniu.':
+        'Se está grabando el disco: podrás cerrar la ventana cuando termine.',
+    'Zestaw nie jest skończony — gotowe płyty: {done} z {count}. Brakujących płyt nie da się później dograć do tego zestawu. Zamknąć?':
+        'El conjunto no está terminado: discos listos {done} de {count}. Los discos que faltan no se podrán añadir después a este conjunto. ¿Cerrar?',
+    # płyty archiwalne, etap 10c: przywracanie z płyty (ui/disc_restore.py)
+    'Przywróć z płyty…':
+        'Restaurar desde un disco…',
+    'Przywróć z płyty':
+        'Restaurar desde un disco',
+    'Pliki z płyty z powrotem na dysk — także pliki podzielone między płyty zestawu':
+        'Archivos del disco de vuelta a la unidad, incluidos los divididos entre los discos de un conjunto',
+    'Zaznacz pliki do przywrócenia i wskaż, dokąd je zapisać.':
+        'Marca los archivos que quieras restaurar y elige dónde guardarlos.',
+    'Na płycie':
+        'En el disco',
+    'Zaznacz wszystko':
+        'Marcar todo',
+    'Zaznacza wszystkie pliki z płyty':
+        'Marca todos los archivos del disco',
+    'Odznacz wszystko':
+        'Desmarcar todo',
+    'Odznacza wszystkie pliki':
+        'Desmarca todos los archivos',
+    'Zatrzymuje przywracanie — pliki zapisane do tej pory zostają':
+        'Detiene la restauración: los archivos guardados hasta ahora se conservan',
+    'Przywróć zaznaczone':
+        'Restaurar los marcados',
+    'Zapisuje zaznaczone pliki w katalogu docelowym; każdy plik sprawdzony sumą z płyty':
+        'Guarda los archivos marcados en la carpeta de destino; cada archivo se comprueba con la suma del disco',
+    'Wczytaj następną płytę…':
+        'Cargar el siguiente disco…',
+    'Następna płyta zestawu z częściami plików':
+        'El siguiente disco del conjunto con partes de archivos',
+    'Inna płyta…':
+        'Otro disco…',
+    'Otwiera inną płytę albo folder z kopią płyty':
+        'Abre otro disco o una carpeta con la copia de un disco',
+    'Zapisz dowód pliku…':
+        'Guardar la prueba del archivo…',
+    'Dowód zaznaczonego pliku (.sigelith-proof) z pieczęci na płycie — do sprawdzenia bez programu':
+        'Prueba del archivo seleccionado (.sigelith-proof) a partir del sello del disco; se puede comprobar sin el programa',
+    'Sprawdź zestaw…':
+        'Comprobar el conjunto…',
+    'Czyta części plików podzielonych z kolejnych płyt zestawu i porównuje całość z pieczęcią — nic nie zapisuje':
+        'Lee las partes de los archivos divididos de los discos del conjunto, uno tras otro, y compara el conjunto con el sello; no escribe nada',
+    'Wczytywanie płyty…':
+        'Cargando el disco…',
+    'Płyta {label}: {count} {files}.':
+        'Disco {label}: {count} {files}.',
+    'Zaznacz pliki do przywrócenia.':
+        'Marca los archivos que quieras restaurar.',
+    'Przywracanie z płyty {label}…':
+        'Restaurando desde el disco {label}…',
+    'Pliki podzielone czekają na płytę {disc} z {discs} zestawu {set}.':
+        'Los archivos divididos esperan el disco {disc} de {discs} del conjunto {set}.',
+    'To płyta {label}, leży: {location}.':
+        'Es el disco {label}, guardado en: {location}.',
+    'To płyta {label}.':
+        'Es el disco {label}.',
+    'Włóż ją i kliknij „Wczytaj następną płytę…”.':
+        'Insértalo y haz clic en «Cargar el siguiente disco…».',
+    'Dowód pliku zapisany: {path}':
+        'Prueba del archivo guardada: {path}',
+    'Sprawdzanie zestawu: płyta {label}…':
+        'Comprobando el conjunto: disco {label}…',
+    'Sprawdzanie zestawu potrzebuje płyty {disc} z {discs}.':
+        'La comprobación del conjunto necesita el disco {disc} de {discs}.',
+    'Włóż ją i wskaż w następnym oknie.':
+        'Insértalo y elígelo en la siguiente ventana.',
+    'Pliki podzielone zestawu zgodne z pieczęcią: {count}.':
+        'Archivos divididos del conjunto que coinciden con el sello: {count}.',
+    'Niezgodne albo nieczytelne: {files}':
+        'No coinciden o son ilegibles: {files}',
+    'Bez sumy całości do porównania (płyta szyfrowana bez pieczęci): {files}':
+        'Sin suma del archivo completo para comparar (disco cifrado sin sello): {files}',
+    'Pliki podzielone nie są złożone — brakuje płyty {disc}. Zamknięcie usunie ich części zapisane do tej pory. Zamknąć?':
+        'Los archivos divididos no están unidos: falta el disco {disc}. Al cerrar se borrarán las partes guardadas hasta ahora. ¿Cerrar?',
+    'w archiwum {name}':
+        'en el archivo {name}',
+    'części na płytach {discs}':
+        'partes en los discos {discs}',
+    # płyty archiwalne, etap 10d: przypomnienia o wersjach i płytach, blokada wersji na czas nagrywania
+    'Program przypomni o nagraniu, gdy pieczęć będzie pełna':
+        'El programa te recordará grabar el disco cuando el sello esté completo',
+    'Przypomnę po kopii, przy której pieczęć wersji {version} będzie już pełna — wtedy nagrasz ją na płytę.':
+        'Te avisaré después de la copia en la que el sello de la versión {version} ya esté completo; entonces podrás grabarla en un disco.',
+    'Wersja kopii {version} ma już pełną pieczęć — można ją nagrać na płytę.':
+        'La versión de la copia {version} ya tiene el sello completo: se puede grabar en un disco.',
+    # płyty archiwalne, etap 12: zaznaczanie wszystkich folderów w kreatorze nagrania
+    'Zaznacza wszystkie foldery':
+        'Marca todas las carpetas',
+    'Odznacza wszystkie foldery':
+        'Desmarca todas las carpetas',
+    # płyty archiwalne, etap 12: instalacja próbna — pieczęć czekająca na podpis tygodnia, uzupełnianie oznakowanej wersji, spis sprzed 3.0, miejsce w folderze roboczym
+    'Potwierdzenie Sigelith na płycie nie ma jeszcze podpisu tygodnia — pełny dowód czasu pokaże strona podana w README płyty.':
+        'La confirmación de Sigelith del disco aún no tiene la firma semanal: la prueba de tiempo completa la mostrará la página indicada en el README del disco.',
+    'Wersja {name} ma pieczęć Sigelith. Uzupełnienie bez znakowania czasem podmieniłoby w niej zmienione pliki i pieczęć przestałaby się zgadzać z treścią. Włącz „Znakuj wersję czasem Sigelith” — pieczęć powstanie wtedy od nowa — albo zrób nową wersję.':
+        'La versión {name} tiene un sello de Sigelith. Completarla sin sello de tiempo sustituiría en ella los archivos modificados y el sello dejaría de coincidir con el contenido. Activa «Dar a la versión un sello de tiempo de Sigelith» (así el sello se crea de nuevo) o haz una versión nueva.',
+    'Folder na zawartość i obrazy płyt:':
+        'Carpeta para el contenido y las imágenes de los discos:',
+    'Potrzebne miejsce w tym folderze: ok. {size}.':
+        'Espacio necesario en esta carpeta: unos {size}.',
+    'Pieczęć tej wersji powstała przed wersją 3.0 programu. Żeby płytę dało się sprawdzić, trafi na nią pełny spis wersji — nazwy i sumy wszystkich jej plików ({count}), także tych, których na płycie nie ma.':
+        'El sello de esta versión se creó antes de la versión 3.0 del programa. Para poder comprobar el disco, llevará la lista completa de la versión: los nombres y sumas de todos sus archivos ({count}), también de los que no están en el disco.',
+    # kopie: szyfrowania nie zmieniamy dla istniejącej kopii; przywracanie, przeglądanie i płyty rozpoznają zapis po treści (błąd do 3.0.0)
+    'Kopia tych folderów w {path} jest bez szyfrowania. Szyfrowania nie da się włączyć dla istniejącej kopii: pliki zapisane wcześniej zostałyby jawne. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia zaszyfrowana.':
+        'La copia de estas carpetas en {path} no está cifrada. No se puede activar el cifrado en una copia existente: los archivos guardados antes quedarían sin cifrar. Elige una carpeta de copia nueva y vacía y en ella se hará una copia completa cifrada.',
+    'Kopia tych folderów w {path} jest zaszyfrowana. Szyfrowania nie da się wyłączyć dla istniejącej kopii. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia bez szyfrowania.':
+        'La copia de estas carpetas en {path} está cifrada. No se puede desactivar el cifrado en una copia existente. Elige una carpeta de copia nueva y vacía y en ella se hará una copia completa sin cifrar.',
+    'Ten plik jest zaszyfrowany, a nie podano hasła do kopii. Wpisz hasło i przywróć jeszcze raz.':
+        'Este archivo está cifrado, pero no se ha indicado la contraseña de la copia. Introduce la contraseña y vuelve a restaurar.',
+    'Plik {key} jest w kopii zaszyfrowany: podaj hasło do kopii.':
+        'El archivo {key} está cifrado en la copia: introduce la contraseña de la copia.',
+    # szablony: zapamiętane hasło zostaje przy zastępowaniu szablonu; zapamiętujemy tylko poprawnie powtórzone
+    'Zaznaczono „Zapamiętaj hasło w Menedżerze poświadczeń Windows”, ale pole „Hasło do kopii” jest puste. Wpisz hasło w obu polach albo odznacz tę opcję.':
+        'Está marcada la opción «Recordar la contraseña en el Administrador de credenciales de Windows», pero el campo «Contraseña de la copia» está vacío. Introduce la contraseña en los dos campos o desmarca esa opción.',
+    # formy neutralne zamiast męskich w zwrotach do użytkownika (tłumaczenia bez zmian)
+    'Wskaż główny folder kopii (ten wybrany jako cel kopii), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
+        'Elige la carpeta principal de la copia (la que elegiste como destino), no una sola carpeta fechada. El programa leerá por sí solo el índice de la copia.',
+    'Bez tego kopia planowa ruszy dopiero po otwarciu programu.':
+        'Sin esto, una copia programada solo empezará cuando abras tú el programa.',
+    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy włączysz kopię poza domem albo znaczniki czasu Sigelith.':
+        'Copias de seguridad de tus carpetas en un disco externo, con historial de versiones y cifrado. Todo ocurre en tu equipo, sin cuenta y sin telemetría. El programa solo se conecta a internet si tú activas la copia externa o los sellos de tiempo de Sigelith.',
+    'Samodzielnie wskażesz, co ma trafić do kopii.':
+        'Tú eliges qué se copia.',
+    'Kopię uruchamiasz samodzielnie — przyciskiem w programie albo z menu ikony przy zegarze.':
+        'Inicias tú la copia: con el botón del programa o desde el menú del icono junto al reloj.',
+    # hasło szablonu przy przywracaniu; przypomnienia o pieczęci w tle; naprawa uszkodzonych plików
+    'Kopia jest zaszyfrowana. Program użyje hasła zapamiętanego dla szablonu „{name}”, chyba że wpiszesz inne.':
+        'La copia está cifrada. El programa usará la contraseña recordada para la plantilla «{name}», salvo que introduzcas otra.',
+    'Pieczęć czeka jeszcze na kotwicę w Bitcoinie (zwykle kilka godzin).':
+        'El sello aún espera el anclaje en Bitcoin (normalmente unas horas).',
+    'Uszkodzone pliki w kopii: {count}. Jeśli ich oryginały są na komputerze, następna kopia zapisze je od nowa.':
+        'Archivos dañados en la copia: {count}. Si sus originales están en el equipo, la próxima copia los volverá a escribir.',
+    'Pliki uszkodzone w kopii zapisane od nowa: {count}.':
+        'Archivos dañados reescritos en la copia: {count}.',
+    'Pliki uszkodzone w kopii, które zostaną zapisane od nowa: {count}.':
+        'Archivos dañados en la copia que se volverán a escribir: {count}.',
+    # „Zakończ program” w menu przy zegarze; „Zakończ” kończy kreator płyt (Finish)
+    'Zakończ program':
+        'Salir',
+    'Zakończ':
+        'Finalizar',
+    # 3.1.0: przyciski „?” (podręcznik na sigelith.org), „Zapisz folder…”, „Usuń z rejestru…”
+    'Strona podręcznika o tym oknie — otwiera się w przeglądarce':
+        'La página del manual sobre esta ventana — se abre en el navegador',
+    'Pomoc':
+        'Ayuda',
+    'Zapisz folder…':
+        'Guardar carpeta…',
+    'Odtwarza zaznaczony folder z tej wersji, razem z podfolderami, w wybranym miejscu':
+        'Restaura la carpeta seleccionada de esta versión, con sus subcarpetas, en el lugar que elijas',
+    'Gdzie zapisać folder?':
+        '¿Dónde guardar la carpeta?',
+    'Usuń z rejestru…':
+        'Quitar del registro…',
+    'Gdy płyta zginęła albo zniszczała, albo gdy obrazu ISO nigdy nie nagrano — program przestanie o niej przypominać':
+        'Cuando un disco se ha perdido o se ha estropeado, o cuando una imagen ISO nunca se llegó a grabar — el programa dejará de recordártelo',
+    'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
+        '¿Quitar el disco {label} del registro? El programa dejará de recordarte ese disco. Al disco en sí, si lo tienes, no le pasa nada.',
 }

@@ -118,6 +118,9 @@ a = Analysis(
         ("assets/recovery", "assets/recovery"),
         # licencja programu, informacje o licencjach składników i pełne teksty licencji
         ("assets/legal", "assets/legal"),
+        # narzędzia nagrywane na płyty archiwalne (par2 dla Windows, Linuksa i macOS, ze
+        # źródłami); par2.exe dla Windows x64 program uruchamia też sam
+        ("assets/disc-tools", "assets/disc-tools"),
         # py_ecc przy imporcie czyta własną wersję z metadanych pakietu
         *copy_metadata("py_ecc"),
     ],
@@ -194,6 +197,42 @@ if _unlisted:
 
 pyz = PYZ(a.pure)
 
+#: Manifest programu: domyślny z PyInstallera plus skalowanie ekranu PerMonitorV2 (``dpiAware``
+#: — Windows 8.1, ``dpiAwareness`` — Windows 10 1607+). Bez tego WACK ostrzega
+#: (DPIAwarenessValidation); Qt i tak ustawia PerMonitorV2 przy starcie, więc wygląd się nie zmienia.
+MANIFEST = """<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+  <trustInfo xmlns="urn:schemas-microsoft-com:asm.v3">
+    <security>
+      <requestedPrivileges>
+        <requestedExecutionLevel level="asInvoker" uiAccess="false"></requestedExecutionLevel>
+      </requestedPrivileges>
+    </security>
+  </trustInfo>
+  <compatibility xmlns="urn:schemas-microsoft-com:compatibility.v1">
+    <application>
+      <supportedOS Id="{e2011457-1546-43c5-a5fe-008deee3d3f0}"></supportedOS>
+      <supportedOS Id="{35138b9a-5d96-4fbd-8e2d-a2440225f93a}"></supportedOS>
+      <supportedOS Id="{4a2f28e3-53b9-4441-ba9c-d69d4a4a6e38}"></supportedOS>
+      <supportedOS Id="{1f676c76-80e1-4239-95bb-83d0f6d0da78}"></supportedOS>
+      <supportedOS Id="{8e0f7a12-bfb3-4fe8-b9a5-48fd50a15a9a}"></supportedOS>
+    </application>
+  </compatibility>
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <longPathAware xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">true</longPathAware>
+      <dpiAware xmlns="http://schemas.microsoft.com/SMI/2005/WindowsSettings">true/pm</dpiAware>
+      <dpiAwareness xmlns="http://schemas.microsoft.com/SMI/2016/WindowsSettings">PerMonitorV2</dpiAwareness>
+    </windowsSettings>
+  </application>
+  <dependency>
+    <dependentAssembly>
+      <assemblyIdentity type="win32" name="Microsoft.Windows.Common-Controls" version="6.0.0.0" processorArchitecture="*" publicKeyToken="6595b64144ccf1df" language="*"></assemblyIdentity>
+    </dependentAssembly>
+  </dependency>
+</assembly>
+"""
+
 exe = EXE(
     pyz,
     a.scripts,
@@ -216,6 +255,7 @@ exe = EXE(
     codesign_identity=None,
     entitlements_file=None,
     icon="assets/icon.ico",
+    manifest=MANIFEST,
 )
 
 if ONEDIR:

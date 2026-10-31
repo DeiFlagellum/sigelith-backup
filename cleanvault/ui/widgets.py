@@ -13,8 +13,8 @@ import re
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QRect, QSize, Qt, Signal
-from PySide6.QtGui import QDragEnterEvent, QDropEvent
+from PySide6.QtCore import QRect, QSize, Qt, QUrl, Signal
+from PySide6.QtGui import QDesktopServices, QDragEnterEvent, QDropEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QFileDialog,
@@ -28,30 +28,55 @@ from PySide6.QtWidgets import (
     QProgressBar,
     QPushButton,
     QSizePolicy,
+    QStyle,
     QVBoxLayout,
     QWidget,
 )
 
+from .. import manual as manual_pages
 from ..i18n import tr
 from . import icons
 
 # --------------------------------------------------------------- typografia
 
 
-def page_title(text: str, subtitle: str = "") -> QWidget:
+def page_title(text: str, subtitle: str = "", manual: str | None = None) -> QWidget:
+    """Tytuł strony albo okna; ``manual`` — adres strony podręcznika (pusty: spis treści),
+    wtedy obok tytułu jest przycisk „?”."""
     box = QWidget()
     layout = QVBoxLayout(box)
     layout.setContentsMargins(0, 0, 0, 0)
     layout.setSpacing(3)
     title = QLabel(text)
     title.setObjectName("PageTitle")
-    layout.addWidget(title)
+    if manual is None:
+        layout.addWidget(title)
+    else:
+        row = QHBoxLayout()
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(title, 1)
+        row.addWidget(help_button(manual), 0, Qt.AlignmentFlag.AlignTop)
+        layout.addLayout(row)
     if subtitle:
         sub = QLabel(subtitle)
         sub.setObjectName("PageSubtitle")
         sub.setWordWrap(True)
         layout.addWidget(sub)
     return box
+
+
+def help_button(page: str) -> QPushButton:
+    """„?” przy tytule: strona podręcznika o tym oknie, w przeglądarce, w języku programu."""
+    btn = QPushButton()
+    btn.setObjectName("HelpButton")
+    icons.set_icon(btn, "question-circle")
+    btn.setFixedSize(32, 32)
+    btn.setToolTip(tr("Strona podręcznika o tym oknie — otwiera się w przeglądarce"))
+    btn.setAccessibleName(tr("Pomoc"))
+    btn.setCursor(Qt.CursorShape.PointingHandCursor)
+    btn.setProperty("manual", page)
+    btn.clicked.connect(lambda: QDesktopServices.openUrl(QUrl(manual_pages.url(page))))
+    return btn
 
 
 def field_help(text: str) -> QLabel:
@@ -71,6 +96,10 @@ class Hint(QLabel):
         self.setTextFormat(Qt.TextFormat.RichText)
         self.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self._icon_name = icon
+        self._plain_text = text
+        self.refresh_icon()
+
+    def set_message(self, text: str) -> None:
         self._plain_text = text
         self.refresh_icon()
 
@@ -407,6 +436,7 @@ class FlowLayout(QLayout):
     Na stronie przywracania jest osiem przycisków — po polsku to ok. 1450 px, więcej niż
     okno na laptopie (1920×1080 przy skali 150% to 1280 px). Zwykły QHBoxLayout chował
     wtedy „Przywróć pliki” za poziomym przewijaniem; tu przyciski przechodzą niżej.
+    Po arabsku rząd zaczyna się z prawej, jak QHBoxLayout w oknie od prawej do lewej.
     """
 
     def __init__(self, parent: QWidget | None = None, spacing: int = 10) -> None:
@@ -451,6 +481,10 @@ class FlowLayout(QLayout):
         margins = self.contentsMargins()
         return size + QSize(margins.left() + margins.right(), margins.top() + margins.bottom())
 
+    def _right_to_left(self) -> bool:
+        parent = self.parentWidget()
+        return parent is not None and parent.layoutDirection() == Qt.LayoutDirection.RightToLeft
+
     def _arrange(self, rect: QRect, apply: bool) -> int:
         margins = self.contentsMargins()
         area = rect.adjusted(margins.left(), margins.top(), -margins.right(), -margins.bottom())
@@ -462,7 +496,10 @@ class FlowLayout(QLayout):
             if x > area.x() and x + hint.width() > area.right() + 1:
                 x, y, row = area.x(), y + row + self._gap, 0
             if apply:
-                item.setGeometry(QRect(x, y, hint.width(), hint.height()))
+                place = QRect(x, y, hint.width(), hint.height())
+                if self._right_to_left():
+                    place = QStyle.visualRect(Qt.LayoutDirection.RightToLeft, area, place)
+                item.setGeometry(place)
             x += hint.width() + self._gap
             row = max(row, hint.height())
         return y + row - rect.y() + margins.bottom()

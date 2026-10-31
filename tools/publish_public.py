@@ -33,6 +33,11 @@ REPO = "DeiFlagellum/sigelith-backup"
 FORBIDDEN_SUFFIXES = {".pfx", ".p12", ".pem", ".key", ".jks", ".keystore", ".cer", ".crt", ".env",
                       ".msgpack", ".msix", ".exe"}
 FORBIDDEN_DIRS = {"dist", "build", ".venv", "venv", "__pycache__", "secrets", "docs"}
+#: Wyjątek od zakazu .exe: par2 dla Windows z wydania par2cmdline-turbo i age z wydania age,
+#: nagrywane na płyty archiwalne. Przechodzi tylko plik, którego SHA-256 zgadza się
+#: z assets/disc-tools/SOURCES.txt.
+ALLOWED_BINARIES = ("assets/disc-tools/par2/windows-x64/par2.exe", "assets/disc-tools/par2/windows-arm64/par2.exe",
+                    "assets/disc-tools/age/windows-x64/age.exe")
 REQUIRED = ("LICENSE", "README.md", "README.pl.md", "assets/legal/LICENSE.txt",
             "assets/legal/THIRD-PARTY-NOTICES.txt", "requirements.txt")
 #: Wzorce sklejane z kawałków, żeby ten plik (też w migawce) nie zgłaszał sam siebie.
@@ -88,6 +93,22 @@ def snapshot(target: Path) -> None:
         tar_path.unlink(missing_ok=True)
 
 
+def _allowed_binary(folder: Path, relative: Path) -> bool:
+    """Plik z ALLOWED_BINARIES o sumie wpisanej w SOURCES.txt narzędzi płyt archiwalnych."""
+    name = relative.as_posix()
+    if name not in ALLOWED_BINARIES:
+        return False
+    import hashlib
+
+    listed = name.removeprefix("assets/disc-tools/")
+    try:
+        sources = (folder / "assets" / "disc-tools" / "SOURCES.txt").read_text(encoding="utf-8")
+    except OSError:
+        return False
+    expected = {parts[1]: parts[0] for parts in (line.split() for line in sources.splitlines()) if len(parts) == 2}
+    return expected.get(listed) == hashlib.sha256((folder / relative).read_bytes()).hexdigest()
+
+
 def check(folder: Path) -> list[str]:
     problems = []
     for path in sorted(folder.rglob("*")):
@@ -97,7 +118,7 @@ def check(folder: Path) -> list[str]:
             continue
         if path.is_dir():
             continue
-        if path.suffix.lower() in FORBIDDEN_SUFFIXES:
+        if path.suffix.lower() in FORBIDDEN_SUFFIXES and not _allowed_binary(folder, relative):
             problems.append(f"zakazany typ pliku: {relative}")
         if path.suffix.lower() in TEXT or path.name in {".gitignore", ".gitattributes"}:
             data = path.read_bytes()

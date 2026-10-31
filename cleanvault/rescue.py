@@ -24,7 +24,7 @@ from pathlib import Path
 from . import beat
 from .evidence import EVIDENCE_DIR
 from .log import get_logger
-from .paths import CAPSULES_DIR, long_path, resource_path
+from .paths import CAPSULES_DIR, DISCS_DIR, long_path, resource_path
 from .snapshot import VersionState
 
 log = get_logger("rescue")
@@ -51,8 +51,10 @@ def write_rescue_files(
     chunked = Path(long_path(root / ".cleanvault-chunks")).is_dir()
     evidence = Path(long_path(root / EVIDENCE_DIR)).is_dir()
     capsules = Path(long_path(root / CAPSULES_DIR)).is_dir()
+    discs = Path(long_path(root / DISCS_DIR)).is_dir()
     try:
-        text = note_text(versions, encrypted, now, chunked=chunked, evidence=evidence, capsules=capsules)
+        text = note_text(versions, encrypted, now, chunked=chunked, evidence=evidence, capsules=capsules,
+                         discs=discs)
         _write_atomic(root / NOTE_NAME, text.encode("utf-8-sig"))
         script = resource_path("assets", "recovery", SCRIPT_NAME).read_bytes()
         target = root / SCRIPT_NAME
@@ -78,6 +80,7 @@ def note_text(
     chunked: bool = False,
     evidence: bool = False,
     capsules: bool = False,
+    discs: bool = False,
 ) -> str:
     """Treść notatki: układ katalogu, sposób odzyskania i stan każdej wersji."""
     moment = time.time() if now is None else now
@@ -137,6 +140,12 @@ def note_text(
             f"   • Folder „{CAPSULES_DIR}” to kapsuły czasu: pliki zapieczętowane do daty",
             "     z nazwy folderu. Otwiera je strona https://sigelith.org/capsule/ — po tej",
             "     dacie; kod odzyskiwania leży w pliku obok kapsuły.",
+        ]
+    if discs:
+        polish += [
+            f"   • Folder „{DISCS_DIR}” to rejestr płyt archiwalnych: jakie płyty",
+            "     nagrano, co na nich jest i gdzie leżą. Każda płyta opisuje się sama —",
+            "     rejestr pomaga tylko je odnaleźć.",
         ]
     polish += [
         "   • Pliki zaczynające się od „.cleanvault-” to spis treści kopii (sumy",
@@ -205,6 +214,12 @@ def note_text(
             f"   • The “{CAPSULES_DIR}” folder holds time capsules: files sealed until the date",
             "     in the folder name. Open them at https://sigelith.org/capsule/ after that",
             "     date; the recovery code is in a file next to the capsule.",
+        ]
+    if discs:
+        english += [
+            f"   • The “{DISCS_DIR}” folder is the register of archive discs: which discs",
+            "     were recorded, what is on them and where they are kept. Every disc",
+            "     describes itself — the register only helps to find it.",
         ]
     english += [
         "   • Files whose names start with “.cleanvault-” are the backup's table",

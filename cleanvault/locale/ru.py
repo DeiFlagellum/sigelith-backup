@@ -213,7 +213,7 @@ TEXTS: dict[str, str] = {
     'Kopia wykonana. Uruchom podgląd ponownie, aby sprawdzić stan.':
         'Копирование выполнено. Запустите предпросмотр снова, чтобы проверить состояние.',
     'Kopia zapasowa':
-        'Резервное копирование',
+        'Резервная копия',
     'Kopia {folder}':
         'Копия {folder}',
     'Kopia {kind} • {count} {files} • {size} • ostatnia aktualizacja {when}\nŹródła: {roots}':
@@ -221,7 +221,7 @@ TEXTS: dict[str, str] = {
     'Kopiowane są wyłącznie pliki nowe i zmienione od ostatniego przebiegu.':
         'Копируются только новые файлы и файлы, изменённые с последнего запуска.',
     'Kopiuje ustawienia szablonu na ekran „Kopia zapasowa”':
-        'Переносит настройки шаблона на экран «Резервное копирование»',
+        'Переносит настройки шаблона на экран «Резервная копия»',
     'Kopię możesz sprawdzić później: ekran „Przywracanie” → „Sprawdź kopię”. Najlepiej po ponownym podłączeniu dysku — wtedy dane są czytane z nośnika.':
         'Копию можно проверить позже: экран «Восстановление» → «Проверить копию». Лучше всего после повторного подключения диска — тогда данные действительно читаются с носителя.',
     'Kryptografia':
@@ -580,8 +580,6 @@ TEXTS: dict[str, str] = {
         'Укажите папку копии.',
     'Wskaż foldery objęte kopią. Podfoldery są uwzględniane automatycznie.':
         'Укажите папки для копирования. Вложенные папки включаются автоматически.',
-    'Wskaż główny folder kopii (ten, który wybrałeś jako cel), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
-        'Укажите главную папку копии (ту, которую вы выбрали как целевую), а не отдельную папку с датой. Программа сама прочитает оглавление копии.',
     'Wskaż katalog docelowy kopii.':
         'Укажите целевую папку копии.',
     'Wskaż katalog docelowy.':
@@ -902,8 +900,6 @@ TEXTS: dict[str, str] = {
         'Переходит к следующему шагу',
     'Przechodzi do pełnego okna programu':
         'Переходит к полному окну программы',
-    'Sam wskażesz, co ma trafić do kopii.':
-        'Вы сами укажете, что должно попасть в копию.',
     'System plików: {filesystem}, klaster {cluster}':
         'Файловая система: {filesystem}, кластер {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
@@ -982,8 +978,6 @@ TEXTS: dict[str, str] = {
         'пробное восстановление',
     '(brak zapisanych szablonów)':
         '(нет сохранённых шаблонов)',
-    'Bez tego kopia planowa ruszy dopiero wtedy, gdy sam otworzysz program.':
-        'Без этого плановая копия запустится, только когда вы сами откроете программу.',
     'Codziennie o godzinie':
         'Ежедневно в заданное время',
     'Codziennie o wybranej godzinie (zalecane)':
@@ -1034,8 +1028,6 @@ TEXTS: dict[str, str] = {
         'Плановые копии будут выполнены вовремя. Закрыть программу можно через меню значка рядом с часами.',
     'Kopię uruchamiasz przyciskiem. Najprostsze, ale łatwo o niej zapomnieć.':
         'Вы запускаете копирование кнопкой. Проще всего, но о нём легко забыть.',
-    'Kopię uruchamiasz sam — przyciskiem w programie albo z menu ikony przy zegarze.':
-        'Вы запускаете копирование сами — кнопкой в программе или из меню значка рядом с часами.',
     'Następna kopia: {when}. Jeśli komputer będzie wtedy wyłączony, kopia ruszy po jego włączeniu.':
         'Следующая копия: {when}. Если компьютер в это время будет выключен, копирование начнётся после его включения.',
     'Nie udało się zmienić startu przy logowaniu — szczegóły w dzienniku.':
@@ -1070,8 +1062,6 @@ TEXTS: dict[str, str] = {
         'Запускать программу в фоне при входе в Windows',
     'Wstrzymaj kopie planowe':
         'Приостановить плановые копии',
-    'Zakończ':
-        'Выход',
     'Zamknięcie okna chowa je, a harmonogram pilnuje terminów. Program zamkniesz z menu ikony przy zegarze.':
         'Закрытие окна лишь скрывает его, а расписание следит за сроками. Закрыть программу можно через меню значка рядом с часами.',
     'Zrób kopię teraz':
@@ -1590,8 +1580,6 @@ TEXTS: dict[str, str] = {
         'ожидает подключения к Sigelith',
     'Dowód, że kopia w tym kształcie istniała danego dnia (podpis Ed25519, kotwica\nw Bitcoinie). Do sigelith.org trafia wyłącznie suma kontrolna spisu wersji —\nżadne nazwy plików ani ich treść.':
         'Доказательство того, что копия в таком виде существовала в определённый день (подпись Ed25519, привязка\nк Bitcoin). На sigelith.org отправляется только контрольная сумма списка файлов версии —\nникаких имён файлов и никакого содержимого.',
-    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy sam włączysz kopię poza domem albo znaczniki czasu Sigelith.':
-        'Резервные копии папок на внешний диск, с историей версий и шифрованием. Всё происходит на вашем компьютере, без учётной записи и без телеметрии. К интернету программа подключается, только если вы сами включите удалённую копию или метки времени Sigelith.',
     'Bez dokumentu: {count} {stamps} — plik zmienił się po stemplu albo zniknął i nie ma go w żadnej wersji tej kopii ({names}). Sam dowód jest zachowany.':
         'Без документа: {count} {stamps} — файл изменился после отметки или исчез, и его нет ни в одной версии этой копии ({names}). Само доказательство сохранено.',
     'Brak pliku dowodu albo dowód jest zaszyfrowany.':
@@ -1884,4 +1872,771 @@ TEXTS: dict[str, str] = {
         'восстановление',
     'Nowa kopia krok po kroku':
         'Новая копия шаг за шагом',
+    # płyty archiwalne (disc/export.py)
+    'Spis wersji nie zgadza się z jej pieczęcią, więc z tej wersji nie da się przygotować płyty. Sprawdź wersję audytem treści.':
+        'Список файлов версии не совпадает с её печатью, поэтому подготовить диск из этой версии нельзя. Проверьте версию аудитом содержимого.',
+    'W kopii brakuje plików ze spisu wersji: {files}':
+        'В копии отсутствуют файлы из списка версии: {files}',
+    'Folder na zawartość płyty nie jest pusty: {path}':
+        'Папка для содержимого диска не пуста: {path}',
+    'Płyta: zapisywanie plików…':
+        'Диск: запись файлов…',
+    'Płyta: pieczęć, opis i sumy kontrolne…':
+        'Диск: печать, описание и контрольные суммы…',
+    'Tych plików nie da się odtworzyć z kopii w postaci zgodnej ze spisem wersji: {files}':
+        'Эти файлы нельзя восстановить из копии в виде, соответствующем списку версии: {files}',
+    # płyty archiwalne: PAR2 (disc/par2.py, disc/export.py)
+    'Ścieżka folderu na zawartość płyty jest za długa ({length} znaków) — wybierz folder bliżej katalogu głównego dysku.':
+        'Путь к папке для содержимого диска слишком длинный ({length} символов) — выберите папку ближе к корню диска.',
+    'Płyta: dane naprawcze PAR2, zestaw {number} z {count}…':
+        'Диск: данные восстановления PAR2, набор {number} из {count}…',
+    'Płyta: sprawdzanie danych naprawczych, zestaw {number} z {count}…':
+        'Диск: проверка по данным восстановления, набор {number} из {count}…',
+    'Płyta: naprawa z danych naprawczych, zestaw {number} z {count}…':
+        'Диск: исправление по данным восстановления, набор {number} из {count}…',
+    'Nie udało się utworzyć danych naprawczych PAR2: {error}':
+        'Не удалось создать данные восстановления PAR2: {error}',
+    # płyty archiwalne: obraz płyty (disc/image.py)
+    'Nazwy za długie dla płyty (najwyżej {limit} znaków w jednej nazwie): {files}':
+        'Имена слишком длинные для диска (не более {limit} символов в одном имени): {files}',
+    'Płyta: obraz płyty (UDF)…':
+        'Диск: образ диска (UDF)…',
+    'Windows nie zbudował obrazu płyty: {error}':
+        'Windows не удалось создать образ диска: {error}',
+    'Zawartość nie mieści się na płycie: {need} MB, a płyta mieści {capacity} MB.':
+        'Содержимое не помещается на диск: {need} МБ, а диск вмещает {capacity} МБ.',
+    'Windows nie zamontował obrazu płyty.':
+        'Windows не удалось подключить образ диска.',
+    # płyty archiwalne: sprawdzanie płyty i ścieżki (disc/verify.py, disc/export.py)
+    'Sprawdzanie płyty przerwane.':
+        'Проверка диска прервана.',
+    'pliki spoza spisu sum: {files}':
+        'файлы вне списка сумм: {files}',
+    'spis sum różni się od zapisanego w rejestrze płyt':
+        'список сумм отличается от записанного в реестре дисков',
+    'Płyta {label} ma problemy — {details}.':
+        'У диска {label} есть проблемы — {details}.',
+    'Płyta {label} jest cała: wszystkie pliki zgodne z sumami ({count}).':
+        'Диск {label} цел: все файлы совпадают с контрольными суммами ({count}).',
+    'To nie jest płyta archiwalna Sigelith Backup (brak opisu {name}).':
+        'Это не архивный диск Sigelith Backup (нет описания {name}).',
+    'Spis sum na płycie jest nieczytelny: {error}':
+        'Список сумм на диске не читается: {error}',
+    'Płyta: sprawdzanie plików…':
+        'Диск: проверка файлов…',
+    'Płyta: sprawdzanie pieczęci…':
+        'Диск: проверка печати…',
+    'Brak plików pieczęci na płycie: {error}':
+        'На диске нет файлов печати: {error}',
+    'Spis wersji na płycie ma nieznany format.':
+        'Список файлов версии на диске в неизвестном формате.',
+    'Pieczęć na płycie nie zgadza się ze spisem plików.':
+        'Печать на диске не совпадает со списком файлов.',
+    'Potwierdzenie Sigelith na płycie się nie sprawdza: {problems}':
+        'Подтверждение Sigelith на диске не проходит проверку: {problems}',
+    'Pliki na płycie różnią się od oznakowanego spisu: {files}':
+        'Файлы на диске отличаются от списка с меткой времени: {files}',
+    'Dowody plików na płycie nie prowadzą do korzenia pieczęci: {files}':
+        'Доказательства файлов на диске не ведут к корню печати: {files}',
+    'Spis wersji zawiera ścieżki niedozwolone na płycie: {files}':
+        'Список файлов версии содержит пути, недопустимые на диске: {files}',
+    # płyty archiwalne: ścieżki z obcej płyty (disc/verify.py)
+    'ścieżki niedozwolone: {files}':
+        'недопустимые пути: {files}',
+    # płyty archiwalne: poprawki po przeglądzie poprawności (disc/par2.py, disc/export.py)
+    'PAR2 objął {done} z {count} plików zestawu — dane naprawcze byłyby niepełne.':
+        'PAR2 охватил {done} из {count} файлов набора — данные восстановления были бы неполными.',
+    'Nie udało się uruchomić programu par2: {error}':
+        'Не удалось запустить программу par2: {error}',
+    'Za mało miejsca na dysku z folderem płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        'Недостаточно места на диске с папкой диска: нужно около {need} ГБ, свободно {free} ГБ.',
+    'Zapis w folderze płyty się nie udał: {error}':
+        'Не удалось записать в папку диска: {error}',
+    'Nie znam rozmiaru części plików — podaj hasło kopii, żeby policzyć miejsce na płycie.':
+        'Размер части файлов неизвестен — введите пароль копии, чтобы рассчитать место на диске.',
+    # płyty archiwalne: poprawki po przeglądzie stabilności (disc/par2.py, disc/export.py)
+    'par2 zakończył się błędem (kod {code}): {error}':
+        'par2 завершился с ошибкой (код {code}): {error}',
+    'Tych plików z kopii nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        'Эти файлы копии сейчас нельзя прочитать, потому что они открыты в другой программе: {files}. Закройте эту программу и повторите попытку.',
+    # silnik kopii: nazwa pliku z niesparowanym znakiem zastępczym UTF-16 (snapshot.py, engine.py)
+    'Tych plików nie ma w kopii, bo ich nazwy zawierają uszkodzony znak, którego kopia nie zapisze: {files}. Zmień ich nazwy, a trafią do następnej kopii.':
+        'Этих файлов нет в копии, потому что их имена содержат повреждённый символ, который копия не может сохранить: {files}. Переименуйте их, и они попадут в следующую копию.',
+    # płyty archiwalne, etap 4b: podpisy „2 z 3” (disc/export.py, disc/verify.py); słowa jak na stronie Sigelith
+    'Podpisów strażników dziennika nie udało się pobrać ({error}) — płyta ma pieczęć bez nich.':
+        'Не удалось загрузить подписи соподписантов журнала ({error}) — на диске будет печать без них.',
+    'UWAGA: część podpisów pod stempel pobranych z Sigelith się nie zgadza ({names}) — na płytę trafiły tylko zgodne. Sprawdź stempel na stronie {page}':
+        'ВНИМАНИЕ: часть подписей под отметкой, загруженных из Sigelith, не сходится ({names}) — на диск попали только совпадающие. Проверьте отметку на странице {page}',
+    'Stempel ma na razie {valid} z 3 podpisów — strażnicy dziennika podpisują go zwykle w ciągu minuty. Płytę można przygotować ponownie później.':
+        'Пока у отметки {valid} из 3 подписей — соподписанты журнала обычно подписывают её в течение минуты. Диск можно подготовить заново позже.',
+    'Podpisy strażników dziennika na płycie nie dotyczą tej pieczęci.':
+        'Подписи соподписантов журнала на диске относятся не к этой печати.',
+    'Podpisy pod stempel zapisane na płycie się nie zgadzają: {names}.':
+        'Подписи под отметкой, сохранённые на диске, не сходятся: {names}.',
+    # płyty archiwalne, etap 5: płyta szyfrowana age (disc/encryption.py, disc/verify.py)
+    'Podaj hasło płyty — bez niego nikt, także Ty, nie odczyta płyty.':
+        'Введите пароль диска — без него никто, даже вы, не сможет прочитать диск.',
+    'Hasło płyty powinno mieć co najmniej {count} znaków — płyta leży latami poza Twoją kontrolą.':
+        'Пароль диска должен содержать не менее {count} символов — диск годами будет вне вашего контроля.',
+    'W haśle płyty używaj tylko znaków z angielskiej klawiatury, bez polskich liter i bez spacji na początku i końcu — po latach wpiszesz je na każdym komputerze.':
+        'Используйте в пароле диска только символы английской раскладки — без кириллицы, букв с диакритикой и пробелов в начале и в конце, — чтобы через годы ввести его на любом компьютере.',
+    'Na płycie brakuje klucza płyty ({name}): {error}':
+        'На диске нет ключа диска ({name}): {error}',
+    'Hasło płyty się nie zgadza.':
+        'Пароль диска не подходит.',
+    'Klucz płyty ({name}) jest uszkodzony: {error}':
+        'Ключ диска ({name}) повреждён: {error}',
+    'Treść płyty szyfrowanej sprawdzisz po podaniu hasła płyty.':
+        'Содержимое зашифрованного диска можно проверить после ввода пароля диска.',
+    # płyty archiwalne, etap 6: archiwum ad hoc (disc/archive.py, disc/export.py, engine.py)
+    'Archiwum „{name}” ma już pełną pieczęć — można je nagrać na płytę.':
+        'У архива «{name}» уже полная печать — его можно записать на диск.',
+    'Archiwum: liczenie sum kontrolnych…':
+        'Архив: подсчёт контрольных сумм…',
+    'Archiwum: wyszukiwanie plików…':
+        'Архив: поиск файлов…',
+    'Archiwum: znakowanie czasem Sigelith (wysyłana jest tylko suma kontrolna)…':
+        'Архив: отметка времени в Sigelith (отправляется только контрольная сумма)…',
+    'Nazwa archiwum jest za długa (najwyżej {count} znaków).':
+        'Название архива слишком длинное (не более {count} символов).',
+    'Nie ma takiego pliku ani folderu: {path}':
+        'Такого файла или папки нет: {path}',
+    'Nie wskazano plików ani folderów do archiwum.':
+        'Для архива не выбраны файлы или папки.',
+    'Opis archiwum jest nieczytelny: {error}':
+        'Описание архива не читается: {error}',
+    'Pieczęć archiwum się nie potwierdza: {problems}':
+        'Печать архива не подтверждается: {problems}',
+    'Spis archiwum nie zgadza się z jego pieczęcią — z tego archiwum nie da się przygotować płyty.':
+        'Список файлов архива не совпадает с его печатью — подготовить диск из этого архива нельзя.',
+    'Te pliki zmieniły się od utworzenia archiwum: {files}.':
+        'Эти файлы изменились после создания архива: {files}.',
+    'Tych plików nie da się odczytać: {files}':
+        'Эти файлы не удаётся прочитать: {files}',
+    'Tych plików nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        'Эти файлы сейчас нельзя прочитать, потому что они открыты в другой программе: {files}. Закройте эту программу и повторите попытку.',
+    'Tych plików nie ma już tam, gdzie były przy tworzeniu archiwum: {files}.':
+        'Этих файлов больше нет там, где они были при создании архива: {files}.',
+    'Tych plików nie ma w archiwum, bo ich nazwy zawierają uszkodzony znak: {files}. Zmień ich nazwy i utwórz archiwum ponownie.':
+        'Этих файлов нет в архиве, потому что их имена содержат повреждённый символ: {files}. Переименуйте их и создайте архив заново.',
+    'Utwórz nowe archiwum z obecnych plików.':
+        'Создайте новый архив из текущих файлов.',
+    'W wybranych folderach są nowe pliki, których to archiwum nie obejmuje: {files}':
+        'В выбранных папках есть новые файлы, которых нет в этом архиве: {files}',
+    'W wybranych miejscach nie ma żadnych plików.':
+        'В выбранных местах нет ни одного файла.',
+    'Wybrane miejsca zachodzą na siebie: {paths}':
+        'Выбранные места пересекаются: {paths}',
+    # płyty archiwalne, etap 7: zestawy kilku płyt i części dużych plików (disc/sets.py, disc/export.py)
+    'Te pliki są większe niż płyta, a ich nazwa albo ścieżka jest za długa albo niedozwolona na płycie, więc nie da się ich podzielić na części: {files}. Wybierz pliki bez nich.':
+        'Эти файлы больше диска, а их имя или путь слишком длинные или недопустимы на диске, поэтому их нельзя разделить на части: {files}. Выберите файлы без них.',
+    'Te pliki zmieniły się od zapisu poprzedniej płyty zestawu, więc ich części nie złożyłyby się w całość: {files}. Przygotuj zestaw od nowa.':
+        'Эти файлы изменились после записи предыдущего диска комплекта, поэтому их части не сложатся в целое: {files}. Подготовьте комплект заново.',
+    'Na płycie tej pojemności nie zmieszczą się nawet opis płyty, pieczęć i narzędzia.':
+        'На диск такой ёмкости не поместятся даже описание диска, печать и инструменты.',
+    # płyty archiwalne, etap 8: przywracanie z płyty i dowód pliku (disc/restore.py)
+    'Płyta jest zaszyfrowana — podaj hasło płyty.':
+        'Диск зашифрован — введите пароль диска.',
+    'Część dowodów plików na płycie nie prowadzi do pieczęci ({count}) — te pliki przywrócę bez porównania z pieczęcią. Sprawdź płytę.':
+        'Часть доказательств файлов на диске не ведёт к печати ({count}) — эти файлы будут восстановлены без сравнения с печатью. Проверьте диск.',
+    'Płyta zawiera ścieżki niedozwolone — tych plików nie przywrócę: {files}':
+        'На диске есть недопустимые пути — эти файлы не будут восстановлены: {files}',
+    'Archiwum {name} na płycie jest nieczytelne: {error}':
+        'Архив {name} на диске не читается: {error}',
+    'Ta płyta nie ma dowodów pojedynczych plików (płyta bez pieczęci albo z kopii sprzed wersji 3.0).':
+        'На этом диске нет доказательств отдельных файлов (диск без печати или из копии, сделанной до версии 3.0).',
+    'Oświadczenie pieczęci na płycie nie zgadza się z pieczęcią płyty.':
+        'Заявление печати на диске не совпадает с печатью диска.',
+    'Gdy nagrywano płytę, pieczęć nie miała jeszcze podpisu tygodnia — pełny dowód pobierzesz po skrócie pieczęci: {page}':
+        'Когда диск записывали, у печати ещё не было подписи недели — полное доказательство можно получить по хешу печати: {page}',
+    'Dowód pliku z płyty się nie sprawdza: {problems}':
+        'Доказательство файла с диска не проходит проверку: {problems}',
+    'Tego pliku nie ma w dowodach plików tej płyty: {file}':
+        'Этого файла нет среди доказательств файлов этого диска: {file}',
+    'Ta płyta nie należy do zestawu {set} — włóż płytę z tego zestawu.':
+        'Этот диск не входит в комплект {set} — вставьте диск из этого комплекта.',
+    '{file}: brak w archiwum {archive} na płycie':
+        '{file}: отсутствует в архиве {archive} на диске',
+    '{file}: część {number} nieczytelna: {error}':
+        '{file}: часть {number} не читается: {error}',
+    '{file}: część {number} ma inny rozmiar niż w opisie płyty.':
+        '{file}: часть {number} другого размера, чем в описании диска.',
+    'Treść pliku z płyty nie zgadza się z pieczęcią — plik jest uszkodzony albo podmieniony. Sprawdź płytę i napraw ją danymi naprawczymi PAR2.':
+        'Содержимое файла на диске не совпадает с печатью — файл повреждён или подменён. Проверьте диск и восстановите его данными восстановления PAR2.',
+    # płyty archiwalne, etap 8: plik z dowodów, którego nie ma na płycie (disc/restore.py)
+    'Tych plików z dowodów nie ma na płycie: {files}. Sprawdź płytę.':
+        'Этих файлов из доказательств файлов нет на диске: {files}. Проверьте диск.',
+    # płyty archiwalne, etap 9: nagrywanie przez IMAPI2 (disc/burn.py, disc/image.py)
+    'Płyta: przygotowanie napędu…':
+        'Диск: подготовка привода…',
+    'Płyta: nagrywanie…':
+        'Диск: запись…',
+    'Płyta: zamykanie płyty…':
+        'Диск: закрытие диска…',
+    'W napędzie nie ma płyty.':
+        'В приводе нет диска.',
+    'Napęd nie obsługuje tej płyty.':
+        'Привод не поддерживает этот диск.',
+    'Płyta jest włożona odwrotnie.':
+        'Диск вставлен обратной стороной.',
+    'Płyta jeszcze się nie przygotowała — spróbuj za chwilę.':
+        'Диск ещё не готов — попробуйте через минуту.',
+    'Napęd jest zajęty przez inny program.':
+        'Привод занят другой программой.',
+    'Płyta jest zabezpieczona przed zapisem.':
+        'Диск защищён от записи.',
+    'Napęd nie odpowiedział w wyznaczonym czasie.':
+        'Привод не ответил вовремя.',
+    'Tej płyty nie da się nagrać w tym napędzie.':
+        'Этот диск нельзя записать в этом приводе.',
+    'Obraz nie zmieści się na tej płycie.':
+        'Образ не поместится на этот диск.',
+    'Płyta nie jest pusta.':
+        'Диск не пустой.',
+    'Windows nie nagrywa płyt z danymi w tym napędzie.':
+        'Windows не записывает диски с данными в этом приводе.',
+    'W napędzie nie ma płyty — włóż czystą płytę.':
+        'В приводе нет диска — вставьте чистый диск.',
+    'Napęd zgłasza, że płyta jest uszkodzona albo nieobsługiwana.':
+        'Привод сообщает, что диск повреждён или не поддерживается.',
+    'Płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę, jedną zamkniętą sesją.':
+        'Диск не пустой — архив записывается только на чистый диск, одной закрытой сессией.',
+    'To płyta wielokrotnego zapisu — archiwum na niej da się nadpisać albo skasować. Na archiwum lepsza jest płyta jednokrotnego zapisu, najlepiej M-DISC.':
+        'Это перезаписываемый диск — архив на нём можно перезаписать или стереть. Для архива лучше диск однократной записи, лучше всего M-DISC.',
+    'Płytę BD-R XL odczytają tylko napędy BDXL — starsze napędy Blu-ray już nie.':
+        'Диск BD-R XL прочитают только приводы BDXL — старые приводы Blu-ray нет.',
+    'Napęd jest zajęty przez inny program ({owner}) — zamknij go i spróbuj ponownie.':
+        'Привод занят другой программой ({owner}) — закройте её и попробуйте снова.',
+    'Na tej płycie ({name}) nie nagramy archiwum — włóż czystą płytę DVD±R albo BD-R.':
+        'На этот диск ({name}) архив не записать — вставьте чистый диск DVD±R или BD-R.',
+    'Obraz ({need} MB) nie zmieści się na tej płycie (wolne {free} MB).':
+        'Образ ({need} МБ) не поместится на этот диск (свободно {free} МБ).',
+    'Obraz płyty nie przeszedł sprawdzenia — nie nagram go: {details}':
+        'Образ диска не прошёл проверку — записывать его не будем: {details}',
+    'Napęd nie odpowiada: {error}':
+        'Привод не отвечает: {error}',
+    'Nie udało się otworzyć obrazu płyty: {error}':
+        'Не удалось открыть образ диска: {error}',
+    'Płyta {label} nie pojawiła się w napędzie — włóż ją i spróbuj ponownie.':
+        'Диск {label} не появился в приводе — вставьте его и попробуйте снова.',
+    'Nagrywanie się nie udało: {error}':
+        'Запись не удалась: {error}',
+    'Za mało miejsca na dysku na obraz płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        'Недостаточно места на диске для образа: нужно около {need} ГБ, свободно {free} ГБ.',
+    # płyty archiwalne, etap 10a: okno „Płyty archiwalne” (ui/disc_dialog.py)
+    'Płyty archiwalne…':
+        'Архивные диски…',
+    'Rejestr płyt archiwalnych: co jest na której płycie, gdzie leży i kiedy ją sprawdzić':
+        'Реестр архивных дисков: что на каком диске, где он хранится и когда его проверить',
+    'Płyty archiwalne':
+        'Архивные диски',
+    'Etykieta':
+        'Метка',
+    'Nagrana':
+        'Записан',
+    'Nośnik':
+        'Носитель',
+    'Zawartość':
+        'Содержимое',
+    'Pieczęć':
+        'Печать',
+    'Miejsce':
+        'Место',
+    'Następne sprawdzenie':
+        'Следующая проверка',
+    'pełna':
+        'полная',
+    'czeka na Bitcoin':
+        'ожидает Bitcoin',
+    'czeka na podpis tygodnia':
+        'ожидает подписи недели',
+    'czeka na Sigelith':
+        'ожидает Sigelith',
+    'Zatrzymuje sprawdzanie — płyta zostaje nietknięta':
+        'Останавливает проверку — диск остаётся нетронутым',
+    'Inny folder (kopia płyty na dysku)…':
+        'Другая папка (копия диска на накопителе)…',
+    'Płyta:':
+        'Диск:',
+    'Rejestr płyt leży tylko na tym komputerze i w katalogach kopii — do Sigelith nie trafia z niego nic. Płytę sprawdzaj co dwa lata: program przeczyta każdy plik, sprawdzi sumy i pieczęć, a wynik zapisze tutaj.':
+        'Реестр дисков хранится только на этом компьютере и в папках копий — в Sigelith из него ничего не попадает. Проверяйте диск раз в два года: программа прочитает каждый файл, проверит суммы и печать и запишет результат сюда.',
+    'Płyty z rejestru — zaznacz płytę, żeby zobaczyć szczegóły':
+        'Диски из реестра — выберите диск, чтобы увидеть подробности',
+    'Szukaj pliku na płytach — część nazwy albo ścieżki':
+        'Поиск файла на дисках — часть имени или пути',
+    'Pokazuje, na której płycie leży plik — według list plików w rejestrze':
+        'Показывает, на каком диске лежит файл, — по спискам файлов в реестре',
+    'Sprawdź płytę…':
+        'Проверить диск…',
+    'Czyta każdy plik płyty i sprawdza sumy, pieczęć i dowody plików; wynik trafia do rejestru':
+        'Читает каждый файл диска и проверяет суммы, печать и доказательства файлов; результат записывается в реестр',
+    'Wczytaj rejestr…':
+        'Загрузить реестр…',
+    'Dołącza rejestr z płyty (folder „catalog”) albo z katalogu kopii — np. na nowym komputerze':
+        'Добавляет реестр с диска (папка «catalog») или из папки копии — например, на новом компьютере',
+    'Miejsce przechowywania…':
+        'Место хранения…',
+    'Zapisuje, gdzie leży zaznaczona płyta':
+        'Записывает, где хранится выбранный диск',
+    'Zamyka okno':
+        'Закрывает окно',
+    'Czas sprawdzić płyty (co dwa lata): {labels}.':
+        'Пора проверить диски (раз в два года): {labels}.',
+    'Zaznacz płytę, żeby zobaczyć szczegóły.':
+        'Выберите диск, чтобы увидеть подробности.',
+    'W rejestrze nie ma jeszcze płyt — pojawią się tu po nagraniu albo po wczytaniu rejestru z płyty.':
+        'В реестре пока нет дисков — они появятся здесь после записи или после загрузки реестра с диска.',
+    'Płyta {label} (nr {number}), nagrana {date} UTC.':
+        'Диск {label} (№ {number}), записан {date} UTC.',
+    'Płyta {disc} z {discs} zestawu {set}.':
+        'Диск {disc} из {discs} комплекта {set}.',
+    'Źródło: archiwum „{name}”.':
+        'Источник: архив «{name}».',
+    'Źródło: wersja kopii {version}.':
+        'Источник: версия копии {version}.',
+    'SHA-256 obrazu płyty: {sha}':
+        'SHA-256 образа диска: {sha}',
+    'Sprawdzenie {date}: {summary}':
+        'Проверка {date}: {summary}',
+    '(część {part})':
+        '(часть {part})',
+    'Na płytach z rejestru nie ma takiego pliku.':
+        'На дисках из реестра такого файла нет.',
+    'Sprawdź płytę':
+        'Проверить диск',
+    'Hasło płyty':
+        'Пароль диска',
+    'Płyta {label} jest zaszyfrowana. Bez hasła sprawdzę, czy pliki są nienaruszone, a z hasłem także, czy ich treść zgadza się z pieczęcią.':
+        'Диск {label} зашифрован. Без пароля я проверю, что файлы не повреждены, а с паролем — ещё и то, что их содержимое совпадает с печатью.',
+    'Sprawdzanie płyty {label}…':
+        'Проверка диска {label}…',
+    'Wczytaj rejestr':
+        'Загрузить реестр',
+    'Wskaż płytę, jej folder „catalog” albo katalog kopii':
+        'Укажите диск, его папку «catalog» или папку копии',
+    'Rejestr wczytany — nowych płyt: {count}.':
+        'Реестр загружен — новых дисков: {count}.',
+    'Miejsce przechowywania':
+        'Место хранения',
+    'Gdzie leży płyta {label}? Np. szafa w biurze, sejf u rodziców.':
+        'Где хранится диск {label}? Например, шкаф в офисе, сейф у родителей.',
+    'Nie ma tu rejestru płyt — wskaż płytę, jej folder „catalog” albo katalog kopii.':
+        'Здесь нет реестра дисков — укажите диск, его папку «catalog» или папку копии.',
+    'Rejestr na tej płycie jest zaszyfrowany — podaj hasło płyty.':
+        'Реестр на этом диске зашифрован — введите пароль диска.',
+    'Listy plików płyt w tym katalogu kopii są zaszyfrowane — podaj hasło kopii.':
+        'Списки файлов дисков в этой папке копии зашифрованы — введите пароль копии.',
+    'zestaw {disc}/{discs}':
+        'комплект {disc}/{discs}',
+    # płyty archiwalne, etap 10a: płyta spoza rejestru dopisana z niej samej
+    'Tej płyty nie ma w rejestrze. Dopisać ją na podstawie danych z płyty — razem z wcześniejszymi płytami z jej katalogu?':
+        'Этого диска нет в реестре. Добавить его по данным с самого диска — вместе с более ранними дисками из его каталога?',
+    'Listę plików płyty szyfrowanej odczytam dopiero z hasłem płyty.':
+        'Список файлов зашифрованного диска я смогу прочитать только с паролем диска.',
+    'Płyta {label} jest już w rejestrze — razem z wynikiem sprawdzenia.':
+        'Диск {label} теперь в реестре — вместе с результатом проверки.',
+    'Opis płyty {label} jest niepełny — płyty nie da się dopisać do rejestru.':
+        'Описание диска {label} неполное — добавить диск в реестр нельзя.',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — źródło, płyta, plan
+    'Nagraj płytę archiwalną':
+        'Записать архивный диск',
+    'Nagraj płytę…':
+        'Записать диск…',
+    'Kreator: wersja kopii albo archiwum → płyta albo zestaw płyt, sprawdzenie i wpis do rejestru':
+        'Мастер: версия копии или архив → диск или комплект дисков, проверка и запись в реестр',
+    'Co nagrać?':
+        'Что записать?',
+    'Krok 1 z 4 — źródło płyty':
+        'Шаг 1 из 4 — источник диска',
+    'Wersja kopii':
+        'Версия копии',
+    'Archiwum wybranych plików i folderów':
+        'Архив выбранных файлов и папок',
+    'Nowe archiwum…':
+        'Новый архив…',
+    'Nowe archiwum':
+        'Новый архив',
+    'Spis, oświadczenie i znacznik czasu Sigelith dla wybranych plików — potem nagrasz je na płytę':
+        'Список, заявление и отметка времени Sigelith для выбранных файлов — потом их можно записать на диск',
+    'Wersje kopii pokażą się, gdy na stronie „Przywracanie” wskażesz folder kopii.':
+        'Версии копии появятся, когда вы укажете папку копии на странице «Восстановление».',
+    'Przypomnij, gdy pieczęć będzie pełna':
+        'Напомнить, когда печать будет полной',
+    'Foldery do nagrania — odznacz te, których nie chcesz na płycie:':
+        'Папки для записи — снимите отметку с тех, которые не нужны на диске:',
+    'Wybierz wersję kopii albo utwórz archiwum przyciskiem „Nowe archiwum…”.':
+        'Выберите версию копии или создайте архив кнопкой «Новый архив…».',
+    'Wczytywanie źródła…':
+        'Загрузка источника…',
+    '(tylko pliki wprost w tym folderze)':
+        '(только файлы непосредственно в этой папке)',
+    'Źródło bez pieczęci — płyta będzie miała tylko sumy kontrolne plików.':
+        'У источника нет печати — на диске будут только контрольные суммы файлов.',
+    'Pieczęć pełna (podpis tygodnia i kotwica w Bitcoinie) — trafi na płytę w całości.':
+        'Печать полная (подпись недели и привязка к Bitcoin) — она попадёт на диск целиком.',
+    'Pieczęć czeka jeszcze na podpis tygodnia (po zamknięciu tygodnia w Sigelith).':
+        'Печать ещё ждёт подписи недели (после закрытия недели в Sigelith).',
+    'Pieczęć czeka jeszcze na zapis w Sigelith.':
+        'Печать ещё ждёт записи в Sigelith.',
+    'Możesz nagrać płytę teraz — README na płycie powie, gdzie znaleźć pełny dowód — albo poczekać, aż pieczęć będzie pełna.':
+        'Можно записать диск сейчас — README на диске подскажет, где найти полное доказательство, — или подождать, пока печать станет полной.',
+    'Przypomnę, gdy pieczęć archiwum „{name}” będzie pełna — wtedy nagrasz je na płytę.':
+        'Я напомню, когда печать архива «{name}» станет полной, — тогда его можно будет записать на диск.',
+    'Tworzenie archiwum…':
+        'Создание архива…',
+    'Program policzy sumy wybranych plików i oznakuje ich spis czasem Sigelith — do Sigelith trafia tylko suma kontrolna spisu.':
+        'Программа посчитает суммы выбранных файлов и поставит на их список отметку времени Sigelith — в Sigelith уходит только контрольная сумма списка.',
+    'Dodaj folder…':
+        'Добавить папку…',
+    'Dodaj pliki…':
+        'Добавить файлы…',
+    'Dodaje folder z całą zawartością':
+        'Добавляет папку со всем содержимым',
+    'Dodaje wybrane pliki':
+        'Добавляет выбранные файлы',
+    'Usuń z listy':
+        'Убрать из списка',
+    'Usuwa zaznaczone pozycje z listy':
+        'Убирает выбранные элементы из списка',
+    'Nazwa archiwum, np. Zdjęcia 2019–2025':
+        'Название архива, например Фото 2019–2025',
+    'Utwórz archiwum':
+        'Создать архив',
+    'Liczy sumy plików i znakuje spis czasem Sigelith':
+        'Считает суммы файлов и ставит на список отметку времени Sigelith',
+    'Zamyka okno bez tworzenia archiwum':
+        'Закрывает окно без создания архива',
+    'Dodaj co najmniej jeden plik albo folder.':
+        'Добавьте хотя бы один файл или папку.',
+    'Na czym nagrać?':
+        'На что записать?',
+    'Krok 2 z 4 — płyta, dane naprawcze i szyfrowanie':
+        'Шаг 2 из 4 — диск, данные восстановления и шифрование',
+    'Nagraj w nagrywarce':
+        'Записать в приводе',
+    'Tylko obraz ISO — nagram go później':
+        'Только образ ISO — запишу его позже',
+    'Sprawdź płytę w napędzie':
+        'Проверить диск в приводе',
+    'Odczytuje rodzaj płyty i wolne miejsce — nic nie zapisuje':
+        'Читает тип диска и свободное место — ничего не записывает',
+    'Rodzaj płyty:':
+        'Тип диска:',
+    'Według niego program liczy miejsce, gdy w napędzie nie ma jeszcze płyty albo przygotowujesz tylko obraz':
+        'По нему программа считает место, когда в приводе ещё нет диска или вы готовите только образ',
+    'Płyta M-DISC':
+        'Диск M-DISC',
+    'Zapisuje w rejestrze, że to płyta M-DISC — przeznaczona do przechowywania przez dziesięciolecia':
+        'Отмечает в реестре, что это M-DISC — диск для хранения на десятилетия',
+    'Dane naprawcze PAR2:':
+        'Данные восстановления PAR2:',
+    'Ile danych płyty da się odtworzyć, gdy jej część stanie się nieczytelna':
+        'Сколько данных диска удастся восстановить, если его часть станет нечитаемой',
+    'Szyfruj płytę hasłem płyty':
+        'Зашифровать диск паролем диска',
+    'Pliki na płycie zaszyfrowane (age) — bez hasła nikt ich nie odczyta, także Ty':
+        'Файлы на диске зашифрованы (age) — без пароля их никто не прочитает, включая вас',
+    'Hasło z generatora (zalecane)':
+        'Пароль из генератора (рекомендуется)',
+    'Hasło płyty — kreski są jego częścią':
+        'Пароль диска — дефисы входят в него',
+    'Nowe hasło':
+        'Новый пароль',
+    'Losuje nowe hasło':
+        'Создаёт новый случайный пароль',
+    'Własne hasło':
+        'Собственный пароль',
+    'Własne hasło płyty':
+        'Собственный пароль диска',
+    'Zapisz hasło albo po nagraniu wydrukuj kartę płyty — bez hasła nikt nie odczyta płyty. Hasło nie trafia do rejestru.':
+        'Запишите пароль или после записи распечатайте карточку диска — без пароля диск никто не прочитает. Пароль не попадает в реестр.',
+    'Nie znaleziono nagrywarki — możesz przygotować obraz ISO i nagrać go później.':
+        'Привод для записи не найден — можно подготовить образ ISO и записать его позже.',
+    '{kind}: czysta, wolne {size}.':
+        '{kind}: чистый, свободно {size}.',
+    '{kind}: płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę.':
+        '{kind}: диск не пустой — архив записывается только на чистый диск.',
+    'Plan płyt':
+        'План дисков',
+    'Krok 3 z 4 — ile płyt i gdzie powstaną obrazy':
+        'Шаг 3 из 4 — сколько дисков и где создаются образы',
+    'Folder roboczy płyt':
+        'Рабочая папка дисков',
+    'Zachowaj obrazy ISO po nagraniu (np. na drugi egzemplarz płyty)':
+        'Сохранить образы ISO после записи (например, для второго экземпляра диска)',
+    'Bez tego obraz znika po nagraniu i sprawdzeniu płyty':
+        'Иначе образ удаляется после записи и проверки диска',
+    'Planowanie płyt…':
+        'Планирование дисков…',
+    'Płyt: {count} ({media}). Dane: {size}, {files}.':
+        'Дисков: {count} ({media}). Данные: {size}, {files}.',
+    'Pliki większe niż płyta, podzielone na części: {files}.':
+        'Файлы больше диска, разделённые на части: {files}.',
+    'Foldery z mnóstwem drobnych plików, spakowane do archiwów tar: {folders}.':
+        'Папки с множеством мелких файлов, упакованные в архивы tar: {folders}.',
+    'Płyta {number}: ok. {size}':
+        'Диск {number}: около {size}',
+    'Płyty zestawu nagrywasz po kolei — program poprosi o każdą następną. Zestaw trzeba skończyć w tym oknie.':
+        'Диски комплекта записываются по очереди — программа попросит каждый следующий. Комплект нужно закончить в этом окне.',
+    'Wskaż folder na zawartość i obrazy płyt.':
+        'Укажите папку для содержимого и образов дисков.',
+    'Ścieżka folderu jest za długa — wybierz folder bliżej katalogu głównego dysku.':
+        'Путь к папке слишком длинный — выберите папку ближе к корню диска.',
+    'Za mało miejsca na dysku z folderem: potrzeba ok. {need}, wolne {free}.':
+        'Недостаточно места на диске с папкой: нужно около {need}, свободно {free}.',
+    'Sprawdzanie hasła kopii…':
+        'Проверка пароля копии…',
+    'Poprzedni krok':
+        'Предыдущий шаг',
+    'Następny krok':
+        'Следующий шаг',
+    'Zatrzymuje bieżący krok (samego zapisu płyty przerwać się nie da)':
+        'Останавливает текущий шаг (саму запись диска прервать нельзя)',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — płyta po płycie, karta płyty
+    'Nagrywanie':
+        'Запись',
+    'Krok 4 z 4 — płyta po płycie':
+        'Шаг 4 из 4 — диск за диском',
+    'Sprawdza płytę w napędzie i po Twoim potwierdzeniu nagrywa obraz':
+        'Проверяет диск в приводе и после вашего подтверждения записывает образ',
+    'Spróbuj ponownie':
+        'Повторить',
+    'Powtarza krok, który się nie udał':
+        'Повторяет неудавшийся шаг',
+    'Następna płyta':
+        'Следующий диск',
+    'Przygotowuje kolejną płytę zestawu':
+        'Готовит следующий диск комплекта',
+    'Drukuj kartę płyty…':
+        'Распечатать карточку диска…',
+    'Karta z hasłem płyty — trzymaj ją osobno od płyty':
+        'Карточка с паролем диска — храните её отдельно от диска',
+    'Zapisz kartę płyty (PDF)…':
+        'Сохранить карточку диска (PDF)…',
+    'Plik z hasłem płyty — tajny jak samo hasło':
+        'Файл с паролем диска — секретен так же, как сам пароль',
+    'Płyta {disc} z {discs} — {label}':
+        'Диск {disc} из {discs} — {label}',
+    'Program przygotowuje zawartość płyty, obraz ISO i sprawdza obraz — płyta nie jest jeszcze potrzebna.':
+        'Программа готовит содержимое диска и образ ISO и проверяет образ — диск пока не нужен.',
+    'Płyta {label}: zawartość, obraz ISO i sprawdzenie obrazu…':
+        'Диск {label}: содержимое, образ ISO и его проверка…',
+    'Przygotowanie płyty {label}…':
+        'Подготовка диска {label}…',
+    'Obraz płyty nie przeszedł sprawdzenia: {details}':
+        'Образ диска не прошёл проверку: {details}',
+    'Obraz gotowy i sprawdzony: {path} ({size}).':
+        'Образ готов и проверен: {path} ({size}).',
+    'Płyta {label} jest w rejestrze. Obraz nagrasz dowolnym programem do nagrywania płyt; potem sprawdź płytę w oknie „Płyty archiwalne”.':
+        'Диск {label} внесён в реестр. Запишите образ любой программой для записи дисков, а затем проверьте диск в окне «Архивные диски».',
+    'Włóż czystą płytę do napędu {drive} i kliknij „Nagraj płytę…”.':
+        'Вставьте чистый диск в привод {drive} и нажмите «Записать диск…».',
+    'Wpis do rejestru się nie udał: {error}':
+        'Не удалось внести запись в реестр: {error}',
+    'Nagrać płytę {label} ({size}) w napędzie {drive}?':
+        'Записать диск {label} ({size}) в приводе {drive}?',
+    'Zapisu nie da się przerwać ani cofnąć. Nie wyjmuj płyty i nie odłączaj nagrywarki, dopóki program nie skończy.':
+        'Запись нельзя прервать или отменить. Не вынимайте диск и не отключайте привод, пока программа не закончит.',
+    'Nagrywanie płyty':
+        'Запись диска',
+    'Nagrywanie anulowane — płyta nietknięta.':
+        'Запись отменена — диск не тронут.',
+    'Trwa zapis płyty — nie wyjmuj płyty i nie odłączaj nagrywarki.':
+        'Идёт запись диска — не вынимайте диск и не отключайте привод.',
+    'Nagrywanie płyty {label}…':
+        'Запись диска {label}…',
+    'Nagranie się nie udało. Włóż nową czystą płytę i spróbuj jeszcze raz — obraz jest gotowy.':
+        'Запись не удалась. Вставьте новый чистый диск и попробуйте ещё раз — образ готов.',
+    'Nagraj na nowej płycie…':
+        'Записать на новый диск…',
+    'Płyta {label} nagrana i wpisana do rejestru.':
+        'Диск {label} записан и внесён в реестр.',
+    'Napęd wysunął płytę. Wsuń ją z powrotem i kliknij OK — sprawdzę, czy nagranie jest całe.':
+        'Привод выдвинул диск. Задвиньте его обратно и нажмите «ОК» — я проверю, что запись цела.',
+    'Sprawdzanie nagranej płyty: program czyta każdy plik.':
+        'Проверка записанного диска: программа читает каждый файл.',
+    'Sprawdzanie nagranej płyty {label}…':
+        'Проверка записанного диска {label}…',
+    'Sprawdzanie przerwane — sprawdź płytę później w oknie „Płyty archiwalne”.':
+        'Проверка прервана — проверьте диск позже в окне «Архивные диски».',
+    'Nagrana płyta nie przeszła sprawdzenia. Zniszcz ją i nagraj obraz jeszcze raz na nowej płycie — z tą samą etykietą.':
+        'Записанный диск не прошёл проверку. Уничтожьте его и запишите образ ещё раз на новый диск — с той же меткой.',
+    'Płyta {label} gotowa.':
+        'Диск {label} готов.',
+    'Przygotuj płytę {disc} z {discs}':
+        'Подготовить диск {disc} из {discs}',
+    'Gotowe — płyt w rejestrze: {count}.':
+        'Готово — дисков в реестре: {count}.',
+    'Wydrukuj kartę płyty z hasłem i przechowuj ją osobno od płyty.':
+        'Распечатайте карточку диска с паролем и храните её отдельно от диска.',
+    'Karta płyty':
+        'Карточка диска',
+    'Karta płyty {label} z hasłem nie została wydrukowana ani zapisana. Bez hasła nikt nie odczyta płyty. Przejść dalej mimo to?':
+        'Карточка диска {label} с паролем не распечатана и не сохранена. Без пароля диск никто не прочитает. Всё равно продолжить?',
+    'Karta płyty {label} wysłana do drukarki.':
+        'Карточка диска {label} отправлена на принтер.',
+    'Plik PDF z kartą zawiera hasło płyty — jest tak samo tajny jak hasło. Nie zapisuj go w chmurze, w telefonie ani obok płyty. Zapisać mimo to?':
+        'PDF-файл с карточкой содержит пароль диска — он так же секретен, как пароль. Не храните его в облаке, в телефоне или рядом с диском. Всё равно сохранить?',
+    'Karta płyty {label} zapisana: {path}':
+        'Карточка диска {label} сохранена: {path}',
+    'Trwa zapis płyty — okno zamkniesz po jego zakończeniu.':
+        'Идёт запись диска — окно можно будет закрыть после её окончания.',
+    'Zestaw nie jest skończony — gotowe płyty: {done} z {count}. Brakujących płyt nie da się później dograć do tego zestawu. Zamknąć?':
+        'Комплект не закончен — готово дисков: {done} из {count}. Недостающие диски нельзя будет добавить к этому комплекту позже. Закрыть?',
+    # płyty archiwalne, etap 10c: przywracanie z płyty (ui/disc_restore.py)
+    'Przywróć z płyty…':
+        'Восстановить с диска…',
+    'Przywróć z płyty':
+        'Восстановить с диска',
+    'Pliki z płyty z powrotem na dysk — także pliki podzielone między płyty zestawu':
+        'Файлы с диска обратно на накопитель — в том числе разделённые между дисками комплекта',
+    'Zaznacz pliki do przywrócenia i wskaż, dokąd je zapisać.':
+        'Отметьте файлы для восстановления и укажите, куда их сохранить.',
+    'Na płycie':
+        'На диске',
+    'Zaznacz wszystko':
+        'Отметить все',
+    'Zaznacza wszystkie pliki z płyty':
+        'Отмечает все файлы диска',
+    'Odznacz wszystko':
+        'Снять все отметки',
+    'Odznacza wszystkie pliki':
+        'Снимает отметки со всех файлов',
+    'Zatrzymuje przywracanie — pliki zapisane do tej pory zostają':
+        'Останавливает восстановление — уже сохранённые файлы остаются',
+    'Przywróć zaznaczone':
+        'Восстановить отмеченные',
+    'Zapisuje zaznaczone pliki w katalogu docelowym; każdy plik sprawdzony sumą z płyty':
+        'Сохраняет отмеченные файлы в целевую папку; каждый файл проверяется суммой с диска',
+    'Wczytaj następną płytę…':
+        'Загрузить следующий диск…',
+    'Następna płyta zestawu z częściami plików':
+        'Следующий диск комплекта с частями файлов',
+    'Inna płyta…':
+        'Другой диск…',
+    'Otwiera inną płytę albo folder z kopią płyty':
+        'Открывает другой диск или папку с копией диска',
+    'Zapisz dowód pliku…':
+        'Сохранить доказательство файла…',
+    'Dowód zaznaczonego pliku (.sigelith-proof) z pieczęci na płycie — do sprawdzenia bez programu':
+        'Доказательство выбранного файла (.sigelith-proof) из печати на диске — проверяется без программы',
+    'Sprawdź zestaw…':
+        'Проверить комплект…',
+    'Czyta części plików podzielonych z kolejnych płyt zestawu i porównuje całość z pieczęcią — nic nie zapisuje':
+        'Читает части разделённых файлов с дисков комплекта по очереди и сверяет целое с печатью — ничего не записывает',
+    'Wczytywanie płyty…':
+        'Загрузка диска…',
+    'Płyta {label}: {count} {files}.':
+        'Диск {label}: {count} {files}.',
+    'Zaznacz pliki do przywrócenia.':
+        'Отметьте файлы для восстановления.',
+    'Przywracanie z płyty {label}…':
+        'Восстановление с диска {label}…',
+    'Pliki podzielone czekają na płytę {disc} z {discs} zestawu {set}.':
+        'Разделённые файлы ждут диск {disc} из {discs} комплекта {set}.',
+    'To płyta {label}, leży: {location}.':
+        'Это диск {label}, место хранения: {location}.',
+    'To płyta {label}.':
+        'Это диск {label}.',
+    'Włóż ją i kliknij „Wczytaj następną płytę…”.':
+        'Вставьте его и нажмите «Загрузить следующий диск…».',
+    'Dowód pliku zapisany: {path}':
+        'Доказательство файла сохранено: {path}',
+    'Sprawdzanie zestawu: płyta {label}…':
+        'Проверка комплекта: диск {label}…',
+    'Sprawdzanie zestawu potrzebuje płyty {disc} z {discs}.':
+        'Для проверки комплекта нужен диск {disc} из {discs}.',
+    'Włóż ją i wskaż w następnym oknie.':
+        'Вставьте его и укажите в следующем окне.',
+    'Pliki podzielone zestawu zgodne z pieczęcią: {count}.':
+        'Разделённых файлов комплекта, совпадающих с печатью: {count}.',
+    'Niezgodne albo nieczytelne: {files}':
+        'Не совпадают или не читаются: {files}',
+    'Bez sumy całości do porównania (płyta szyfrowana bez pieczęci): {files}':
+        'Нет суммы целого файла для сравнения (зашифрованный диск без печати): {files}',
+    'Pliki podzielone nie są złożone — brakuje płyty {disc}. Zamknięcie usunie ich części zapisane do tej pory. Zamknąć?':
+        'Разделённые файлы не собраны — не хватает диска {disc}. При закрытии уже сохранённые части будут удалены. Закрыть?',
+    'w archiwum {name}':
+        'в архиве {name}',
+    'części na płytach {discs}':
+        'части на дисках {discs}',
+    # płyty archiwalne, etap 10d: przypomnienia o wersjach i płytach, blokada wersji na czas nagrywania
+    'Program przypomni o nagraniu, gdy pieczęć będzie pełna':
+        'Программа напомнит о записи, когда печать будет полной',
+    'Przypomnę po kopii, przy której pieczęć wersji {version} będzie już pełna — wtedy nagrasz ją na płytę.':
+        'Я напомню после копирования, при котором печать версии {version} станет полной, — тогда её можно будет записать на диск.',
+    'Wersja kopii {version} ma już pełną pieczęć — można ją nagrać na płytę.':
+        'У версии копии {version} уже полная печать — её можно записать на диск.',
+    # płyty archiwalne, etap 12: zaznaczanie wszystkich folderów w kreatorze nagrania
+    'Zaznacza wszystkie foldery':
+        'Отмечает все папки',
+    'Odznacza wszystkie foldery':
+        'Снимает отметки со всех папок',
+    # płyty archiwalne, etap 12: instalacja próbna — pieczęć czekająca na podpis tygodnia, uzupełnianie oznakowanej wersji, spis sprzed 3.0, miejsce w folderze roboczym
+    'Potwierdzenie Sigelith na płycie nie ma jeszcze podpisu tygodnia — pełny dowód czasu pokaże strona podana w README płyty.':
+        'У подтверждения Sigelith на диске ещё нет подписи недели — полное доказательство времени покажет страница, указанная в README диска.',
+    'Wersja {name} ma pieczęć Sigelith. Uzupełnienie bez znakowania czasem podmieniłoby w niej zmienione pliki i pieczęć przestałaby się zgadzać z treścią. Włącz „Znakuj wersję czasem Sigelith” — pieczęć powstanie wtedy od nowa — albo zrób nową wersję.':
+        'У версии {name} есть печать Sigelith. Дополнение без метки времени заменило бы в ней изменённые файлы, и печать перестала бы соответствовать содержимому. Включите «Ставить на версию метку времени Sigelith» — тогда печать будет создана заново — или создайте новую версию.',
+    'Folder na zawartość i obrazy płyt:':
+        'Папка для содержимого и образов дисков:',
+    'Potrzebne miejsce w tym folderze: ok. {size}.':
+        'Нужно места в этой папке: около {size}.',
+    'Pieczęć tej wersji powstała przed wersją 3.0 programu. Żeby płytę dało się sprawdzić, trafi na nią pełny spis wersji — nazwy i sumy wszystkich jej plików ({count}), także tych, których na płycie nie ma.':
+        'Печать этой версии создана до версии 3.0 программы. Чтобы диск можно было проверить, на него попадёт полный список версии — имена и контрольные суммы всех её файлов ({count}), в том числе тех, которых на диске нет.',
+    # kopie: szyfrowania nie zmieniamy dla istniejącej kopii; przywracanie, przeglądanie i płyty rozpoznają zapis po treści (błąd do 3.0.0)
+    'Kopia tych folderów w {path} jest bez szyfrowania. Szyfrowania nie da się włączyć dla istniejącej kopii: pliki zapisane wcześniej zostałyby jawne. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia zaszyfrowana.':
+        'Копия этих папок в {path} не зашифрована. Для существующей копии шифрование включить нельзя: ранее сохранённые файлы остались бы незашифрованными. Выберите новую пустую папку копии, и в ней будет создана полная зашифрованная копия.',
+    'Kopia tych folderów w {path} jest zaszyfrowana. Szyfrowania nie da się wyłączyć dla istniejącej kopii. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia bez szyfrowania.':
+        'Копия этих папок в {path} зашифрована. Для существующей копии шифрование отключить нельзя. Выберите новую пустую папку копии, и в ней будет создана полная незашифрованная копия.',
+    'Ten plik jest zaszyfrowany, a nie podano hasła do kopii. Wpisz hasło i przywróć jeszcze raz.':
+        'Этот файл зашифрован, но пароль копии не указан. Введите пароль и восстановите ещё раз.',
+    'Plik {key} jest w kopii zaszyfrowany: podaj hasło do kopii.':
+        'Файл {key} в копии зашифрован: введите пароль копии.',
+    # szablony: zapamiętane hasło zostaje przy zastępowaniu szablonu; zapamiętujemy tylko poprawnie powtórzone
+    'Zaznaczono „Zapamiętaj hasło w Menedżerze poświadczeń Windows”, ale pole „Hasło do kopii” jest puste. Wpisz hasło w obu polach albo odznacz tę opcję.':
+        'Отмечено «Запомнить пароль в Диспетчере учётных данных Windows», но поле «Пароль копии» пустое. Введите пароль в оба поля или снимите эту отметку.',
+    # formy neutralne zamiast męskich w zwrotach do użytkownika (tłumaczenia bez zmian)
+    'Wskaż główny folder kopii (ten wybrany jako cel kopii), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
+        'Укажите главную папку копии (ту, которую вы выбрали как целевую), а не отдельную папку с датой. Программа сама прочитает оглавление копии.',
+    'Bez tego kopia planowa ruszy dopiero po otwarciu programu.':
+        'Без этого плановая копия запустится, только когда вы сами откроете программу.',
+    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy włączysz kopię poza domem albo znaczniki czasu Sigelith.':
+        'Резервные копии папок на внешний диск, с историей версий и шифрованием. Всё происходит на вашем компьютере, без учётной записи и без телеметрии. К интернету программа подключается, только если вы сами включите удалённую копию или метки времени Sigelith.',
+    'Samodzielnie wskażesz, co ma trafić do kopii.':
+        'Вы сами укажете, что должно попасть в копию.',
+    'Kopię uruchamiasz samodzielnie — przyciskiem w programie albo z menu ikony przy zegarze.':
+        'Вы запускаете копирование сами — кнопкой в программе или из меню значка рядом с часами.',
+    # hasło szablonu przy przywracaniu; przypomnienia o pieczęci w tle; naprawa uszkodzonych plików
+    'Kopia jest zaszyfrowana. Program użyje hasła zapamiętanego dla szablonu „{name}”, chyba że wpiszesz inne.':
+        'Копия зашифрована. Программа использует пароль, запомненный для шаблона «{name}», если вы не введёте другой.',
+    'Pieczęć czeka jeszcze na kotwicę w Bitcoinie (zwykle kilka godzin).':
+        'Печать ещё ждёт привязки к Bitcoin (обычно несколько часов).',
+    'Uszkodzone pliki w kopii: {count}. Jeśli ich oryginały są na komputerze, następna kopia zapisze je od nowa.':
+        'Повреждённые файлы в копии: {count}. Если их оригиналы есть на компьютере, следующая копия запишет их заново.',
+    'Pliki uszkodzone w kopii zapisane od nowa: {count}.':
+        'Повреждённые файлы, записанные в копию заново: {count}.',
+    'Pliki uszkodzone w kopii, które zostaną zapisane od nowa: {count}.':
+        'Файлы, повреждённые в копии, которые будут записаны заново: {count}.',
+    # „Zakończ program” w menu przy zegarze; „Zakończ” kończy kreator płyt (Finish)
+    'Zakończ program':
+        'Выход',
+    'Zakończ':
+        'Готово',
+    # 3.1.0: przyciski „?” (podręcznik na sigelith.org), „Zapisz folder…”, „Usuń z rejestru…”
+    'Strona podręcznika o tym oknie — otwiera się w przeglądarce':
+        'Страница руководства об этом окне — откроется в браузере',
+    'Pomoc':
+        'Справка',
+    'Zapisz folder…':
+        'Сохранить папку…',
+    'Odtwarza zaznaczony folder z tej wersji, razem z podfolderami, w wybranym miejscu':
+        'Восстанавливает выделенную папку из этой версии вместе с вложенными папками в выбранное место',
+    'Gdzie zapisać folder?':
+        'Куда сохранить папку?',
+    'Usuń z rejestru…':
+        'Удалить из реестра…',
+    'Gdy płyta zginęła albo zniszczała, albo gdy obrazu ISO nigdy nie nagrano — program przestanie o niej przypominać':
+        'Если диск потерялся или испортился или если образ ISO так и не записали — программа перестанет о нём напоминать',
+    'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
+        'Удалить диск {label} из реестра? Программа перестанет напоминать об этом диске. На сам диск, если он у вас есть, это никак не влияет.',
 }

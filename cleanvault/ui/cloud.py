@@ -164,7 +164,7 @@ class OffsiteDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 22, 24, 18)
         layout.setSpacing(12)
-        layout.addWidget(page_title(tr("Kopia poza domem"), template.name))
+        layout.addWidget(page_title(tr("Kopia poza domem"), template.name, manual="offsite-backup"))
         layout.addWidget(
             Hint(tr("Kopia na dysku obok komputera nie przetrwa pożaru ani kradzieży. Tu ustawisz "
                     "drugą kopię w usłudze zgodnej z S3 (np. Backblaze B2). Pliki są szyfrowane "
@@ -266,7 +266,7 @@ class OffsiteRestoreDialog(QDialog):
         layout.setContentsMargins(24, 22, 24, 18)
         layout.setSpacing(12)
         layout.addWidget(page_title(tr("Przywracanie z kopii poza domem"),
-                                    tr("Wybierz migawkę i katalog, do którego trafią pliki.")))
+                                    tr("Wybierz migawkę i katalog, do którego trafią pliki."), manual="restore-offsite"))
         source = Card(tr("Skąd"))
         self.templates = QComboBox()
         self._with_offsite = [t for t in store.templates().values() if t.offsite]
@@ -370,7 +370,7 @@ class ProofDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 22, 24, 18)
         layout.setSpacing(12)
-        layout.addWidget(page_title(tr("Znaczniki czasu Sigelith"), str(self.root)))
+        layout.addWidget(page_title(tr("Znaczniki czasu Sigelith"), str(self.root), manual="timestamp-versions"))
         layout.addWidget(
             Hint(tr("Znacznik dowodzi, że wersja kopii w dokładnie tym kształcie istniała w podanej "
                     "chwili. Podpis tygodnia pojawia się po jego zamknięciu (poniedziałek 00:00 UTC), "

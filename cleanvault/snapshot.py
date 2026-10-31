@@ -114,9 +114,11 @@ class SourceRoot:
 
 
 def _sanitise(name: str) -> str:
-    """Usuwa z etykiety znaki niedozwolone w nazwach plików Windows."""
+    """Usuwa z etykiety znaki niedozwolone w nazwach plików Windows i uszkodzone znaki
+    (niesparowane znaki zastępcze UTF-16 — etykieta jest początkiem każdego klucza spisu)."""
     bad = '<>:"/\\|?*'
-    cleaned = "".join("_" if ch in bad or ord(ch) < 32 else ch for ch in name).strip(" .")
+    cleaned = "".join("_" if ch in bad or ord(ch) < 32 or 0xD800 <= ord(ch) <= 0xDFFF else ch
+                      for ch in name).strip(" .")
     return cleaned or "zrodlo"
 
 
@@ -254,10 +256,32 @@ def _is_junction(entry: os.DirEntry) -> bool:
         return False
 
 
+def storable_name(name: str) -> bool:
+    """Czy nazwę da się zapisać w spisie wersji (UTF-8).
+
+    Windows przyjmuje w nazwie niesparowany znak zastępczy UTF-16 (zostawiają takie
+    uszkodzone programy), a takiej nazwy nie zapisze żaden tekst UTF-8 — msgpack
+    wywracał na niej zapis spisu, a z nim cały przebieg kopii.
+    """
+    try:
+        name.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def printable_name(name: str) -> str:
+    """Nazwa do komunikatu i dziennika: uszkodzony znak jako ``\\udc80``."""
+    return name.encode("utf-8", "backslashreplace").decode("utf-8")
+
+
 def _scan_directory(
-    root: Path, rel_dir: str, patterns: list[str], cancel: CancelFn | None
+    root: Path, rel_dir: str, patterns: list[str], cancel: CancelFn | None, rejected: list[str] | None = None
 ) -> tuple[list[tuple[str, int, float]], list[str]]:
-    """Jeden katalog: pliki ``(ścieżka względna, rozmiar, mtime)`` i podkatalogi do odwiedzenia."""
+    """Jeden katalog: pliki ``(ścieżka względna, rozmiar, mtime)`` i podkatalogi do odwiedzenia.
+
+    Pliki i foldery o nazwach, których spis wersji nie zapisze, trafiają do ``rejected``.
+    """
     folder = root / rel_dir if rel_dir else root
     matcher = exclude_matcher(tuple(patterns))
     files: list[tuple[str, int, float]] = []
@@ -271,6 +295,11 @@ def _scan_directory(
                 try:
                     is_dir = entry.is_dir(follow_symlinks=False) and not _is_junction(entry)
                     if matcher.matches(rel.lower(), entry.name.lower(), is_dir, False):
+                        continue
+                    if not storable_name(entry.name):
+                        log.warning("Pomijam %s: nazwa z uszkodzonym znakiem", printable_name(str(folder / entry.name)))
+                        if rejected is not None:
+                            rejected.append(rel)
                         continue
                     if is_dir:
                         subdirs.append(rel)
@@ -289,7 +318,7 @@ def _scan_directory(
 
 
 def _walk_source(
-    root: Path, patterns: list[str], cancel: CancelFn | None, workers: int
+    root: Path, patterns: list[str], cancel: CancelFn | None, workers: int, rejected: list[str] | None = None
 ) -> Iterator[tuple[str, int, float]]:
     """Przechodzi drzewo źródła; przy ``workers > 1`` czyta wiele katalogów naraz.
 
@@ -301,7 +330,7 @@ def _walk_source(
     if workers <= 1:
         pending = [""]
         while pending:
-            files, subdirs = _scan_directory(root, pending.pop(), patterns, cancel)
+            files, subdirs = _scan_directory(root, pending.pop(), patterns, cancel, rejected)
             yield from files
             pending.extend(subdirs)
         return
@@ -315,7 +344,7 @@ def _walk_source(
             if rel is None:
                 return
             try:
-                files, subdirs = _scan_directory(root, rel, patterns, cancel)
+                files, subdirs = _scan_directory(root, rel, patterns, cancel, rejected)
                 results.put((files, subdirs, None))
             except BaseException as exc:  # noqa: BLE001 - przekazujemy do wątku głównego
                 results.put(([], [], exc))
@@ -349,8 +378,12 @@ def scan_sources(
     progress: ProgressFn | None = None,
     cancel: CancelFn | None = None,
     workers: int = SCAN_WORKERS,
+    rejected: list[str] | None = None,
 ) -> dict[str, FileMeta]:
     """Skanuje wszystkie katalogi źródłowe.
+
+    ``rejected`` — tu trafiają klucze plików i folderów pominiętych, bo ich nazwy
+    zawierają uszkodzony znak (:func:`storable_name`).
 
     Klucz wyniku to ``<etykieta źródła>/<ścieżka względna>``. Etykieta jest
     zawsze obecna, dzięki czemu kilka źródeł nie miesza się w celu, a układ
@@ -370,11 +403,14 @@ def scan_sources(
             log.warning("Pomijam nieistniejące źródło: %s", root.path)
             continue
         count = 0
-        for rel, size, mtime in _walk_source(root.path, patterns, cancel, threads):
+        skipped: list[str] = []
+        for rel, size, mtime in _walk_source(root.path, patterns, cancel, threads, skipped):
             result[f"{root.label}/{rel}"] = FileMeta(size=size, mtime=mtime)
             count += 1
             if progress is not None and count % 2000 == 0:
                 progress(root.label, count)
+        if rejected is not None:
+            rejected.extend(f"{root.label}/{rel}" for rel in sorted(skipped))
         log.info("Źródło %s: %d plików.", root.path, count)
     return dict(sorted(result.items()))
 

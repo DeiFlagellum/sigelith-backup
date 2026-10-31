@@ -145,6 +145,25 @@ def test_encrypted_backup_is_checked_after_decryption(tmp_path, beattime):
     assert result.unreadable == ["Dokumenty/faktura.txt"] and not result.intact
 
 
+def test_a_file_named_like_a_container_is_not_mistaken_for_one(tmp_path, beattime):
+    """Kopia szyfrowana z plikami X i X.cvlt: na dysku X.cvlt to kontener pliku X, a plik X.cvlt
+    leży jako X.cvlt.cvlt. Audyt i płyta (wspólne audit._stored) nie mogą ich pomylić."""
+    from cleanvault.disc import export
+
+    source = tmp_path / "Dokumenty"
+    source.mkdir()
+    (source / "X").write_bytes(b"plik X")
+    (source / ("X" + ENCRYPTED_SUFFIX)).write_bytes(b"plik o nazwie X.cvlt")
+    destination = tmp_path / "kopia"
+    keyring = PasswordKeyring(PASSWORD)
+    version = _backup(source, destination, keyring)
+    _sign(beattime, destination)
+    result = audit.audit_version(destination, version, keyring, Reporter())
+    assert result.intact and result.checked == 2, result.describe()
+    stored = {f.key: f.stored.name for f in export.plan_version(destination, version, keyring=keyring).files}
+    assert stored == {"Dokumenty/X": "X" + ENCRYPTED_SUFFIX, "Dokumenty/X.cvlt": "X.cvlt" + ENCRYPTED_SUFFIX}
+
+
 def test_sample_audit(tmp_path, beattime):
     destination = tmp_path / "kopia"
     version = _backup(_source(tmp_path), destination)
@@ -191,9 +210,11 @@ def test_every_backup_audits_a_sample_of_an_older_signed_version(tmp_path, beatt
 
     result = next_backup()
     assert any("próbka wersji" in note and "zgodna" in note for note in result.notes), result.notes
+    assert not result.alerts, "zgodna próbka to nie powód do ostrzeżenia"
 
     (destination / older / "Dokumenty" / "faktura.txt").write_text("podmieniona", encoding="utf-8")
     result = next_backup()
     assert result.ok, "podmiana starszej wersji nie psuje bieżącej kopii"
     warnings = [note for note in result.notes if note.startswith("UWAGA — audyt z pieczęcią")]
     assert warnings and "Dokumenty/faktura.txt" in warnings[0], result.notes
+    assert result.alerts == warnings, "po kopii planowej ostrzeżenie idzie do powiadomienia"

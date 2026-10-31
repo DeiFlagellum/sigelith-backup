@@ -299,6 +299,7 @@ QPushButton#Primary:disabled {{
     background: {p.surface_alt};
     color: {p.muted};
 }}
+QPushButton#HelpButton {{ padding: 0; border-radius: 16px; }}
 QPushButton#Danger {{ border-color: {p.danger}; color: {p.danger}; }}
 QPushButton#Danger:hover {{ background: {p.danger}; color: #ffffff; }}
 QPushButton#Ghost {{

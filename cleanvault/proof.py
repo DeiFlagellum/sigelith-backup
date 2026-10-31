@@ -122,6 +122,10 @@ class BeatTimeClient:
     def verify(self, digest: str) -> dict:
         return self._call("GET", f"/api/proof/verify?digest={digest}")
 
+    def cosign(self, digest: str) -> dict:
+        """Potwierdzenia strażników dziennika dla skrótu (cosign.py) — jak na stronie /proof/."""
+        return self._call("GET", f"/api/proof/cosign?digest={digest}")
+
     def cert_url(self, digest: str) -> str:
         return f"{self.base_url}/api/proof/cert/{digest}"
 

@@ -2,11 +2,12 @@
 
 Kopie zapasowe folderów na dysk zewnętrzny — z historią wersji, szyfrowaniem
 AES-256-GCM i przywracaniem jednym kliknięciem. Bez konta i bez telemetrii:
-z internetem łączą się wyłącznie dwie funkcje, które trzeba samemu włączyć
-(kopia poza domem i znaczniki czasu Sigelith). Interfejs w 11 językach — tych samych
+z internetem łączą się wyłącznie kopia poza domem i funkcje Sigelith (znaczniki
+czasu, archiwa i płyty z pieczęcią) — i tylko wtedy, gdy z nich skorzystasz;
+do Sigelith trafiają same skróty. Interfejs w 11 językach — tych samych
 co Sigelith Desktop i sigelith.org.
 
-![wersja](https://img.shields.io/badge/wersja-3.0.0-ff5c39) ![licencja](https://img.shields.io/badge/licencja-GPL--3.0--or--later-blue) ![python](https://img.shields.io/badge/python-3.11%2B-blue)
+![wersja](https://img.shields.io/badge/wersja-3.1.0-ff5c39) ![licencja](https://img.shields.io/badge/licencja-GPL--3.0--or--later-blue) ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 
 **English:** [README.md](README.md) · **Strona:** <https://sigelith.org/backup/>
 
@@ -45,6 +46,7 @@ Zgłoszenia bezpieczeństwa: [SECURITY.md](SECURITY.md).
 | **Próbne przywrócenie** | Losowa próbka plików przywracana do katalogu tymczasowego i porównywana ze źródłem — sprawdza całą drogę odzyskiwania w kilka minut. |
 | **Notatka ratunkowa** | W katalogu kopii leży `JAK ODZYSKAC DANE - HOW TO RECOVER.txt` i skrypt `odzyskaj.py` — dane da się odzyskać samym Pythonem, bez tego programu. |
 | **Kopia poza domem** | Opcjonalnie: migawki w usłudze zgodnej z S3 (Amazon S3, Backblaze B2, MinIO), szyfrowane na komputerze osobnym hasłem; usługa widzi tylko nieczytelne fragmenty. Przywracanie także na nowym komputerze. |
+| **Płyty archiwalne** | Od 3.1: „Przywracanie → Płyty archiwalne…” nagrywa wybraną wersję kopii albo archiwum wybranych plików na DVD, BD-R albo M-DISC — duże zbiory jako zestaw kilku płyt, opcjonalnie zaszyfrowany hasłem płyty (age). Każda płyta opisuje się sama (format `sigelith-disc-v1`): `README.txt` po polsku, angielsku i niemiecku, sumy `SHA256SUMS`, dane naprawcze PAR2, programy par2 i age dla Windows, Linuksa i macOS z kodem źródłowym, opisy formatów oraz pieczęć Sigelith (folder `seal`) z dowodem dla każdego pliku. Program sprawdza obraz przed nagraniem i płytę po nagraniu, nagrywa dopiero po Twoim potwierdzeniu, prowadzi rejestr płyt (kopia w folderze `Sigelith Discs` w katalogu kopii) — co jest na której płycie, gdzie leży i kiedy ją sprawdzić — i co dwa lata przypomina o sprawdzeniu. |
 | **Dowody Sigelith** | Opcja „Chroń dowody Sigelith”: folder danych Sigelith Desktop (historia stempli) dochodzi do źródeł, a każdy oznakowany dokument — dokładnie w postaci, którą oznakowano, sprawdzonej sumą — trafia do magazynu `Sigelith Evidence` w katalogu kopii razem z plikiem `.beatproof`. Dokument zmieniony po stemplu program odnajduje w starszych wersjach kopii. Magazynu retencja nie sprząta; okno „Dowody Sigelith…” sprawdza dowody bez sieci i odtwarza dokumenty. |
 | **Znaczniki czasu Sigelith** | Opcjonalnie: do publicznego rejestru Sigelith (sigelith.org, dawniej BeatTime) trafia wyłącznie skrót SHA-256 pieczęci wersji — sumy spisu plików i korzenia drzewa plików; podpis tygodnia sprawdzany kluczem wpisanym w program, bez ufania serwerowi. |
 | **Dowód czasu dla każdego pliku** | Od 3.0: przy dowolnym pliku z dowolnej oznakowanej wersji „Przeglądanie → Dowód czasu…” zapisuje mały plik dowodu (`.sigelith-proof`, format `sigelith-file-proof-v1`) i certyfikat PDF: ten plik był w kopii w chwili oznakowania — bez ujawniania innych plików (drzewo Merkle'a z solą liści). Sprawdza go Sigelith Desktop i strona sigelith.org/verify/. |
@@ -61,9 +63,10 @@ Zgłoszenia bezpieczeństwa: [SECURITY.md](SECURITY.md).
 
 ## Uruchamianie
 
-### Z Microsoft Store (wkrótce)
+### Z Microsoft Store
 
-Wersja ze Sklepu to ten sam program w pakiecie MSIX — aktualizuje się sama.
+[Wersja ze Sklepu](https://apps.microsoft.com/detail/9p403grsv1tx) to ten sam program w pakiecie MSIX —
+aktualizuje się sama.
 Różnice (katalog danych, start przy logowaniu) opisuje
 [`packaging/msix/README.md`](packaging/msix/README.md).
 
@@ -176,6 +179,10 @@ istniejącą wersję albo używać kopii lustrzanej, a do wersjonowania wybrać 
 | Notatka ratunkowa | `JAK ODZYSKAC DANE - HOW TO RECOVER.txt` i `odzyskaj.py` w katalogu kopii |
 | Znacznik czasu wersji | `.cleanvault-index.txt`, `.cleanvault-seal-statement.txt` (od 3.0) i `.cleanvault-seal.json` w folderze wersji |
 | Dowody Sigelith | `Sigelith Evidence\<data> <dokument> [<suma>]\` w katalogu kopii: dokument i `.beatproof` |
+| Rejestr płyt archiwalnych | `%LOCALAPPDATA%\Sigelith Backup\Sigelith Discs\` (wersja ze Sklepu: w `LocalState` pakietu): `register.json` (płyty, miejsca, sprawdzenia; obok `register.json.bak`), `files\<etykieta>.tsv` (pliki każdej płyty), `reminders.json` (przypomnienia) i `archives\<id>\` (spis i pieczęć archiwum wybranych plików). Do Sigelith nie trafia z niego nic. |
+| Kopia rejestru płyt | `Sigelith Discs\` w katalogu kopii — odświeżana po każdym przebiegu kopii; w kopii szyfrowanej listy plików są zaszyfrowane jej hasłem |
+| Wersja w trakcie nagrywania płyty | `.cleanvault-disc-holds.json` w katalogu kopii — retencja nie usuwa tej wersji; wpis znika po zamknięciu kreatora nagrania, a gdyby program przerwał pracę, blokada wygasa sama po 24 h |
+| Obrazy płyt | `%USERPROFILE%\Sigelith Disc Images\<etykieta>.iso` (folder do zmiany w kreatorze) — usuwany po nagraniu, chyba że zaznaczysz „Zachowaj obrazy ISO po nagraniu” |
 
 Program przemianowany z „TVS CleanVault” dalej czyta dotychczasowy katalog
 `%LOCALAPPDATA%\CleanVault`, jeśli ten istnieje, więc szablony, historia

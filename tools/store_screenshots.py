@@ -138,6 +138,69 @@ SAMPLES = {
 }
 
 
+#: Miejsca przechowywania płyt na zrzucie rejestru płyt (tekst, który użytkownik wpisuje sam).
+PLACES = {
+    "pl": ("Szafa w biurze", "Sejf u rodziców"),
+    "en": ("Office cupboard", "Safe at my parents'"),
+    "de": ("Büroschrank", "Tresor bei den Eltern"),
+    "es": ("Armario de la oficina", "Caja fuerte en casa de mis padres"),
+    "fr": ("Armoire du bureau", "Coffre-fort chez mes parents"),
+    "ru": ("Шкаф в офисе", "Сейф у родителей"),
+    "tr": ("Ofisteki dolap", "Annemlerdeki kasa"),
+    "ja": ("事務所の戸棚", "実家の金庫"),
+    "ko": ("사무실 캐비닛", "부모님 댁 금고"),
+    "zh": ("办公室的柜子", "父母家的保险箱"),
+    "ar": ("خزانة المكتب", "الخزنة في بيت والديّ"),
+}
+
+
+def _sample_discs(language: str, now: float) -> Path:
+    """Rejestr płyt do zrzutu: starsza płyta z zaległym sprawdzeniem i zestaw dwóch płyt M-DISC."""
+    import datetime
+    import hashlib
+
+    from cleanvault import beat
+    from cleanvault.disc import layout, register
+    from cleanvault.i18n import tr
+
+    folder = WORK / language / "discs"
+    shutil.rmtree(folder, ignore_errors=True)
+    reg = register.Register(folder)
+    keys = [f"{name}/{rel}" for name, files in SAMPLES[language].items() if isinstance(files, list) for rel in files]
+    entries = [(key, 250_000, "0" * 64) for key in keys]
+    places = PLACES[language]
+    whole = tr("Płyta {label} jest cała: wszystkie pliki zgodne z sumami ({count}).")
+
+    def digest(text: str) -> str:  # sumy widać w szczegółach płyty — nie „aaaa…”
+        return hashlib.sha256(text.encode()).hexdigest()
+
+    def moment(days_ago: int) -> tuple[str, str, dict]:
+        at = now - days_ago * 86400
+        utc = datetime.datetime.fromtimestamp(at, datetime.UTC)
+        # na płycie wersja kopii sprzed godziny, nie z dnia zrzutów
+        source = {"kind": "version", "version": beat.stamp(at - 3600)}
+        return utc.strftime("%Y-%m-%dT%H:%M:%SZ"), layout.label(utc.date(), 0)[:-4], source
+
+    old, old_prefix, old_source = moment(760)  # sprawdzona przy nagraniu — termin minął miesiąc temu
+    first = f"{old_prefix}-001"
+    reg.add(register.DiscRecord(first, 1, old, "dvd-r", 1846, 3_912_000_000, location=places[0],
+                                image_sha256=digest(first), sums_sha256=digest(first + "/sums"), source=old_source,
+                                checks=[{"date": old[:10], "ok": True, "summary": whole.format(label=first, count=1852)}]),
+            entries)
+    recent, recent_prefix, recent_source = moment(40)
+    set_id = f"{recent_prefix}-002"
+    seal = {"kind": "statement", "status": "complete", "digest": digest(set_id + "/seal")}
+    for number, (files, size) in enumerate(((6214, 23_450_000_000), (2390, 9_870_000_000)), 2):
+        label = f"{recent_prefix}-{number:03d}"
+        reg.add(register.DiscRecord(
+            label, number, recent, "bd-r", files, size, mdisc=True, image_sha256=digest(label),
+            sums_sha256=digest(label + "/sums"), source=recent_source, seal=seal,
+            set={"id": set_id, "disc": number - 1, "discs": 2}, location=places[1],
+            checks=[{"date": recent[:10], "ok": True, "summary": whole.format(label=label, count=files + 30)}]),
+            entries)
+    return folder
+
+
 def _sample_data(language: str) -> tuple[list[Path], Path, str]:
     base = WORK / language
     shutil.rmtree(base, ignore_errors=True)
@@ -283,6 +346,12 @@ def shoot(language: str) -> list[Path]:
     _settle(app, 1.5)
     _mask(window.restore_src, shown["destination"])
     _mask(window.restore_dst, SAMPLES[language]["restored"])
+    # „Źródła:” pod folderem kopii to foldery z danymi przykładowymi; widać je też za oknem płyt (zrzut 6)
+    info = window.restore_info.text()
+    for real, text in zip(sources, shown["sources"]):
+        info = info.replace(str(real), text)
+    assert str(WORK) not in info, info
+    window.restore_info.setText(info)
     save("3-restore", window)
 
     # 4. szablony z harmonogramem
@@ -309,6 +378,31 @@ def shoot(language: str) -> list[Path]:
     canvas.save(str(path))
     saved.append(path)
     wizard.close()
+
+    # 6. płyty archiwalne: rejestr z terminami sprawdzenia nad przyciemnionym oknem przywracania
+    from PySide6.QtWidgets import QLabel
+
+    from cleanvault.ui.disc_dialog import DiscsDialog
+
+    window._go_to(MainWindow.PAGE_RESTORE)
+    discs = DiscsDialog(str(destination), window, _sample_discs(language, now))
+    discs.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen, True)
+    discs.resize(1200, 660)  # węższe ucinało po hiszpańsku i francusku kolumnę „Miejsce”
+    discs.show()
+    for label in discs.findChildren(QLabel, "PageSubtitle"):  # folder rejestru — bez ścieżki autora
+        label.setText(str(PureWindowsPath(shown["destination"], "Sigelith Discs")))
+    discs.table.setCurrentItem(discs.table.topLevelItem(1))
+    _settle(app, 0.5)
+    canvas = window.grab()
+    painter = QPainter(canvas)
+    painter.fillRect(canvas.rect(), QColor(0, 0, 0, 120))
+    dialog = discs.grab()
+    painter.drawPixmap((canvas.width() - dialog.width()) // 2, (canvas.height() - dialog.height()) // 2, dialog)
+    painter.end()
+    path = folder / "6-discs.png"
+    canvas.save(str(path))
+    saved.append(path)
+    discs.close()
 
     window.browser.shutdown()
     window.close()

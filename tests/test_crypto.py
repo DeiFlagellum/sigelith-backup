@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import os
 import time
 
@@ -33,6 +34,18 @@ def test_roundtrip_preserves_bytes(tmp_path, keyring):
     crypto.decrypt_file(enc, dec, keyring)
 
     assert dec.read_bytes() == payload
+
+
+def test_decryption_can_hash_the_plaintext_on_the_way(tmp_path, keyring):
+    """Płyta liczy sumę odszyfrowanego pliku przy odszyfrowaniu, bez drugiego czytania."""
+    payload = os.urandom(3 * 1024 * 1024 + 17)
+    src = tmp_path / "dane.bin"
+    src.write_bytes(payload)
+    enc = tmp_path / "dane.cvlt"
+    crypto.encrypt_file(src, enc, keyring)
+    digest = hashlib.sha256()
+    crypto.decrypt_file(enc, tmp_path / "odzyskane.bin", keyring, digest=digest)
+    assert digest.hexdigest() == hashlib.sha256(payload).hexdigest()
 
 
 def test_empty_file_roundtrip(tmp_path, keyring):

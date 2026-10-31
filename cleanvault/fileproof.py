@@ -97,6 +97,34 @@ def merkle_path(leaves: Sequence[bytes], index: int) -> list[dict[str, str]]:
     return path
 
 
+def merkle_levels(leaves: Sequence[bytes]) -> list[list[bytes]]:
+    """Wszystkie poziomy drzewa naraz — do wielu dowodów bez liczenia drzewa od nowa."""
+    if not leaves:
+        raise ValueError("empty tree")
+    levels = [list(leaves)]
+    while len(levels[-1]) > 1:
+        levels.append(_next_level(levels[-1]))
+    return levels
+
+
+def path_from_levels(levels: Sequence[Sequence[bytes]], index: int) -> list[dict[str, str]]:
+    """To samo co ``merkle_path``, ale z gotowych poziomów: log n kroków zamiast całego drzewa.
+
+    Płyta z kilkudziesięcioma tysiącami plików potrzebuje dowodu dla każdego z nich —
+    ``merkle_path`` liczyłby przy tym całe drzewo tyle razy, ile jest plików.
+    """
+    if not 0 <= index < len(levels[0]):
+        raise IndexError(index)
+    path: list[dict[str, str]] = []
+    position = index
+    for level in levels[:-1]:
+        sibling = position ^ 1
+        if sibling < len(level):  # ostatni nieparzysty węzeł przechodzi wyżej bez kroku
+            path.append({"side": "L" if sibling < position else "R", "hash": level[sibling].hex()})
+        position //= 2
+    return path
+
+
 def fold(start: bytes, path: Iterable[dict | Sequence[str]]) -> bytes:
     current = start
     for step in path:

@@ -53,11 +53,13 @@ def certificate_html(doc: dict, proof_name: str) -> str:
 <table>{''.join(rows)}</table>
 <h2>Co to potwierdza · What this confirms</h2>
 <p>Plik o dokładnie tych bajtach (SHA-256 wyżej) był w kopii zapasowej, której pieczęć zapisano
-w publicznym dzienniku Sigelith w tygodniu {escape(week)} — istniał najpóźniej w tamtej chwili.
-Dowód nie ujawnia żadnych innych plików kopii. Nie mówi, kto plik stworzył ani co oznacza.</p>
+w publicznym dzienniku Sigelith ({escape(moment)}, tydzień {escape(week)}) — plik istniał już
+w chwili stempla i od tamtej pory się nie zmienił. Dowód nie ujawnia żadnych innych plików kopii.
+Nie mówi, kto plik stworzył ani co oznacza.</p>
 <p>A file with exactly these bytes (SHA-256 above) was in a backup whose seal was recorded in the
-public Sigelith log in week {escape(week)} — it existed no later than that moment. The proof
-reveals no other files of the backup. It does not say who created the file or what it means.</p>
+public Sigelith log ({escape(moment)}, week {escape(week)}) — the file already existed at the
+stamped moment and has not changed since. The proof reveals no other files of the backup. It does
+not say who created the file or what it means.</p>
 <h2>Jak sprawdzić · How to verify</h2>
 <ol>
 <li>Sigelith Desktop → „Sprawdzanie” / “Verification”: wczytaj plik dowodu „{escape(proof_name)}”

@@ -117,7 +117,7 @@ class WelcomeDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(26, 24, 26, 20)
         layout.setSpacing(14)
-        layout.addWidget(page_title(tr("Co chcesz teraz zrobić?"), self._last_backup_line()))
+        layout.addWidget(page_title(tr("Co chcesz teraz zrobić?"), self._last_backup_line(), manual="main-window"))
 
         for key, icon, title, description in (
             (self.BACKUP, "play-circle", tr("Zrób kopię"),
@@ -223,7 +223,7 @@ class SetupWizard(QDialog):
         layout.setContentsMargins(26, 24, 26, 20)
         layout.setSpacing(14)
 
-        self.header = page_title(title, "")
+        self.header = page_title(title, "", manual="first-backup")
         layout.addWidget(self.header)
 
         self.steps = QStackedWidget()
@@ -280,7 +280,7 @@ class SetupWizard(QDialog):
              tr("Foldery z pracą. Kreator pominie katalogi, które odtwarza się "
                 "jednym poleceniem (node_modules, venv, build).")),
             (tr("Wybrane foldery"),
-             tr("Sam wskażesz, co ma trafić do kopii.")),
+             tr("Samodzielnie wskażesz, co ma trafić do kopii.")),
         )):
             radio = QRadioButton(title)
             radio.setToolTip(description)
@@ -644,7 +644,7 @@ class SetupWizard(QDialog):
             lines.append(tr("Kopia będzie na bieżąco: zmiany trafią do dzisiejszej wersji kilka minut "
                             "po zapisie, a po podłączeniu dysku kopia od razu się zsynchronizuje."))
         else:
-            lines.append(tr("Kopię uruchamiasz sam — przyciskiem w programie albo z menu ikony "
+            lines.append(tr("Kopię uruchamiasz samodzielnie — przyciskiem w programie albo z menu ikony "
                             "przy zegarze."))
         self.summary_text.setText("\n\n".join(lines))
         self.medium_text.setText(self._medium_description())

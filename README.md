@@ -5,7 +5,7 @@ Windows. Browse any version like a folder, restore just what you need, and recov
 your files even without this program. No account, no ads, no telemetry. Interface in
 11 languages — the same as Sigelith Desktop and sigelith.org.
 
-![version](https://img.shields.io/badge/version-3.0.0-ff5c39) ![license](https://img.shields.io/badge/license-GPL--3.0--or--later-blue) ![python](https://img.shields.io/badge/python-3.11%2B-blue) ![platform](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4)
+![version](https://img.shields.io/badge/version-3.1.0-ff5c39) ![license](https://img.shields.io/badge/license-GPL--3.0--or--later-blue) ![python](https://img.shields.io/badge/python-3.11%2B-blue) ![platform](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4)
 
 **Polski:** [README.pl.md](README.pl.md) · **Website:** <https://sigelith.org/backup/>
 
@@ -40,6 +40,7 @@ Security reports: [SECURITY.md](SECURITY.md).
 | **Trial restore** | A random sample is restored to a temporary folder and compared with the source — the whole recovery path in minutes. |
 | **Recovery without the app** | Every backup folder carries a bilingual note and a standalone script (`odzyskaj.py`, plain Python) that restores and decrypts the files. |
 | **Off-site copy** | Optional snapshots to S3-compatible storage (Amazon S3, Backblaze B2, MinIO), encrypted on your computer with a separate password. |
+| **Archive discs** | New in 3.1: “Restore → Archive discs…” burns a backup version or an archive of chosen files to DVD, BD-R or M-DISC — large sets as several discs, optionally encrypted with a disc password (age). Every disc explains itself (format `sigelith-disc-v1`): `README.txt` in Polish, English and German, `SHA256SUMS`, PAR2 recovery data, par2 and age for Windows, Linux and macOS with their source code, the format specifications and a Sigelith seal (folder `seal`) with a proof for every file. The image is checked before burning and the disc after; nothing is burned until you confirm. A disc register (copied to `Sigelith Discs` in the backup folder) records what is on which disc, where it is kept and when to check it, and reminds you every two years. |
 | **Interruption-safe** | A file gets its final timestamp only after its data is on the drive; progress is checkpointed, so an interrupted run — even a power cut — is resumed, not restarted. |
 
 ### With Sigelith (optional)
@@ -57,15 +58,16 @@ Security reports: [SECURITY.md](SECURITY.md).
 
 ## Privacy
 
-Nothing is sent over the internet unless you turn on one of two optional features:
-the off-site copy (encrypted on your computer, sent directly to your own storage) or
-Sigelith timestamps (only a SHA-256 hash goes to sigelith.org). Everything else —
-including “Protect Sigelith evidence”, file proofs, audits and time capsules — works
-entirely on your computer. Privacy policy: <https://sigelith.org/privacy/>.
+Nothing is sent over the internet unless you use the off-site copy or the Sigelith
+features (timestamps, sealed archives and discs). The off-site copy is encrypted on your
+computer and sent directly to your own storage; the Sigelith features send only SHA-256
+hashes to sigelith.org. Everything else — including “Protect Sigelith evidence”, the disc
+register, file proofs, audits and time capsules — works entirely on your computer.
+Privacy policy: <https://sigelith.org/privacy/>.
 
 ## Get it
 
-- **Microsoft Store** — coming soon. The Store package is this program as MSIX and updates itself.
+- **[Microsoft Store](https://apps.microsoft.com/detail/9p403grsv1tx)** — the Store package is this program as MSIX and updates itself.
 - **From source** (Windows 10 22H2 / 11, Python 3.11+; the release is built with 3.12):
 
 ```powershell
@@ -109,10 +111,14 @@ sigelith.org/capsule/; without it they are skipped.
 | Sigelith evidence | `Sigelith Evidence\` — stamped documents with their `.beatproof` files |
 | Time capsules | `Sigelith Capsules\` — `.beatseal.json` (+ `.bin`) and the recovery-code note |
 | Recovery | `JAK ODZYSKAC DANE - HOW TO RECOVER.txt` and `odzyskaj.py` |
+| Disc register copy | `Sigelith Discs\` — the archive-disc register, refreshed after every backup run (in an encrypted backup the file lists are encrypted with its password) |
+| Version being burned | `.cleanvault-disc-holds.json` — retention keeps that version until the burn wizard closes; if the program stops, the hold expires by itself after 24 h |
 
 File names keep the `.cleanvault` prefix of the program's first name, so backups made
 by earlier versions keep working. Settings live in `%LOCALAPPDATA%\Sigelith Backup`
 (the Store version: in its package folder); saved passwords in Windows Credential Manager.
+The disc register lives there in `Sigelith Discs`; disc images go to
+`%USERPROFILE%\Sigelith Disc Images` and are removed after burning unless you keep them.
 
 ## Project layout
 

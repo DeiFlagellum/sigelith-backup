@@ -580,8 +580,6 @@ TEXTS: dict[str, str] = {
         '백업 폴더를 지정하세요.',
     'Wskaż foldery objęte kopią. Podfoldery są uwzględniane automatycznie.':
         '백업할 폴더를 지정하세요. 하위 폴더는 자동으로 포함됩니다.',
-    'Wskaż główny folder kopii (ten, który wybrałeś jako cel), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
-        '날짜별 폴더 하나가 아니라 백업 최상위 폴더(대상으로 선택했던 폴더)를 지정하세요. 백업 목차는 프로그램이 알아서 읽습니다.',
     'Wskaż katalog docelowy kopii.':
         '백업 대상 폴더를 지정하세요.',
     'Wskaż katalog docelowy.':
@@ -902,8 +900,6 @@ TEXTS: dict[str, str] = {
         '다음 단계로 이동합니다',
     'Przechodzi do pełnego okna programu':
         '프로그램 전체 창으로 이동합니다',
-    'Sam wskażesz, co ma trafić do kopii.':
-        '백업할 항목을 직접 지정합니다.',
     'System plików: {filesystem}, klaster {cluster}':
         '파일 시스템: {filesystem}, 클러스터 {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
@@ -982,8 +978,6 @@ TEXTS: dict[str, str] = {
         '시험 복원',
     '(brak zapisanych szablonów)':
         '(저장한 템플릿 없음)',
-    'Bez tego kopia planowa ruszy dopiero wtedy, gdy sam otworzysz program.':
-        '이 옵션을 켜지 않으면 예약 백업은 사용자가 프로그램을 직접 열 때에야 시작됩니다.',
     'Codziennie o godzinie':
         '매일 정해진 시각',
     'Codziennie o wybranej godzinie (zalecane)':
@@ -1034,8 +1028,6 @@ TEXTS: dict[str, str] = {
         '예약 백업은 제시간에 실행됩니다. 프로그램은 시계 옆 아이콘의 메뉴에서 종료할 수 있습니다.',
     'Kopię uruchamiasz przyciskiem. Najprostsze, ale łatwo o niej zapomnieć.':
         '버튼을 눌러 백업을 시작합니다. 가장 간단하지만 잊어버리기 쉽습니다.',
-    'Kopię uruchamiasz sam — przyciskiem w programie albo z menu ikony przy zegarze.':
-        '백업을 직접 시작합니다 — 프로그램의 버튼이나 시계 옆 아이콘의 메뉴에서.',
     'Następna kopia: {when}. Jeśli komputer będzie wtedy wyłączony, kopia ruszy po jego włączeniu.':
         '다음 백업: {when}. 그 시각에 컴퓨터가 꺼져 있으면 컴퓨터를 켠 뒤에 백업이 시작됩니다.',
     'Nie udało się zmienić startu przy logowaniu — szczegóły w dzienniku.':
@@ -1070,8 +1062,6 @@ TEXTS: dict[str, str] = {
         'Windows에 로그인할 때 백그라운드에서 프로그램 시작',
     'Wstrzymaj kopie planowe':
         '예약 백업 일시 중지',
-    'Zakończ':
-        '종료',
     'Zamknięcie okna chowa je, a harmonogram pilnuje terminów. Program zamkniesz z menu ikony przy zegarze.':
         '창을 닫으면 창이 숨겨지고 일정은 계속 시각을 지킵니다. 프로그램은 시계 옆 아이콘의 메뉴에서 종료할 수 있습니다.',
     'Zrób kopię teraz':
@@ -1590,8 +1580,6 @@ TEXTS: dict[str, str] = {
         'Sigelith 연결 대기 중',
     'Dowód, że kopia w tym kształcie istniała danego dnia (podpis Ed25519, kotwica\nw Bitcoinie). Do sigelith.org trafia wyłącznie suma kontrolna spisu wersji —\nżadne nazwy plików ani ich treść.':
         '백업이 그날 정확히 이 모습으로 존재했다는 증명입니다(Ed25519 서명, Bitcoin\n앵커). sigelith.org에는 버전 목록의 해시만 전송됩니다 —\n파일 이름이나 내용은 전송되지 않습니다.',
-    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy sam włączysz kopię poza domem albo znaczniki czasu Sigelith.':
-        '폴더를 외장 드라이브에 백업하며, 버전 기록과 암호화를 지원합니다. 모든 작업은 사용자의 컴퓨터에서 이루어지며, 계정도 필요 없고 사용 데이터도 수집하지 않습니다. 프로그램은 사용자가 원격 백업이나 Sigelith 타임스탬프를 직접 켰을 때만 인터넷에 연결합니다.',
     'Bez dokumentu: {count} {stamps} — plik zmienił się po stemplu albo zniknął i nie ma go w żadnej wersji tej kopii ({names}). Sam dowód jest zachowany.':
         '문서 없음: {stamps} {count}개 — 스탬프 후 파일이 바뀌었거나 사라져 이 백업의 어느 버전에도 없습니다({names}). 증명 자체는 보관되어 있습니다.',
     'Brak pliku dowodu albo dowód jest zaszyfrowany.':
@@ -1884,4 +1872,771 @@ TEXTS: dict[str, str] = {
         '복원',
     'Nowa kopia krok po kroku':
         '새 백업 단계별 설정',
+    # płyty archiwalne (disc/export.py)
+    'Spis wersji nie zgadza się z jej pieczęcią, więc z tej wersji nie da się przygotować płyty. Sprawdź wersję audytem treści.':
+        '버전 목록이 봉인과 일치하지 않아 이 버전으로는 디스크를 준비할 수 없습니다. 내용 감사로 버전을 확인하세요.',
+    'W kopii brakuje plików ze spisu wersji: {files}':
+        '백업에 버전 목록의 파일이 없습니다: {files}',
+    'Folder na zawartość płyty nie jest pusty: {path}':
+        '디스크 내용을 담을 폴더가 비어 있지 않습니다: {path}',
+    'Płyta: zapisywanie plików…':
+        '디스크: 파일 쓰는 중…',
+    'Płyta: pieczęć, opis i sumy kontrolne…':
+        '디스크: 봉인, 설명, 체크섬…',
+    'Tych plików nie da się odtworzyć z kopii w postaci zgodnej ze spisem wersji: {files}':
+        '이 파일들은 버전 목록과 일치하는 형태로 백업에서 복원할 수 없습니다: {files}',
+    # płyty archiwalne: PAR2 (disc/par2.py, disc/export.py)
+    'Ścieżka folderu na zawartość płyty jest za długa ({length} znaków) — wybierz folder bliżej katalogu głównego dysku.':
+        '디스크 내용을 담을 폴더의 경로가 너무 깁니다({length}자) — 드라이브 루트에 더 가까운 폴더를 선택하세요.',
+    'Płyta: dane naprawcze PAR2, zestaw {number} z {count}…':
+        '디스크: PAR2 복구 데이터, 세트 {number}/{count}…',
+    'Płyta: sprawdzanie danych naprawczych, zestaw {number} z {count}…':
+        '디스크: 복구 데이터로 확인 중, 세트 {number}/{count}…',
+    'Płyta: naprawa z danych naprawczych, zestaw {number} z {count}…':
+        '디스크: 복구 데이터로 복구 중, 세트 {number}/{count}…',
+    'Nie udało się utworzyć danych naprawczych PAR2: {error}':
+        'PAR2 복구 데이터를 만들 수 없습니다: {error}',
+    # płyty archiwalne: obraz płyty (disc/image.py)
+    'Nazwy za długie dla płyty (najwyżej {limit} znaków w jednej nazwie): {files}':
+        '디스크에 쓰기에는 너무 긴 이름입니다(이름 하나에 최대 {limit}자): {files}',
+    'Płyta: obraz płyty (UDF)…':
+        '디스크: 디스크 이미지(UDF)…',
+    'Windows nie zbudował obrazu płyty: {error}':
+        'Windows에서 디스크 이미지를 만들지 못했습니다: {error}',
+    'Zawartość nie mieści się na płycie: {need} MB, a płyta mieści {capacity} MB.':
+        '내용이 디스크에 들어가지 않습니다: {need}MB, 디스크 용량은 {capacity}MB입니다.',
+    'Windows nie zamontował obrazu płyty.':
+        'Windows에서 디스크 이미지를 마운트하지 못했습니다.',
+    # płyty archiwalne: sprawdzanie płyty i ścieżki (disc/verify.py, disc/export.py)
+    'Sprawdzanie płyty przerwane.':
+        '디스크 확인이 중단되었습니다.',
+    'pliki spoza spisu sum: {files}':
+        '체크섬 목록에 없는 파일: {files}',
+    'spis sum różni się od zapisanego w rejestrze płyt':
+        '체크섬 목록이 디스크 대장의 기록과 다릅니다',
+    'Płyta {label} ma problemy — {details}.':
+        '디스크 {label}에 문제가 있습니다 — {details}.',
+    'Płyta {label} jest cała: wszystkie pliki zgodne z sumami ({count}).':
+        '디스크 {label}은(는) 온전합니다: 모든 파일이 체크섬과 일치합니다({count}).',
+    'To nie jest płyta archiwalna Sigelith Backup (brak opisu {name}).':
+        'Sigelith Backup 보관용 디스크가 아닙니다({name} 설명 없음).',
+    'Spis sum na płycie jest nieczytelny: {error}':
+        '디스크의 체크섬 목록을 읽을 수 없습니다: {error}',
+    'Płyta: sprawdzanie plików…':
+        '디스크: 파일 확인 중…',
+    'Płyta: sprawdzanie pieczęci…':
+        '디스크: 봉인 확인 중…',
+    'Brak plików pieczęci na płycie: {error}':
+        '디스크에 봉인 파일이 없습니다: {error}',
+    'Spis wersji na płycie ma nieznany format.':
+        '디스크의 버전 목록 형식을 알 수 없습니다.',
+    'Pieczęć na płycie nie zgadza się ze spisem plików.':
+        '디스크의 봉인이 파일 목록과 일치하지 않습니다.',
+    'Potwierdzenie Sigelith na płycie się nie sprawdza: {problems}':
+        '디스크의 Sigelith 확인서가 검증되지 않습니다: {problems}',
+    'Pliki na płycie różnią się od oznakowanego spisu: {files}':
+        '디스크의 파일이 타임스탬프를 찍은 목록과 다릅니다: {files}',
+    'Dowody plików na płycie nie prowadzą do korzenia pieczęci: {files}':
+        '디스크의 파일 증명이 봉인 루트로 이어지지 않습니다: {files}',
+    'Spis wersji zawiera ścieżki niedozwolone na płycie: {files}':
+        '버전 목록에 디스크에서 허용되지 않는 경로가 있습니다: {files}',
+    # płyty archiwalne: ścieżki z obcej płyty (disc/verify.py)
+    'ścieżki niedozwolone: {files}':
+        '허용되지 않는 경로: {files}',
+    # płyty archiwalne: poprawki po przeglądzie poprawności (disc/par2.py, disc/export.py)
+    'PAR2 objął {done} z {count} plików zestawu — dane naprawcze byłyby niepełne.':
+        'PAR2가 세트의 파일 {count}개 중 {done}개만 포함했습니다 — 복구 데이터가 불완전해집니다.',
+    'Nie udało się uruchomić programu par2: {error}':
+        'par2 프로그램을 시작할 수 없습니다: {error}',
+    'Za mało miejsca na dysku z folderem płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        '디스크 폴더가 있는 드라이브에 공간이 부족합니다: 약 {need}GB 필요, {free}GB 남음.',
+    'Zapis w folderze płyty się nie udał: {error}':
+        '디스크 폴더에 쓰지 못했습니다: {error}',
+    'Nie znam rozmiaru części plików — podaj hasło kopii, żeby policzyć miejsce na płycie.':
+        '일부 파일의 크기를 알 수 없습니다 — 디스크 공간을 계산하려면 백업 비밀번호를 입력하세요.',
+    # płyty archiwalne: poprawki po przeglądzie stabilności (disc/par2.py, disc/export.py)
+    'par2 zakończył się błędem (kod {code}): {error}':
+        'par2가 오류로 종료되었습니다(코드 {code}): {error}',
+    'Tych plików z kopii nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        '다른 프로그램이 열어 두고 있어 이 백업 파일들을 지금 읽을 수 없습니다: {files}. 해당 프로그램을 닫고 다시 시도하세요.',
+    # silnik kopii: nazwa pliku z niesparowanym znakiem zastępczym UTF-16 (snapshot.py, engine.py)
+    'Tych plików nie ma w kopii, bo ich nazwy zawierają uszkodzony znak, którego kopia nie zapisze: {files}. Zmień ich nazwy, a trafią do następnej kopii.':
+        '이 파일들은 이름에 백업이 저장할 수 없는 손상된 문자가 있어 백업에 포함되지 않았습니다: {files}. 이름을 바꾸면 다음 백업에 포함됩니다.',
+    # płyty archiwalne, etap 4b: podpisy „2 z 3” (disc/export.py, disc/verify.py); słowa jak na stronie Sigelith
+    'Podpisów strażników dziennika nie udało się pobrać ({error}) — płyta ma pieczęć bez nich.':
+        '로그 공동 서명자의 서명을 내려받지 못했습니다({error}). 디스크에는 이 서명 없이 봉인만 들어갑니다.',
+    'UWAGA: część podpisów pod stempel pobranych z Sigelith się nie zgadza ({names}) — na płytę trafiły tylko zgodne. Sprawdź stempel na stronie {page}':
+        '주의: Sigelith에서 내려받은 스탬프 서명 중 일부가 일치하지 않습니다({names}). 디스크에는 일치하는 서명만 들어갔습니다. 다음 페이지에서 스탬프를 확인하세요: {page}',
+    'Stempel ma na razie {valid} z 3 podpisów — strażnicy dziennika podpisują go zwykle w ciągu minuty. Płytę można przygotować ponownie później.':
+        '이 스탬프의 서명은 현재 3개 중 {valid}개입니다. 로그 공동 서명자는 보통 1분 안에 서명합니다. 나중에 디스크를 다시 준비할 수 있습니다.',
+    'Podpisy strażników dziennika na płycie nie dotyczą tej pieczęci.':
+        '디스크에 있는 로그 공동 서명자의 서명이 이 봉인에 대한 것이 아닙니다.',
+    'Podpisy pod stempel zapisane na płycie się nie zgadzają: {names}.':
+        '디스크에 저장된 스탬프 서명이 일치하지 않습니다: {names}.',
+    # płyty archiwalne, etap 5: płyta szyfrowana age (disc/encryption.py, disc/verify.py)
+    'Podaj hasło płyty — bez niego nikt, także Ty, nie odczyta płyty.':
+        '디스크 비밀번호를 입력하세요. 비밀번호가 없으면 본인을 포함해 누구도 디스크를 읽을 수 없습니다.',
+    'Hasło płyty powinno mieć co najmniej {count} znaków — płyta leży latami poza Twoją kontrolą.':
+        '디스크 비밀번호는 {count}자 이상이어야 합니다. 디스크는 수년간 관리 밖에 놓이게 됩니다.',
+    'W haśle płyty używaj tylko znaków z angielskiej klawiatury, bez polskich liter i bez spacji na początku i końcu — po latach wpiszesz je na każdym komputerze.':
+        '디스크 비밀번호에는 영문 키보드의 문자만 사용하세요(한글, 악센트가 있는 문자, 앞뒤 공백 없이). 그래야 몇 년 뒤에도 어느 컴퓨터에서나 입력할 수 있습니다.',
+    'Na płycie brakuje klucza płyty ({name}): {error}':
+        '디스크에 디스크 키({name})가 없습니다: {error}',
+    'Hasło płyty się nie zgadza.':
+        '디스크 비밀번호가 일치하지 않습니다.',
+    'Klucz płyty ({name}) jest uszkodzony: {error}':
+        '디스크 키({name})가 손상되었습니다: {error}',
+    'Treść płyty szyfrowanej sprawdzisz po podaniu hasła płyty.':
+        '암호화된 디스크의 내용은 디스크 비밀번호를 입력하면 확인할 수 있습니다.',
+    # płyty archiwalne, etap 6: archiwum ad hoc (disc/archive.py, disc/export.py, engine.py)
+    'Archiwum „{name}” ma już pełną pieczęć — można je nagrać na płytę.':
+        '아카이브 “{name}”의 봉인이 완료되었습니다. 디스크에 기록할 수 있습니다.',
+    'Archiwum: liczenie sum kontrolnych…':
+        '아카이브: 체크섬 계산 중…',
+    'Archiwum: wyszukiwanie plików…':
+        '아카이브: 파일을 찾는 중…',
+    'Archiwum: znakowanie czasem Sigelith (wysyłana jest tylko suma kontrolna)…':
+        '아카이브: Sigelith로 타임스탬프를 찍는 중(체크섬만 전송됨)…',
+    'Nazwa archiwum jest za długa (najwyżej {count} znaków).':
+        '아카이브 이름이 너무 깁니다(최대 {count}자).',
+    'Nie ma takiego pliku ani folderu: {path}':
+        '그런 파일이나 폴더가 없습니다: {path}',
+    'Nie wskazano plików ani folderów do archiwum.':
+        '아카이브에 넣을 파일이나 폴더를 선택하지 않았습니다.',
+    'Opis archiwum jest nieczytelny: {error}':
+        '아카이브 설명을 읽을 수 없습니다: {error}',
+    'Pieczęć archiwum się nie potwierdza: {problems}':
+        '아카이브 봉인이 확인되지 않습니다: {problems}',
+    'Spis archiwum nie zgadza się z jego pieczęcią — z tego archiwum nie da się przygotować płyty.':
+        '아카이브의 파일 목록이 봉인과 일치하지 않습니다. 이 아카이브로는 디스크를 준비할 수 없습니다.',
+    'Te pliki zmieniły się od utworzenia archiwum: {files}.':
+        '이 파일들은 아카이브를 만든 뒤에 바뀌었습니다: {files}.',
+    'Tych plików nie da się odczytać: {files}':
+        '이 파일들을 읽을 수 없습니다: {files}',
+    'Tych plików nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        '다른 프로그램이 열어 두고 있어 이 파일들을 지금 읽을 수 없습니다: {files}. 해당 프로그램을 닫고 다시 시도하세요.',
+    'Tych plików nie ma już tam, gdzie były przy tworzeniu archiwum: {files}.':
+        '이 파일들이 아카이브를 만들 때의 위치에 더 이상 없습니다: {files}.',
+    'Tych plików nie ma w archiwum, bo ich nazwy zawierają uszkodzony znak: {files}. Zmień ich nazwy i utwórz archiwum ponownie.':
+        '이 파일들은 이름에 손상된 문자가 있어 아카이브에 포함되지 않았습니다: {files}. 이름을 바꾼 뒤 아카이브를 다시 만드세요.',
+    'Utwórz nowe archiwum z obecnych plików.':
+        '현재 파일로 새 아카이브를 만드세요.',
+    'W wybranych folderach są nowe pliki, których to archiwum nie obejmuje: {files}':
+        '선택한 폴더에 이 아카이브에 포함되지 않은 새 파일이 있습니다: {files}',
+    'W wybranych miejscach nie ma żadnych plików.':
+        '선택한 위치에 파일이 없습니다.',
+    'Wybrane miejsca zachodzą na siebie: {paths}':
+        '선택한 위치가 서로 겹칩니다: {paths}',
+    # płyty archiwalne, etap 7: zestawy kilku płyt i części dużych plików (disc/sets.py, disc/export.py)
+    'Te pliki są większe niż płyta, a ich nazwa albo ścieżka jest za długa albo niedozwolona na płycie, więc nie da się ich podzielić na części: {files}. Wybierz pliki bez nich.':
+        '이 파일들은 디스크보다 크고 이름이나 경로가 너무 길거나 디스크에서 허용되지 않아 여러 부분으로 나눌 수 없습니다: {files}. 이 파일들을 빼고 선택하세요.',
+    'Te pliki zmieniły się od zapisu poprzedniej płyty zestawu, więc ich części nie złożyłyby się w całość: {files}. Przygotuj zestaw od nowa.':
+        '이 파일들은 세트의 이전 디스크를 기록한 뒤 바뀌어서 나눈 부분을 합쳐도 원래 파일이 되지 않습니다: {files}. 세트를 처음부터 다시 준비하세요.',
+    'Na płycie tej pojemności nie zmieszczą się nawet opis płyty, pieczęć i narzędzia.':
+        '이 용량의 디스크에는 디스크 설명, 봉인, 도구조차 들어가지 않습니다.',
+    # płyty archiwalne, etap 8: przywracanie z płyty i dowód pliku (disc/restore.py)
+    'Płyta jest zaszyfrowana — podaj hasło płyty.':
+        '암호화된 디스크입니다 — 디스크 비밀번호를 입력하세요.',
+    'Część dowodów plików na płycie nie prowadzi do pieczęci ({count}) — te pliki przywrócę bez porównania z pieczęcią. Sprawdź płytę.':
+        '디스크의 파일 증명 일부가 봉인으로 이어지지 않습니다({count}) — 해당 파일은 봉인과 비교하지 않고 복원합니다. 디스크를 확인하세요.',
+    'Płyta zawiera ścieżki niedozwolone — tych plików nie przywrócę: {files}':
+        '디스크에 허용되지 않는 경로가 있습니다 — 이 파일들은 복원하지 않습니다: {files}',
+    'Archiwum {name} na płycie jest nieczytelne: {error}':
+        '디스크의 아카이브 {name}을(를) 읽을 수 없습니다: {error}',
+    'Ta płyta nie ma dowodów pojedynczych plików (płyta bez pieczęci albo z kopii sprzed wersji 3.0).':
+        '이 디스크에는 개별 파일 증명이 없습니다(봉인이 없는 디스크이거나 3.0 이전 버전의 백업으로 만든 디스크).',
+    'Oświadczenie pieczęci na płycie nie zgadza się z pieczęcią płyty.':
+        '디스크의 봉인 선언이 디스크 봉인과 일치하지 않습니다.',
+    'Gdy nagrywano płytę, pieczęć nie miała jeszcze podpisu tygodnia — pełny dowód pobierzesz po skrócie pieczęci: {page}':
+        '디스크를 기록할 때 봉인에 아직 주간 서명이 없었습니다 — 전체 증명은 봉인의 해시로 받을 수 있습니다: {page}',
+    'Dowód pliku z płyty się nie sprawdza: {problems}':
+        '디스크의 파일 증명이 확인되지 않습니다: {problems}',
+    'Tego pliku nie ma w dowodach plików tej płyty: {file}':
+        '이 파일은 이 디스크의 파일 증명에 없습니다: {file}',
+    'Ta płyta nie należy do zestawu {set} — włóż płytę z tego zestawu.':
+        '이 디스크는 세트 {set}에 속하지 않습니다 — 그 세트의 디스크를 넣으세요.',
+    '{file}: brak w archiwum {archive} na płycie':
+        '{file}: 디스크의 아카이브 {archive}에 없습니다',
+    '{file}: część {number} nieczytelna: {error}':
+        '{file}: {number}번째 부분을 읽을 수 없습니다: {error}',
+    '{file}: część {number} ma inny rozmiar niż w opisie płyty.':
+        '{file}: {number}번째 부분의 크기가 디스크 설명과 다릅니다.',
+    'Treść pliku z płyty nie zgadza się z pieczęcią — plik jest uszkodzony albo podmieniony. Sprawdź płytę i napraw ją danymi naprawczymi PAR2.':
+        '디스크에 있는 파일의 내용이 봉인과 일치하지 않습니다 — 파일이 손상되었거나 바뀌었습니다. 디스크를 확인하고 PAR2 복구 데이터로 복구하세요.',
+    # płyty archiwalne, etap 8: plik z dowodów, którego nie ma na płycie (disc/restore.py)
+    'Tych plików z dowodów nie ma na płycie: {files}. Sprawdź płytę.':
+        '파일 증명에 있는 이 파일들이 디스크에 없습니다: {files}. 디스크를 확인하세요.',
+    # płyty archiwalne, etap 9: nagrywanie przez IMAPI2 (disc/burn.py, disc/image.py)
+    'Płyta: przygotowanie napędu…':
+        '디스크: 드라이브 준비 중…',
+    'Płyta: nagrywanie…':
+        '디스크: 기록 중…',
+    'Płyta: zamykanie płyty…':
+        '디스크: 디스크 닫는 중…',
+    'W napędzie nie ma płyty.':
+        '드라이브에 디스크가 없습니다.',
+    'Napęd nie obsługuje tej płyty.':
+        '드라이브가 이 디스크를 지원하지 않습니다.',
+    'Płyta jest włożona odwrotnie.':
+        '디스크가 뒤집혀 들어가 있습니다.',
+    'Płyta jeszcze się nie przygotowała — spróbuj za chwilę.':
+        '디스크가 아직 준비되지 않았습니다 — 잠시 후 다시 시도하세요.',
+    'Napęd jest zajęty przez inny program.':
+        '다른 프로그램이 드라이브를 사용하고 있습니다.',
+    'Płyta jest zabezpieczona przed zapisem.':
+        '디스크가 쓰기 금지되어 있습니다.',
+    'Napęd nie odpowiedział w wyznaczonym czasie.':
+        '드라이브가 제때 응답하지 않았습니다.',
+    'Tej płyty nie da się nagrać w tym napędzie.':
+        '이 디스크는 이 드라이브에서 기록할 수 없습니다.',
+    'Obraz nie zmieści się na tej płycie.':
+        '이미지가 이 디스크에 들어가지 않습니다.',
+    'Płyta nie jest pusta.':
+        '디스크가 비어 있지 않습니다.',
+    'Windows nie nagrywa płyt z danymi w tym napędzie.':
+        'Windows는 이 드라이브에서 데이터 디스크를 기록할 수 없습니다.',
+    'W napędzie nie ma płyty — włóż czystą płytę.':
+        '드라이브에 디스크가 없습니다 — 빈 디스크를 넣으세요.',
+    'Napęd zgłasza, że płyta jest uszkodzona albo nieobsługiwana.':
+        '드라이브가 디스크가 손상되었거나 지원되지 않는다고 알립니다.',
+    'Płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę, jedną zamkniętą sesją.':
+        '디스크가 비어 있지 않습니다 — 아카이브는 빈 디스크에만 닫힌 세션 하나로 기록합니다.',
+    'To płyta wielokrotnego zapisu — archiwum na niej da się nadpisać albo skasować. Na archiwum lepsza jest płyta jednokrotnego zapisu, najlepiej M-DISC.':
+        '재기록 가능한 디스크입니다 — 여기에 담긴 아카이브는 덮어쓰거나 지울 수 있습니다. 아카이브에는 한 번만 기록하는 디스크, 가능하면 M-DISC가 더 좋습니다.',
+    'Płytę BD-R XL odczytają tylko napędy BDXL — starsze napędy Blu-ray już nie.':
+        'BD-R XL 디스크는 BDXL 드라이브에서만 읽을 수 있습니다 — 오래된 블루레이 드라이브에서는 읽지 못합니다.',
+    'Napęd jest zajęty przez inny program ({owner}) — zamknij go i spróbuj ponownie.':
+        '다른 프로그램({owner})이 드라이브를 사용하고 있습니다 — 그 프로그램을 닫고 다시 시도하세요.',
+    'Na tej płycie ({name}) nie nagramy archiwum — włóż czystą płytę DVD±R albo BD-R.':
+        '이 디스크({name})에는 아카이브를 기록할 수 없습니다 — 빈 DVD±R 또는 BD-R 디스크를 넣으세요.',
+    'Obraz ({need} MB) nie zmieści się na tej płycie (wolne {free} MB).':
+        '이미지({need} MB)가 이 디스크에 들어가지 않습니다(여유 공간 {free} MB).',
+    'Obraz płyty nie przeszedł sprawdzenia — nie nagram go: {details}':
+        '디스크 이미지가 확인을 통과하지 못해 기록하지 않습니다: {details}',
+    'Napęd nie odpowiada: {error}':
+        '드라이브가 응답하지 않습니다: {error}',
+    'Nie udało się otworzyć obrazu płyty: {error}':
+        '디스크 이미지를 열 수 없습니다: {error}',
+    'Płyta {label} nie pojawiła się w napędzie — włóż ją i spróbuj ponownie.':
+        '디스크 {label}이(가) 드라이브에 나타나지 않았습니다 — 넣고 다시 시도하세요.',
+    'Nagrywanie się nie udało: {error}':
+        '기록에 실패했습니다: {error}',
+    'Za mało miejsca na dysku na obraz płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        '디스크 이미지를 저장할 공간이 부족합니다: 약 {need} GB 필요, 여유 공간 {free} GB.',
+    # płyty archiwalne, etap 10a: okno „Płyty archiwalne” (ui/disc_dialog.py)
+    'Płyty archiwalne…':
+        '아카이브 디스크…',
+    'Rejestr płyt archiwalnych: co jest na której płycie, gdzie leży i kiedy ją sprawdzić':
+        '아카이브 디스크 대장: 어느 디스크에 무엇이 있는지, 어디에 보관하는지, 언제 확인할지',
+    'Płyty archiwalne':
+        '아카이브 디스크',
+    'Etykieta':
+        '레이블',
+    'Nagrana':
+        '기록일',
+    'Nośnik':
+        '매체',
+    'Zawartość':
+        '내용',
+    'Pieczęć':
+        '봉인',
+    'Miejsce':
+        '보관 장소',
+    'Następne sprawdzenie':
+        '다음 확인',
+    'pełna':
+        '완전',
+    'czeka na Bitcoin':
+        'Bitcoin 대기',
+    'czeka na podpis tygodnia':
+        '주간 서명 대기',
+    'czeka na Sigelith':
+        'Sigelith 대기',
+    'Zatrzymuje sprawdzanie — płyta zostaje nietknięta':
+        '확인을 중지합니다 — 디스크는 그대로 둡니다',
+    'Inny folder (kopia płyty na dysku)…':
+        '다른 폴더(드라이브에 있는 디스크 사본)…',
+    'Płyta:':
+        '디스크:',
+    'Rejestr płyt leży tylko na tym komputerze i w katalogach kopii — do Sigelith nie trafia z niego nic. Płytę sprawdzaj co dwa lata: program przeczyta każdy plik, sprawdzi sumy i pieczęć, a wynik zapisze tutaj.':
+        '디스크 대장은 이 컴퓨터와 백업 폴더에만 보관되며 Sigelith로는 아무것도 전송되지 않습니다. 디스크는 2년마다 확인하세요. 프로그램이 모든 파일을 읽고 체크섬과 봉인을 확인한 뒤 결과를 여기에 기록합니다.',
+    'Płyty z rejestru — zaznacz płytę, żeby zobaczyć szczegóły':
+        '대장의 디스크 — 디스크를 선택하면 자세한 정보가 표시됩니다',
+    'Szukaj pliku na płytach — część nazwy albo ścieżki':
+        '디스크에서 파일 검색 — 이름이나 경로의 일부',
+    'Pokazuje, na której płycie leży plik — według list plików w rejestrze':
+        '파일이 어느 디스크에 있는지 보여 줍니다 — 대장의 파일 목록 기준',
+    'Sprawdź płytę…':
+        '디스크 확인…',
+    'Czyta każdy plik płyty i sprawdza sumy, pieczęć i dowody plików; wynik trafia do rejestru':
+        '디스크의 모든 파일을 읽고 체크섬, 봉인, 파일 증명을 확인합니다. 결과는 대장에 기록됩니다',
+    'Wczytaj rejestr…':
+        '대장 불러오기…',
+    'Dołącza rejestr z płyty (folder „catalog”) albo z katalogu kopii — np. na nowym komputerze':
+        '디스크(“catalog” 폴더)나 백업 폴더에서 대장을 가져옵니다. 예: 새 컴퓨터에서',
+    'Miejsce przechowywania…':
+        '보관 장소…',
+    'Zapisuje, gdzie leży zaznaczona płyta':
+        '선택한 디스크의 보관 장소를 기록합니다',
+    'Zamyka okno':
+        '창을 닫습니다',
+    'Czas sprawdzić płyty (co dwa lata): {labels}.':
+        '다음 디스크를 확인할 때가 되었습니다(2년마다): {labels}.',
+    'Zaznacz płytę, żeby zobaczyć szczegóły.':
+        '디스크를 선택하면 자세한 정보가 표시됩니다.',
+    'W rejestrze nie ma jeszcze płyt — pojawią się tu po nagraniu albo po wczytaniu rejestru z płyty.':
+        '대장에 아직 디스크가 없습니다 — 기록한 뒤나 디스크에서 대장을 불러온 뒤 여기에 표시됩니다.',
+    'Płyta {label} (nr {number}), nagrana {date} UTC.':
+        '디스크 {label}(번호 {number}), {date} UTC에 기록.',
+    'Płyta {disc} z {discs} zestawu {set}.':
+        '세트 {set}의 {discs}장 중 {disc}번째 디스크.',
+    'Źródło: archiwum „{name}”.':
+        '원본: 아카이브 “{name}”.',
+    'Źródło: wersja kopii {version}.':
+        '원본: 백업 버전 {version}.',
+    'SHA-256 obrazu płyty: {sha}':
+        '디스크 이미지의 SHA-256: {sha}',
+    'Sprawdzenie {date}: {summary}':
+        '확인 {date}: {summary}',
+    '(część {part})':
+        '(부분 {part})',
+    'Na płytach z rejestru nie ma takiego pliku.':
+        '대장에 있는 디스크에 그런 파일이 없습니다.',
+    'Sprawdź płytę':
+        '디스크 확인',
+    'Hasło płyty':
+        '디스크 비밀번호',
+    'Płyta {label} jest zaszyfrowana. Bez hasła sprawdzę, czy pliki są nienaruszone, a z hasłem także, czy ich treść zgadza się z pieczęcią.':
+        '디스크 {label}은(는) 암호화되어 있습니다. 비밀번호 없이는 파일이 손상되지 않았는지 확인하고, 비밀번호가 있으면 내용이 봉인과 일치하는지도 확인합니다.',
+    'Sprawdzanie płyty {label}…':
+        '디스크 {label} 확인 중…',
+    'Wczytaj rejestr':
+        '대장 불러오기',
+    'Wskaż płytę, jej folder „catalog” albo katalog kopii':
+        '디스크, 그 “catalog” 폴더 또는 백업 폴더를 지정하세요',
+    'Rejestr wczytany — nowych płyt: {count}.':
+        '대장을 불러왔습니다 — 새 디스크: {count}개.',
+    'Miejsce przechowywania':
+        '보관 장소',
+    'Gdzie leży płyta {label}? Np. szafa w biurze, sejf u rodziców.':
+        '디스크 {label}은(는) 어디에 보관하나요? 예: 사무실 캐비닛, 부모님 댁 금고.',
+    'Nie ma tu rejestru płyt — wskaż płytę, jej folder „catalog” albo katalog kopii.':
+        '여기에는 디스크 대장이 없습니다 — 디스크, 그 “catalog” 폴더 또는 백업 폴더를 지정하세요.',
+    'Rejestr na tej płycie jest zaszyfrowany — podaj hasło płyty.':
+        '이 디스크의 대장은 암호화되어 있습니다 — 디스크 비밀번호를 입력하세요.',
+    'Listy plików płyt w tym katalogu kopii są zaszyfrowane — podaj hasło kopii.':
+        '이 백업 폴더의 디스크 파일 목록은 암호화되어 있습니다 — 백업 비밀번호를 입력하세요.',
+    'zestaw {disc}/{discs}':
+        '세트 {disc}/{discs}',
+    # płyty archiwalne, etap 10a: płyta spoza rejestru dopisana z niej samej
+    'Tej płyty nie ma w rejestrze. Dopisać ją na podstawie danych z płyty — razem z wcześniejszymi płytami z jej katalogu?':
+        '이 디스크는 대장에 없습니다. 디스크의 데이터로 — 그 카탈로그에 있는 이전 디스크와 함께 — 대장에 추가할까요?',
+    'Listę plików płyty szyfrowanej odczytam dopiero z hasłem płyty.':
+        '암호화된 디스크의 파일 목록은 디스크 비밀번호가 있어야 읽을 수 있습니다.',
+    'Płyta {label} jest już w rejestrze — razem z wynikiem sprawdzenia.':
+        '디스크 {label}이(가) 확인 결과와 함께 대장에 추가되었습니다.',
+    'Opis płyty {label} jest niepełny — płyty nie da się dopisać do rejestru.':
+        '디스크 {label}의 설명이 불완전합니다 — 디스크를 대장에 추가할 수 없습니다.',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — źródło, płyta, plan
+    'Nagraj płytę archiwalną':
+        '아카이브 디스크 기록',
+    'Nagraj płytę…':
+        '디스크 기록…',
+    'Kreator: wersja kopii albo archiwum → płyta albo zestaw płyt, sprawdzenie i wpis do rejestru':
+        '마법사: 백업 버전 또는 아카이브 → 디스크 또는 디스크 세트, 확인 및 대장 기록',
+    'Co nagrać?':
+        '무엇을 기록할까요?',
+    'Krok 1 z 4 — źródło płyty':
+        '1/4단계 — 디스크 원본',
+    'Wersja kopii':
+        '백업 버전',
+    'Archiwum wybranych plików i folderów':
+        '선택한 파일과 폴더의 아카이브',
+    'Nowe archiwum…':
+        '새 아카이브…',
+    'Nowe archiwum':
+        '새 아카이브',
+    'Spis, oświadczenie i znacznik czasu Sigelith dla wybranych plików — potem nagrasz je na płytę':
+        '선택한 파일의 목록, 진술서, Sigelith 타임스탬프 — 그런 다음 디스크에 기록할 수 있습니다',
+    'Wersje kopii pokażą się, gdy na stronie „Przywracanie” wskażesz folder kopii.':
+        '“복원” 페이지에서 백업 폴더를 지정하면 백업 버전이 표시됩니다.',
+    'Przypomnij, gdy pieczęć będzie pełna':
+        '봉인이 완료되면 알림',
+    'Foldery do nagrania — odznacz te, których nie chcesz na płycie:':
+        '기록할 폴더 — 디스크에 넣지 않을 폴더는 선택을 해제하세요:',
+    'Wybierz wersję kopii albo utwórz archiwum przyciskiem „Nowe archiwum…”.':
+        '백업 버전을 선택하거나 “새 아카이브…”로 아카이브를 만드세요.',
+    'Wczytywanie źródła…':
+        '원본을 불러오는 중…',
+    '(tylko pliki wprost w tym folderze)':
+        '(이 폴더 바로 아래의 파일만)',
+    'Źródło bez pieczęci — płyta będzie miała tylko sumy kontrolne plików.':
+        '원본에 봉인이 없습니다 — 디스크에는 파일 체크섬만 들어갑니다.',
+    'Pieczęć pełna (podpis tygodnia i kotwica w Bitcoinie) — trafi na płytę w całości.':
+        '봉인이 완전합니다(주간 서명과 Bitcoin 앵커) — 디스크에 모두 들어갑니다.',
+    'Pieczęć czeka jeszcze na podpis tygodnia (po zamknięciu tygodnia w Sigelith).':
+        '봉인이 아직 주간 서명을 기다리고 있습니다(Sigelith에서 한 주가 마감된 뒤).',
+    'Pieczęć czeka jeszcze na zapis w Sigelith.':
+        '봉인이 아직 Sigelith 기록을 기다리고 있습니다.',
+    'Możesz nagrać płytę teraz — README na płycie powie, gdzie znaleźć pełny dowód — albo poczekać, aż pieczęć będzie pełna.':
+        '지금 디스크를 기록할 수도 있고(디스크의 README가 완전한 증명을 찾을 곳을 알려 줍니다) 봉인이 완료될 때까지 기다릴 수도 있습니다.',
+    'Przypomnę, gdy pieczęć archiwum „{name}” będzie pełna — wtedy nagrasz je na płytę.':
+        '아카이브 “{name}”의 봉인이 완료되면 알려 드립니다. 그때 디스크에 기록할 수 있습니다.',
+    'Tworzenie archiwum…':
+        '아카이브를 만드는 중…',
+    'Program policzy sumy wybranych plików i oznakuje ich spis czasem Sigelith — do Sigelith trafia tylko suma kontrolna spisu.':
+        '선택한 파일의 체크섬을 계산하고 그 목록에 Sigelith 타임스탬프를 찍습니다. Sigelith에는 목록의 체크섬만 전송됩니다.',
+    'Dodaj folder…':
+        '폴더 추가…',
+    'Dodaj pliki…':
+        '파일 추가…',
+    'Dodaje folder z całą zawartością':
+        '폴더를 모든 내용과 함께 추가합니다',
+    'Dodaje wybrane pliki':
+        '선택한 파일을 추가합니다',
+    'Usuń z listy':
+        '목록에서 제거',
+    'Usuwa zaznaczone pozycje z listy':
+        '선택한 항목을 목록에서 제거합니다',
+    'Nazwa archiwum, np. Zdjęcia 2019–2025':
+        '아카이브 이름, 예: 사진 2019–2025',
+    'Utwórz archiwum':
+        '아카이브 만들기',
+    'Liczy sumy plików i znakuje spis czasem Sigelith':
+        '파일 체크섬을 계산하고 목록에 Sigelith 타임스탬프를 찍습니다',
+    'Zamyka okno bez tworzenia archiwum':
+        '아카이브를 만들지 않고 창을 닫습니다',
+    'Dodaj co najmniej jeden plik albo folder.':
+        '파일이나 폴더를 하나 이상 추가하세요.',
+    'Na czym nagrać?':
+        '어디에 기록할까요?',
+    'Krok 2 z 4 — płyta, dane naprawcze i szyfrowanie':
+        '2/4단계 — 디스크, 복구 데이터, 암호화',
+    'Nagraj w nagrywarce':
+        '기록 드라이브에서 기록',
+    'Tylko obraz ISO — nagram go później':
+        'ISO 이미지만 — 나중에 기록',
+    'Sprawdź płytę w napędzie':
+        '드라이브의 디스크 확인',
+    'Odczytuje rodzaj płyty i wolne miejsce — nic nie zapisuje':
+        '디스크 종류와 빈 공간을 읽습니다 — 아무것도 기록하지 않습니다',
+    'Rodzaj płyty:':
+        '디스크 종류:',
+    'Według niego program liczy miejsce, gdy w napędzie nie ma jeszcze płyty albo przygotowujesz tylko obraz':
+        '드라이브에 아직 디스크가 없거나 이미지만 만들 때 이것을 기준으로 공간을 계산합니다',
+    'Płyta M-DISC':
+        'M-DISC 디스크',
+    'Zapisuje w rejestrze, że to płyta M-DISC — przeznaczona do przechowywania przez dziesięciolecia':
+        'M-DISC라는 사실을 대장에 기록합니다 — 수십 년 보관용 디스크입니다',
+    'Dane naprawcze PAR2:':
+        'PAR2 복구 데이터:',
+    'Ile danych płyty da się odtworzyć, gdy jej część stanie się nieczytelna':
+        '디스크 일부를 읽을 수 없게 되었을 때 복원할 수 있는 데이터의 양',
+    'Szyfruj płytę hasłem płyty':
+        '디스크 비밀번호로 디스크 암호화',
+    'Pliki na płycie zaszyfrowane (age) — bez hasła nikt ich nie odczyta, także Ty':
+        '디스크의 파일을 암호화(age) — 비밀번호가 없으면 본인을 포함해 아무도 읽을 수 없습니다',
+    'Hasło z generatora (zalecane)':
+        '생성된 비밀번호(권장)',
+    'Hasło płyty — kreski są jego częścią':
+        '디스크 비밀번호 — 하이픈도 비밀번호의 일부입니다',
+    'Nowe hasło':
+        '새 비밀번호',
+    'Losuje nowe hasło':
+        '새 비밀번호를 생성합니다',
+    'Własne hasło':
+        '직접 정한 비밀번호',
+    'Własne hasło płyty':
+        '직접 정한 디스크 비밀번호',
+    'Zapisz hasło albo po nagraniu wydrukuj kartę płyty — bez hasła nikt nie odczyta płyty. Hasło nie trafia do rejestru.':
+        '비밀번호를 적어 두거나 기록 후 디스크 카드를 인쇄하세요. 비밀번호가 없으면 아무도 디스크를 읽을 수 없습니다. 비밀번호는 대장에 기록되지 않습니다.',
+    'Nie znaleziono nagrywarki — możesz przygotować obraz ISO i nagrać go później.':
+        '기록 드라이브를 찾지 못했습니다 — ISO 이미지를 만들어 두고 나중에 기록할 수 있습니다.',
+    '{kind}: czysta, wolne {size}.':
+        '{kind}: 빈 디스크, 여유 {size}.',
+    '{kind}: płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę.':
+        '{kind}: 빈 디스크가 아닙니다 — 아카이브는 빈 디스크에만 기록합니다.',
+    'Plan płyt':
+        '디스크 계획',
+    'Krok 3 z 4 — ile płyt i gdzie powstaną obrazy':
+        '3/4단계 — 디스크 수와 이미지를 만들 위치',
+    'Folder roboczy płyt':
+        '디스크 작업 폴더',
+    'Zachowaj obrazy ISO po nagraniu (np. na drugi egzemplarz płyty)':
+        '기록 후에도 ISO 이미지 보관(예: 디스크 사본을 하나 더 만들 때)',
+    'Bez tego obraz znika po nagraniu i sprawdzeniu płyty':
+        '선택하지 않으면 디스크를 기록하고 확인한 뒤 이미지를 삭제합니다',
+    'Planowanie płyt…':
+        '디스크를 계획하는 중…',
+    'Płyt: {count} ({media}). Dane: {size}, {files}.':
+        '디스크: {count}장({media}). 데이터: {size}, {files}.',
+    'Pliki większe niż płyta, podzielone na części: {files}.':
+        '디스크보다 커서 부분으로 나누는 파일: {files}.',
+    'Foldery z mnóstwem drobnych plików, spakowane do archiwów tar: {folders}.':
+        '작은 파일이 아주 많아 tar 아카이브로 묶는 폴더: {folders}.',
+    'Płyta {number}: ok. {size}':
+        '디스크 {number}: 약 {size}',
+    'Płyty zestawu nagrywasz po kolei — program poprosi o każdą następną. Zestaw trzeba skończyć w tym oknie.':
+        '세트의 디스크는 차례로 기록합니다. 다음 디스크는 프로그램이 요청합니다. 세트는 이 창에서 끝까지 만들어야 합니다.',
+    'Wskaż folder na zawartość i obrazy płyt.':
+        '디스크 내용과 이미지를 둘 폴더를 지정하세요.',
+    'Ścieżka folderu jest za długa — wybierz folder bliżej katalogu głównego dysku.':
+        '폴더 경로가 너무 깁니다 — 드라이브 루트에 더 가까운 폴더를 선택하세요.',
+    'Za mało miejsca na dysku z folderem: potrzeba ok. {need}, wolne {free}.':
+        '폴더가 있는 드라이브의 공간이 부족합니다: 약 {need} 필요, 여유 {free}.',
+    'Sprawdzanie hasła kopii…':
+        '백업 비밀번호를 확인하는 중…',
+    'Poprzedni krok':
+        '이전 단계',
+    'Następny krok':
+        '다음 단계',
+    'Zatrzymuje bieżący krok (samego zapisu płyty przerwać się nie da)':
+        '현재 단계를 중지합니다(디스크 기록 자체는 중단할 수 없습니다)',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — płyta po płycie, karta płyty
+    'Nagrywanie':
+        '기록',
+    'Krok 4 z 4 — płyta po płycie':
+        '4/4단계 — 한 장씩',
+    'Sprawdza płytę w napędzie i po Twoim potwierdzeniu nagrywa obraz':
+        '드라이브의 디스크를 확인하고 확인을 받은 뒤 이미지를 기록합니다',
+    'Spróbuj ponownie':
+        '다시 시도',
+    'Powtarza krok, który się nie udał':
+        '실패한 단계를 다시 실행합니다',
+    'Następna płyta':
+        '다음 디스크',
+    'Przygotowuje kolejną płytę zestawu':
+        '세트의 다음 디스크를 준비합니다',
+    'Drukuj kartę płyty…':
+        '디스크 카드 인쇄…',
+    'Karta z hasłem płyty — trzymaj ją osobno od płyty':
+        '디스크 비밀번호가 적힌 카드 — 디스크와 따로 보관하세요',
+    'Zapisz kartę płyty (PDF)…':
+        '디스크 카드 저장(PDF)…',
+    'Plik z hasłem płyty — tajny jak samo hasło':
+        '디스크 비밀번호가 담긴 파일 — 비밀번호만큼 비밀입니다',
+    'Płyta {disc} z {discs} — {label}':
+        '디스크 {disc}/{discs} — {label}',
+    'Program przygotowuje zawartość płyty, obraz ISO i sprawdza obraz — płyta nie jest jeszcze potrzebna.':
+        '프로그램이 디스크 내용과 ISO 이미지를 준비하고 이미지를 확인하고 있습니다 — 아직 디스크는 필요 없습니다.',
+    'Płyta {label}: zawartość, obraz ISO i sprawdzenie obrazu…':
+        '디스크 {label}: 내용, ISO 이미지, 이미지 확인…',
+    'Przygotowanie płyty {label}…':
+        '디스크 {label} 준비 중…',
+    'Obraz płyty nie przeszedł sprawdzenia: {details}':
+        '디스크 이미지가 확인을 통과하지 못했습니다: {details}',
+    'Obraz gotowy i sprawdzony: {path} ({size}).':
+        '이미지 준비 및 확인 완료: {path}({size}).',
+    'Płyta {label} jest w rejestrze. Obraz nagrasz dowolnym programem do nagrywania płyt; potem sprawdź płytę w oknie „Płyty archiwalne”.':
+        '디스크 {label}이(가) 대장에 기록되었습니다. 아무 디스크 기록 프로그램으로 이미지를 기록한 뒤 “아카이브 디스크” 창에서 디스크를 확인하세요.',
+    'Włóż czystą płytę do napędu {drive} i kliknij „Nagraj płytę…”.':
+        '드라이브 {drive}에 빈 디스크를 넣고 “디스크 기록…”을 클릭하세요.',
+    'Wpis do rejestru się nie udał: {error}':
+        '대장 기록에 실패했습니다: {error}',
+    'Nagrać płytę {label} ({size}) w napędzie {drive}?':
+        '디스크 {label}({size})을(를) 드라이브 {drive}에서 기록할까요?',
+    'Zapisu nie da się przerwać ani cofnąć. Nie wyjmuj płyty i nie odłączaj nagrywarki, dopóki program nie skończy.':
+        '기록은 중단하거나 되돌릴 수 없습니다. 프로그램이 끝날 때까지 디스크를 꺼내거나 드라이브를 분리하지 마세요.',
+    'Nagrywanie płyty':
+        '디스크 기록',
+    'Nagrywanie anulowane — płyta nietknięta.':
+        '기록을 취소했습니다 — 디스크는 그대로입니다.',
+    'Trwa zapis płyty — nie wyjmuj płyty i nie odłączaj nagrywarki.':
+        '디스크를 기록하는 중입니다 — 디스크를 꺼내거나 드라이브를 분리하지 마세요.',
+    'Nagrywanie płyty {label}…':
+        '디스크 {label} 기록 중…',
+    'Nagranie się nie udało. Włóż nową czystą płytę i spróbuj jeszcze raz — obraz jest gotowy.':
+        '기록에 실패했습니다. 새 빈 디스크를 넣고 다시 시도하세요 — 이미지는 준비되어 있습니다.',
+    'Nagraj na nowej płycie…':
+        '새 디스크에 기록…',
+    'Płyta {label} nagrana i wpisana do rejestru.':
+        '디스크 {label}을(를) 기록하고 대장에 올렸습니다.',
+    'Napęd wysunął płytę. Wsuń ją z powrotem i kliknij OK — sprawdzę, czy nagranie jest całe.':
+        '드라이브가 디스크를 꺼냈습니다. 다시 넣고 확인을 클릭하세요 — 기록이 온전한지 확인하겠습니다.',
+    'Sprawdzanie nagranej płyty: program czyta każdy plik.':
+        '기록한 디스크를 확인하는 중: 프로그램이 모든 파일을 읽습니다.',
+    'Sprawdzanie nagranej płyty {label}…':
+        '기록한 디스크 {label} 확인 중…',
+    'Sprawdzanie przerwane — sprawdź płytę później w oknie „Płyty archiwalne”.':
+        '확인이 중단되었습니다 — 나중에 “아카이브 디스크” 창에서 디스크를 확인하세요.',
+    'Nagrana płyta nie przeszła sprawdzenia. Zniszcz ją i nagraj obraz jeszcze raz na nowej płycie — z tą samą etykietą.':
+        '기록한 디스크가 확인을 통과하지 못했습니다. 그 디스크는 폐기하고 같은 레이블로 새 디스크에 이미지를 다시 기록하세요.',
+    'Płyta {label} gotowa.':
+        '디스크 {label} 완료.',
+    'Przygotuj płytę {disc} z {discs}':
+        '디스크 {disc}/{discs} 준비',
+    'Gotowe — płyt w rejestrze: {count}.':
+        '완료 — 대장의 디스크: {count}장.',
+    'Wydrukuj kartę płyty z hasłem i przechowuj ją osobno od płyty.':
+        '비밀번호가 적힌 디스크 카드를 인쇄해 디스크와 따로 보관하세요.',
+    'Karta płyty':
+        '디스크 카드',
+    'Karta płyty {label} z hasłem nie została wydrukowana ani zapisana. Bez hasła nikt nie odczyta płyty. Przejść dalej mimo to?':
+        '디스크 {label}의 비밀번호 카드를 인쇄하거나 저장하지 않았습니다. 비밀번호가 없으면 아무도 디스크를 읽을 수 없습니다. 그래도 계속할까요?',
+    'Karta płyty {label} wysłana do drukarki.':
+        '디스크 {label}의 카드를 프린터로 보냈습니다.',
+    'Plik PDF z kartą zawiera hasło płyty — jest tak samo tajny jak hasło. Nie zapisuj go w chmurze, w telefonie ani obok płyty. Zapisać mimo to?':
+        '카드 PDF 파일에는 디스크 비밀번호가 들어 있어 비밀번호만큼 비밀입니다. 클라우드, 휴대폰, 디스크 옆에 저장하지 마세요. 그래도 저장할까요?',
+    'Karta płyty {label} zapisana: {path}':
+        '디스크 {label}의 카드를 저장했습니다: {path}',
+    'Trwa zapis płyty — okno zamkniesz po jego zakończeniu.':
+        '디스크를 기록하는 중입니다 — 끝나면 창을 닫을 수 있습니다.',
+    'Zestaw nie jest skończony — gotowe płyty: {done} z {count}. Brakujących płyt nie da się później dograć do tego zestawu. Zamknąć?':
+        '세트가 완성되지 않았습니다 — 완료된 디스크: {count}장 중 {done}장. 빠진 디스크는 나중에 이 세트에 추가할 수 없습니다. 닫을까요?',
+    # płyty archiwalne, etap 10c: przywracanie z płyty (ui/disc_restore.py)
+    'Przywróć z płyty…':
+        '디스크에서 복원…',
+    'Przywróć z płyty':
+        '디스크에서 복원',
+    'Pliki z płyty z powrotem na dysk — także pliki podzielone między płyty zestawu':
+        '디스크의 파일을 드라이브로 되돌립니다 — 세트의 여러 디스크에 나뉜 파일도',
+    'Zaznacz pliki do przywrócenia i wskaż, dokąd je zapisać.':
+        '복원할 파일을 선택하고 저장할 위치를 지정하세요.',
+    'Na płycie':
+        '디스크에서',
+    'Zaznacz wszystko':
+        '모두 선택',
+    'Zaznacza wszystkie pliki z płyty':
+        '디스크의 모든 파일을 선택합니다',
+    'Odznacz wszystko':
+        '모두 해제',
+    'Odznacza wszystkie pliki':
+        '모든 파일의 선택을 해제합니다',
+    'Zatrzymuje przywracanie — pliki zapisane do tej pory zostają':
+        '복원을 중지합니다 — 지금까지 저장한 파일은 그대로 남습니다',
+    'Przywróć zaznaczone':
+        '선택한 항목 복원',
+    'Zapisuje zaznaczone pliki w katalogu docelowym; każdy plik sprawdzony sumą z płyty':
+        '선택한 파일을 대상 폴더에 저장합니다. 각 파일은 디스크의 체크섬으로 확인합니다',
+    'Wczytaj następną płytę…':
+        '다음 디스크 불러오기…',
+    'Następna płyta zestawu z częściami plików':
+        '파일 일부가 들어 있는 세트의 다음 디스크',
+    'Inna płyta…':
+        '다른 디스크…',
+    'Otwiera inną płytę albo folder z kopią płyty':
+        '다른 디스크나 디스크 사본이 있는 폴더를 엽니다',
+    'Zapisz dowód pliku…':
+        '파일 증명 저장…',
+    'Dowód zaznaczonego pliku (.sigelith-proof) z pieczęci na płycie — do sprawdzenia bez programu':
+        '디스크 봉인에서 만든 선택한 파일의 증명(.sigelith-proof) — 프로그램 없이 확인할 수 있습니다',
+    'Sprawdź zestaw…':
+        '세트 확인…',
+    'Czyta części plików podzielonych z kolejnych płyt zestawu i porównuje całość z pieczęcią — nic nie zapisuje':
+        '세트의 디스크에서 나뉜 파일의 부분을 차례로 읽어 전체를 봉인과 비교합니다 — 아무것도 기록하지 않습니다',
+    'Wczytywanie płyty…':
+        '디스크를 불러오는 중…',
+    'Płyta {label}: {count} {files}.':
+        '디스크 {label}: {count} {files}.',
+    'Zaznacz pliki do przywrócenia.':
+        '복원할 파일을 선택하세요.',
+    'Przywracanie z płyty {label}…':
+        '디스크 {label}에서 복원 중…',
+    'Pliki podzielone czekają na płytę {disc} z {discs} zestawu {set}.':
+        '나뉜 파일이 세트 {set}의 {discs}장 중 {disc}번째 디스크를 기다리고 있습니다.',
+    'To płyta {label}, leży: {location}.':
+        '디스크 {label}입니다. 보관 장소: {location}.',
+    'To płyta {label}.':
+        '디스크 {label}입니다.',
+    'Włóż ją i kliknij „Wczytaj następną płytę…”.':
+        '디스크를 넣고 “다음 디스크 불러오기…”를 클릭하세요.',
+    'Dowód pliku zapisany: {path}':
+        '파일 증명을 저장했습니다: {path}',
+    'Sprawdzanie zestawu: płyta {label}…':
+        '세트 확인 중: 디스크 {label}…',
+    'Sprawdzanie zestawu potrzebuje płyty {disc} z {discs}.':
+        '세트를 확인하려면 {discs}장 중 {disc}번째 디스크가 필요합니다.',
+    'Włóż ją i wskaż w następnym oknie.':
+        '디스크를 넣고 다음 창에서 지정하세요.',
+    'Pliki podzielone zestawu zgodne z pieczęcią: {count}.':
+        '봉인과 일치하는 세트의 나뉜 파일: {count}.',
+    'Niezgodne albo nieczytelne: {files}':
+        '불일치하거나 읽을 수 없음: {files}',
+    'Bez sumy całości do porównania (płyta szyfrowana bez pieczęci): {files}':
+        '비교할 전체 파일 체크섬이 없습니다(봉인 없는 암호화 디스크): {files}',
+    'Pliki podzielone nie są złożone — brakuje płyty {disc}. Zamknięcie usunie ich części zapisane do tej pory. Zamknąć?':
+        '나뉜 파일이 아직 합쳐지지 않았습니다 — 디스크 {disc}이(가) 없습니다. 닫으면 지금까지 저장한 부분이 삭제됩니다. 닫을까요?',
+    'w archiwum {name}':
+        '아카이브 {name} 안',
+    'części na płytach {discs}':
+        '디스크 {discs}에 나뉨',
+    # płyty archiwalne, etap 10d: przypomnienia o wersjach i płytach, blokada wersji na czas nagrywania
+    'Program przypomni o nagraniu, gdy pieczęć będzie pełna':
+        '봉인이 완료되면 프로그램이 기록하라고 알려 줍니다',
+    'Przypomnę po kopii, przy której pieczęć wersji {version} będzie już pełna — wtedy nagrasz ją na płytę.':
+        '버전 {version}의 봉인이 완료된 백업 후에 알려 드립니다. 그때 디스크에 기록할 수 있습니다.',
+    'Wersja kopii {version} ma już pełną pieczęć — można ją nagrać na płytę.':
+        '백업 버전 {version}의 봉인이 완료되었습니다. 디스크에 기록할 수 있습니다.',
+    # płyty archiwalne, etap 12: zaznaczanie wszystkich folderów w kreatorze nagrania
+    'Zaznacza wszystkie foldery':
+        '모든 폴더를 선택합니다',
+    'Odznacza wszystkie foldery':
+        '모든 폴더의 선택을 해제합니다',
+    # płyty archiwalne, etap 12: instalacja próbna — pieczęć czekająca na podpis tygodnia, uzupełnianie oznakowanej wersji, spis sprzed 3.0, miejsce w folderze roboczym
+    'Potwierdzenie Sigelith na płycie nie ma jeszcze podpisu tygodnia — pełny dowód czasu pokaże strona podana w README płyty.':
+        '디스크의 Sigelith 확인서에는 아직 주간 서명이 없습니다 — 완전한 시간 증명은 디스크의 README에 적힌 페이지에서 볼 수 있습니다.',
+    'Wersja {name} ma pieczęć Sigelith. Uzupełnienie bez znakowania czasem podmieniłoby w niej zmienione pliki i pieczęć przestałaby się zgadzać z treścią. Włącz „Znakuj wersję czasem Sigelith” — pieczęć powstanie wtedy od nowa — albo zrób nową wersję.':
+        '버전 {name}에는 Sigelith 봉인이 있습니다. 타임스탬프 없이 보충하면 그 안의 변경된 파일이 바뀌고 봉인이 더 이상 내용과 맞지 않게 됩니다. “Sigelith로 버전에 타임스탬프 찍기”를 켜거나(그러면 봉인이 새로 만들어집니다) 새 버전을 만드세요.',
+    'Folder na zawartość i obrazy płyt:':
+        '디스크 내용과 이미지를 둘 폴더:',
+    'Potrzebne miejsce w tym folderze: ok. {size}.':
+        '이 폴더에 필요한 공간: 약 {size}.',
+    'Pieczęć tej wersji powstała przed wersją 3.0 programu. Żeby płytę dało się sprawdzić, trafi na nią pełny spis wersji — nazwy i sumy wszystkich jej plików ({count}), także tych, których na płycie nie ma.':
+        '이 버전의 봉인은 프로그램 3.0 이전에 만들어졌습니다. 디스크를 검증할 수 있도록 버전의 전체 목록, 즉 디스크에 없는 파일까지 포함한 모든 파일({count})의 이름과 체크섬이 디스크에 들어갑니다.',
+    # kopie: szyfrowania nie zmieniamy dla istniejącej kopii; przywracanie, przeglądanie i płyty rozpoznają zapis po treści (błąd do 3.0.0)
+    'Kopia tych folderów w {path} jest bez szyfrowania. Szyfrowania nie da się włączyć dla istniejącej kopii: pliki zapisane wcześniej zostałyby jawne. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia zaszyfrowana.':
+        '{path}에 있는 이 폴더들의 백업은 암호화되어 있지 않습니다. 기존 백업에는 암호화를 켤 수 없습니다. 이전에 저장한 파일이 암호화되지 않은 채로 남기 때문입니다. 비어 있는 새 백업 폴더를 선택하면 그곳에 암호화된 전체 백업이 만들어집니다.',
+    'Kopia tych folderów w {path} jest zaszyfrowana. Szyfrowania nie da się wyłączyć dla istniejącej kopii. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia bez szyfrowania.':
+        '{path}에 있는 이 폴더들의 백업은 암호화되어 있습니다. 기존 백업에는 암호화를 끌 수 없습니다. 비어 있는 새 백업 폴더를 선택하면 그곳에 암호화되지 않은 전체 백업이 만들어집니다.',
+    'Ten plik jest zaszyfrowany, a nie podano hasła do kopii. Wpisz hasło i przywróć jeszcze raz.':
+        '이 파일은 암호화되어 있지만 백업 비밀번호가 입력되지 않았습니다. 비밀번호를 입력하고 다시 복원하세요.',
+    'Plik {key} jest w kopii zaszyfrowany: podaj hasło do kopii.':
+        '파일 {key}은(는) 백업에서 암호화되어 있습니다. 백업 비밀번호를 입력하세요.',
+    # szablony: zapamiętane hasło zostaje przy zastępowaniu szablonu; zapamiętujemy tylko poprawnie powtórzone
+    'Zaznaczono „Zapamiętaj hasło w Menedżerze poświadczeń Windows”, ale pole „Hasło do kopii” jest puste. Wpisz hasło w obu polach albo odznacz tę opcję.':
+        '‘Windows 자격 증명 관리자에 비밀번호 기억’이 선택되어 있지만 ‘백업 비밀번호’ 칸이 비어 있습니다. 두 칸 모두에 비밀번호를 입력하거나 이 옵션의 선택을 해제하세요.',
+    # formy neutralne zamiast męskich w zwrotach do użytkownika (tłumaczenia bez zmian)
+    'Wskaż główny folder kopii (ten wybrany jako cel kopii), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
+        '날짜별 폴더 하나가 아니라 백업 최상위 폴더(대상으로 선택했던 폴더)를 지정하세요. 백업 목차는 프로그램이 알아서 읽습니다.',
+    'Bez tego kopia planowa ruszy dopiero po otwarciu programu.':
+        '이 옵션을 켜지 않으면 예약 백업은 사용자가 프로그램을 직접 열 때에야 시작됩니다.',
+    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy włączysz kopię poza domem albo znaczniki czasu Sigelith.':
+        '폴더를 외장 드라이브에 백업하며, 버전 기록과 암호화를 지원합니다. 모든 작업은 사용자의 컴퓨터에서 이루어지며, 계정도 필요 없고 사용 데이터도 수집하지 않습니다. 프로그램은 사용자가 원격 백업이나 Sigelith 타임스탬프를 직접 켰을 때만 인터넷에 연결합니다.',
+    'Samodzielnie wskażesz, co ma trafić do kopii.':
+        '백업할 항목을 직접 지정합니다.',
+    'Kopię uruchamiasz samodzielnie — przyciskiem w programie albo z menu ikony przy zegarze.':
+        '백업을 직접 시작합니다 — 프로그램의 버튼이나 시계 옆 아이콘의 메뉴에서.',
+    # hasło szablonu przy przywracaniu; przypomnienia o pieczęci w tle; naprawa uszkodzonych plików
+    'Kopia jest zaszyfrowana. Program użyje hasła zapamiętanego dla szablonu „{name}”, chyba że wpiszesz inne.':
+        '백업이 암호화되어 있습니다. 다른 비밀번호를 입력하지 않으면 ‘{name}’ 템플릿에 기억된 비밀번호를 사용합니다.',
+    'Pieczęć czeka jeszcze na kotwicę w Bitcoinie (zwykle kilka godzin).':
+        '봉인이 아직 Bitcoin 앵커를 기다리고 있습니다(보통 몇 시간).',
+    'Uszkodzone pliki w kopii: {count}. Jeśli ich oryginały są na komputerze, następna kopia zapisze je od nowa.':
+        '백업에서 손상된 파일: {count}개. 원본이 컴퓨터에 있으면 다음 백업에서 다시 기록합니다.',
+    'Pliki uszkodzone w kopii zapisane od nowa: {count}.':
+        '백업에 다시 기록한 손상된 파일: {count}개.',
+    'Pliki uszkodzone w kopii, które zostaną zapisane od nowa: {count}.':
+        '백업에서 손상되어 다시 기록할 파일: {count}개.',
+    # „Zakończ program” w menu przy zegarze; „Zakończ” kończy kreator płyt (Finish)
+    'Zakończ program':
+        '종료',
+    'Zakończ':
+        '마침',
+    # 3.1.0: przyciski „?” (podręcznik na sigelith.org), „Zapisz folder…”, „Usuń z rejestru…”
+    'Strona podręcznika o tym oknie — otwiera się w przeglądarce':
+        '이 창에 대한 설명서 페이지 — 브라우저에서 열립니다',
+    'Pomoc':
+        '도움말',
+    'Zapisz folder…':
+        '폴더 저장…',
+    'Odtwarza zaznaczony folder z tej wersji, razem z podfolderami, w wybranym miejscu':
+        '선택한 폴더를 하위 폴더와 함께 이 버전에서 선택한 위치에 복원합니다',
+    'Gdzie zapisać folder?':
+        '폴더를 저장할 위치',
+    'Usuń z rejestru…':
+        '대장에서 제거…',
+    'Gdy płyta zginęła albo zniszczała, albo gdy obrazu ISO nigdy nie nagrano — program przestanie o niej przypominać':
+        '디스크를 잃어버렸거나 망가졌을 때, 또는 ISO 이미지를 결국 기록하지 않았을 때 — 프로그램이 그 디스크에 대해 더 이상 알리지 않습니다',
+    'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
+        '디스크 {label}을(를) 대장에서 제거할까요? 프로그램이 그 디스크에 대해 더 이상 알리지 않습니다. 디스크를 가지고 있더라도 디스크 자체에는 아무 영향이 없습니다.',
 }

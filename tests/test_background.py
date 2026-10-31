@@ -8,6 +8,7 @@ pułapki, które od razu kończą test niepowodzeniem.
 
 from __future__ import annotations
 
+import logging
 import os
 import subprocess
 import sys
@@ -23,7 +24,8 @@ pytest.importorskip("PySide6")
 
 from PySide6.QtWidgets import QApplication, QInputDialog, QMessageBox
 
-from cleanvault import autostart, scheduler
+from cleanvault import autostart, crypto, scheduler
+from cleanvault.i18n import tr
 from cleanvault.state import StateStore, Template
 from cleanvault.ui.background import SchedulerService, SingleInstance
 from cleanvault.ui.main_window import MainWindow
@@ -435,6 +437,168 @@ def test_replacing_a_template_keeps_its_schedule_and_cloud(window, tmp_path, mon
     assert saved.schedule == scheduler.DAILY and saved.schedule_time == "20:00"
     assert saved.offsite_enabled and saved.offsite["bucket"] == "b"
     assert saved.last_success == 123.0
+
+
+def test_scheduled_backup_alert_is_the_last_notification(window, caplog):
+    """Regresja: ostrzeżenie audytu z pieczęcią po kopii planowej nie trafiało ani do powiadomienia,
+    ani do dziennika — uwagi wyniku pokazywało tylko okno kopii uruchomionej ręcznie."""
+    from cleanvault import engine
+
+    tray = FakeTray()
+    window.tray = tray
+    alert = "UWAGA — audyt z pieczęcią, wersja 27.10.2026 @487: PODMIENIONA albo uszkodzona"
+    result = engine.OperationResult(ok=True, files_done=1, notes=["Dowody Sigelith: bez zmian.", alert],
+                                    alerts=[alert])
+    with caplog.at_level(logging.INFO):
+        window._report_result(result, "Szablon „Codzienna”", unattended=True)
+    assert len(tray.messages) == 2 and not tray.messages[0][2], "najpierw zwykłe powiadomienie o wyniku"
+    assert tray.messages[-1] == ("Szablon „Codzienna”", alert, True), "ostrzeżenie na końcu, nie zasłonięte"
+    assert "Dowody Sigelith: bez zmian." in caplog.text, "uwagi kopii planowej zostają w dzienniku"
+
+    tray.messages.clear()
+    window._report_result(result, "Szablon „Codzienna”", unattended=True, quiet=True)
+    assert tray.messages == [("Szablon „Codzienna”", alert, True)], "cicha dogrywka „na bieżąco” też ostrzega"
+
+
+@pytest.fixture()
+def remembered(monkeypatch):
+    """Menedżer poświadczeń w pamięci — test nie może pisać do prawdziwego magazynu Windows."""
+    from cleanvault import secrets_store
+
+    stored: dict[str, str] = {}
+    monkeypatch.setattr(secrets_store, "is_available", lambda: True)
+    monkeypatch.setattr(secrets_store, "load_password", stored.get)
+    monkeypatch.setattr(secrets_store, "save_password", lambda tid, pw: bool(pw) and stored.update({tid: pw}) is None)
+    monkeypatch.setattr(secrets_store, "delete_password", lambda tid: stored.pop(tid, None) is not None)
+    return stored
+
+
+def test_replacing_an_encrypted_template_keeps_its_remembered_password(window, tmp_path, monkeypatch, remembered):
+    """Regresja: „Wczytaj do formularza” nie zaznaczało „Zapamiętaj hasło”, a zapis pod tą samą
+    nazwą po cichu kasował hasło z Menedżera poświadczeń — kopie planowe przestawały ruszać."""
+    template = _scheduled_template(tmp_path, encrypt=True, remember_password=True)
+    window.store.put_template(template)
+    remembered[template.id] = "hasło-kopii-2026"
+    window.encrypt_cb.setChecked(True)
+    window.password_field.set_password("hasło-innej-kopii")  # zostało w formularzu po innej kopii
+    window.password_confirm.setText("hasło-innej-kopii")
+
+    window._apply_template_to_form(template)
+    assert window.remember_cb.isChecked(), "formularz pokazuje, że hasło jest zapamiętane"
+    assert not window.password_field.password(), "hasło innej kopii nie przechodzi do tego szablonu"
+
+    monkeypatch.setattr(window, "_ensure_autostart", lambda: None)
+    monkeypatch.setattr(window, "_ask_template_settings",
+                        lambda _suggested: (template.name, template.schedule, template.schedule_time))
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: pytest.fail("mylące „Hasło niezapisane”"))
+    window.catchup_spin.setValue(2)
+    window._save_as_template()
+
+    saved = window.store.get_template(template.id)
+    assert saved.catchup_passes == 2 and saved.remember_password
+    assert remembered == {template.id: "hasło-kopii-2026"}
+
+    window.remember_cb.setChecked(False)  # świadome odznaczenie nadal usuwa hasło
+    window._save_as_template()
+    assert not window.store.get_template(template.id).remember_password
+    assert remembered == {}
+
+
+def test_template_remembers_only_a_correctly_repeated_password(window, tmp_path, monkeypatch, remembered):
+    template = _scheduled_template(tmp_path, encrypt=True, remember_password=True)
+    window.store.put_template(template)
+    remembered[template.id] = "hasło-kopii-2026"
+    window._apply_template_to_form(template)
+    monkeypatch.setattr(window, "_ensure_autostart", lambda: None)
+    monkeypatch.setattr(window, "_ask_template_settings",
+                        lambda _suggested: (template.name, template.schedule, template.schedule_time))
+    warnings = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda _parent, _title, text: warnings.append(text))
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: pytest.fail("pytanie przed sprawdzeniem hasła"))
+    window.password_field.set_password("nowe-hasło-2026")
+    window.password_confirm.setText("nowe-haslo-2026")
+    window._save_as_template()
+    assert warnings == [tr("Hasła w obu polach różnią się.")]
+    assert remembered == {template.id: "hasło-kopii-2026"}, "hasło z literówką nie trafia do Menedżera"
+
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    window.password_confirm.setText("nowe-hasło-2026")
+    window._save_as_template()
+    assert remembered == {template.id: "nowe-hasło-2026"}
+
+
+def test_restore_from_template_uses_the_remembered_password_without_showing_it(
+    qapp, window, tmp_path, monkeypatch, remembered
+):
+    """Kto zapomniał hasła, a kopie planowe dalej je mają, przywraca choć na tym komputerze (jak z kopii
+    poza domem). Hasło nie trafia do pola, bo tam przycisk „pokaż” by je odsłonił."""
+    from cleanvault import engine
+    from cleanvault.crypto import KdfParams, PasswordKeyring
+    from cleanvault.engine import BackupConfig, Reporter
+
+    template = _scheduled_template(tmp_path, encrypt=True, remember_password=True)
+    window.store.put_template(template)
+    remembered[template.id] = "hasło-kopii-2026"
+    keyring = PasswordKeyring("hasło-kopii-2026", KdfParams(crypto.KDF_PBKDF2_SHA256, b"s" * 16, 1000))
+    config = BackupConfig(sources=template.sources, destination=template.destination, encrypt=True,
+                          excludes=[], catchup_passes=0)
+    assert engine.run_backup(engine.plan_backup(config, Reporter()), keyring, Reporter()).ok
+
+    window.selected_template_id = template.id
+    window._restore_from_template()
+    assert window._restore_encrypted and window.verify_btn.isEnabled()
+    assert not window.restore_password.password(), "zapamiętane hasło nie trafia do pola"
+    assert template.name in window.restore_pass_help.text()
+
+    reports = []
+    monkeypatch.setattr(window, "_report_result", lambda result, *_a, **_k: reports.append(result))
+    window._verify_backup()
+    _wait_for_worker(qapp, window)
+    assert reports and reports[0].ok, reports and reports[0].errors
+
+    window.restore_src.set_path(str(tmp_path / "inna-kopia"))
+    assert window._remembered_restore_password() == "", "hasło szablonu nie dotyczy innego folderu kopii"
+
+
+def test_seal_reminders_are_checked_in_the_background(qapp, window, monkeypatch):
+    from cleanvault.disc import reminders
+
+    tray = FakeTray()
+    window.tray = tray
+    asked = []
+    monkeypatch.setattr(reminders, "anything_waiting", lambda root=None: False)
+    monkeypatch.setattr(reminders, "check_all", lambda client=None, root=None: asked.append(True) or [])
+    window._check_seal_reminders()
+    assert window._seal_worker is None and not asked, "bez próśb o przypomnienie nie ma zapytań do sieci"
+
+    text = "Archiwum „Dom” ma już pełną pieczęć — można je nagrać na płytę."
+    monkeypatch.setattr(reminders, "anything_waiting", lambda root=None: True)
+    monkeypatch.setattr(reminders, "check_all", lambda client=None, root=None: [text])
+    window._check_seal_reminders()
+    assert window._seal_worker.wait(10_000)
+    qapp.processEvents()
+    assert tray.messages and tray.messages[-1][1] == text
+
+
+def test_remembering_an_empty_password_asks_for_it(window, tmp_path, monkeypatch, remembered):
+    """Zaznaczone „Zapamiętaj hasło” przy pustym polu: zamiast mylącego „Hasło niezapisane”
+    program prosi o hasło i niczego nie zapisuje."""
+    template = _scheduled_template(tmp_path)
+    window.source_list.set_paths(template.sources)
+    window.dest_picker.set_path(template.destination)
+    window.encrypt_cb.setChecked(True)
+    window.remember_cb.setChecked(True)
+    monkeypatch.setattr(window, "_ensure_autostart", lambda: None)
+    monkeypatch.setattr(window, "_ask_template_settings", lambda _suggested: ("Nowa", scheduler.DAILY, "20:00"))
+    warnings = []
+    monkeypatch.setattr(QMessageBox, "warning", lambda _parent, _title, text: warnings.append(text))
+    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: pytest.fail("mylące „Hasło niezapisane”"))
+    window._save_as_template()
+
+    assert len(warnings) == 1
+    assert not window.store.templates()
+    assert remembered == {}
 
 
 def test_successful_backup_is_followed_by_the_offsite_snapshot(qapp, window, tmp_path, no_dialogs, monkeypatch):

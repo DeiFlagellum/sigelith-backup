@@ -18,7 +18,7 @@ from cleanvault import crypto, engine, snapshot
 from cleanvault.crypto import KdfParams, PasswordKeyring
 from cleanvault.engine import BackupConfig, EngineError, Reporter
 from cleanvault.parallel import DirectoryCache, resolve_workers, unordered_map
-from cleanvault.paths import JOURNAL_NAME, MANIFEST_NAME, supports_hardlinks
+from cleanvault.paths import DAMAGED_NAME, JOURNAL_NAME, MANIFEST_NAME, supports_hardlinks
 from cleanvault.snapshot import (
     Manifest,
     ManifestJournal,
@@ -388,6 +388,63 @@ def test_verify_backup_detects_damage_and_missing_files(tmp_path):
     assert len(report.errors) == 2
     assert any("sumy kontrolnej" in e for e in report.errors)
     assert any("brak pliku" in e for e in report.errors)
+
+
+def _flip_first_byte(path) -> bytes:
+    original = path.read_bytes()
+    path.write_bytes(bytes([original[0] ^ 0xFF]) + original[1:])
+    return original
+
+
+def test_next_backup_rewrites_files_that_verification_found_damaged(tmp_path):
+    """Regresja: plik niezmieniony w źródle dostawał w nowej wersji dowiązanie do uszkodzonego zapisu,
+    więc uszkodzenie przechodziło do każdej kolejnej wersji."""
+    source = make_tree(tmp_path, dirs=1, per_dir=4)
+    dest = tmp_path / "cel"
+    plan, _ = run(config_for(source, dest))
+    key, damaged = sorted(stored_files(dest, plan.version).items())[0]
+    original = _flip_first_byte(damaged)
+
+    report = engine.verify_backup(dest, None, Reporter())
+    assert not report.ok and any("Uszkodzone pliki w kopii: 1" in note for note in report.notes), report.notes
+
+    next_plan, result = run(config_for(source, dest))
+    assert [(item.key, item.reason) for item in next_plan.to_copy] == [(key, "uszkodzony")]
+    assert result.ok and any("zapisane od nowa: 1" in note for note in result.notes), result.notes
+    assert stored_files(dest, next_plan.version)[key].read_bytes() == original
+    assert engine.verify_backup(dest, None, Reporter()).ok
+    assert not (dest / DAMAGED_NAME).exists(), "naprawiony plik schodzi z listy"
+    assert not run(config_for(source, dest))[0].to_copy, "kolejna kopia już niczego nie naprawia"
+
+
+def test_wrong_password_is_not_taken_for_damage(tmp_path):
+    """Złe hasło psuje odczyt każdego pliku — gdyby trafiły na listę, kopia zapisywałaby wszystko od nowa."""
+    params = KdfParams(crypto.KDF_PBKDF2_SHA256, b"s" * 16, 1000)
+    source = make_tree(tmp_path, dirs=1, per_dir=3)
+    dest = tmp_path / "cel"
+    run(config_for(source, dest, encrypt=True), keyring=PasswordKeyring("Hasło-Testowe", params))
+
+    report = engine.verify_backup(dest, PasswordKeyring("Złe-Hasło-Testowe", params), Reporter())
+    assert not report.ok and len(report.errors) == 3
+    assert not (dest / DAMAGED_NAME).exists()
+
+
+def test_damaged_encrypted_file_is_rewritten_when_the_password_is_right(tmp_path):
+    keyring = PasswordKeyring("Hasło-Testowe", KdfParams(crypto.KDF_PBKDF2_SHA256, b"s" * 16, 1000))
+    source = make_tree(tmp_path, dirs=1, per_dir=3)
+    dest = tmp_path / "cel"
+    plan, _ = run(config_for(source, dest, encrypt=True), keyring=keyring)
+    stored = sorted(stored_files(dest, plan.version).values())[0]
+    data = bytearray(stored.read_bytes())
+    data[-1] ^= 0xFF  # tag GCM: odszyfrowanie tego pliku się nie powiedzie
+    stored.write_bytes(bytes(data))
+
+    report = engine.verify_backup(dest, keyring, Reporter())
+    assert len(report.errors) == 1, report.errors
+    next_plan, result = run(config_for(source, dest, encrypt=True), keyring=keyring)
+    assert [item.reason for item in next_plan.to_copy] == ["uszkodzony"]
+    assert result.ok, result.errors
+    assert engine.verify_backup(dest, keyring, Reporter()).ok
 
 
 def test_verify_backup_fills_missing_checksums_from_source(tmp_path):

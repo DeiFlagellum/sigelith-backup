@@ -40,10 +40,20 @@ SUMMARY_NAME = MANIFEST_NAME + ".summary"
 #: nie wymaga przepisywania wielusetmegabajtowego manifestu.
 JOURNAL_NAME = MANIFEST_NAME + ".journal"
 
+#: Pliki, które sprawdzenie kopii znalazło uszkodzone (klucze spisu treści). Następna kopia
+#: zapisuje je od nowa z oryginału, zamiast podpinać w nowej wersji dowiązanie do uszkodzonej
+#: treści. Nazwa jak wyżej: przywracanie bez manifestu i przeglądanie ją pomijają.
+DAMAGED_NAME = MANIFEST_NAME + ".damaged"
+
 #: Folder kapsuł czasu w katalogu kopii (:mod:`cleanvault.capsule`). Jak magazyn
 #: dowodów: to nie dane kopii — przeglądanie go pomija, sprzątanie wersji go nie
 #: dotyka, a notatka ratunkowa opisuje, czym jest.
 CAPSULES_DIR = "Sigelith Capsules"
+
+#: Rejestr płyt archiwalnych (:mod:`cleanvault.disc.register`) — w danych programu
+#: i jego kopia w katalogu kopii. Jak kapsuły: to nie dane kopii, przeglądanie go
+#: pomija, a notatka ratunkowa opisuje, czym jest.
+DISCS_DIR = "Sigelith Discs"
 
 
 def contained_path(base: str | os.PathLike[str], relative: str) -> Path | None:

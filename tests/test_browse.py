@@ -133,3 +133,54 @@ def test_user_file_ending_in_cvlt_is_not_mistaken_for_a_container(tmp_path):
     item = browse.list_folder(destination, "2026-09-27_@500", "Dane")[0]
     assert item.name == "notatki.cvlt" and item.kind == browse.PLAIN
     assert os.path.getsize(item.stored) == item.size
+
+
+def test_extraction_goes_by_content_not_by_name(tmp_path):
+    # kopie z 3.0.0, w których zmieniono szyfrowanie: nazwa zapisu nie pasuje do treści (engine.run_restore)
+    key = keyring()
+    plain = tmp_path / "jawny.txt.cvlt"
+    plain.write_text("jawna treść pod nazwą kontenera", encoding="utf-8")
+    source = tmp_path / "zrodlo.txt"
+    source.write_text("zaszyfrowana treść bez końcówki", encoding="utf-8")
+    hidden = tmp_path / "ukryty.txt"
+    crypto.encrypt_file(source, hidden, key)
+    out = tmp_path / "wynik"
+    browse.extract(tmp_path, browse.Item("jawny.txt", "jawny.txt", False, plain, browse.ENCRYPTED), out / "a.txt", key)
+    assert (out / "a.txt").read_text(encoding="utf-8") == "jawna treść pod nazwą kontenera"
+    browse.extract(tmp_path, browse.Item("ukryty.txt", "ukryty.txt", False, hidden, browse.PLAIN), out / "b.txt", key)
+    assert (out / "b.txt").read_text(encoding="utf-8") == "zaszyfrowana treść bez końcówki"
+    with pytest.raises(crypto.CryptoError):
+        browse.extract(tmp_path, browse.Item("ukryty.txt", "ukryty.txt", False, hidden, browse.PLAIN), out / "c.txt",
+                       None)
+    assert not (out / "c.txt").exists()
+
+
+@pytest.mark.parametrize("encrypted", [False, True])
+def test_whole_folder_is_saved_with_its_subfolders(tmp_path, source, encrypted):
+    """„Zapisz folder…” (3.1.0): folder z wybranej wersji, z podfolderami, obok istniejącego — nie na nim."""
+    destination = tmp_path / "kopia"
+    key = keyring() if encrypted else None
+    plan = _backup(source, destination, key=key)
+    folder = next(i for i in browse.list_folder(destination, plan.version, "Dokumenty") if i.name == "Umowy")
+    first = browse.first_file(destination, plan.version, folder)
+    assert first is not None and first.name == "Najem.txt" and browse.needs_password(first) == encrypted
+    target = tmp_path / "zapisane"
+    saved = browse.extract_folder(destination, plan.version, folder, target, key)
+    assert saved == target / "Umowy"
+    assert (saved / "2026" / "Najem.txt").read_text(encoding="utf-8") == "umowa najmu"
+    again = browse.extract_folder(destination, plan.version, folder, target, key)
+    assert again == target / "Umowy (2)" and (again / "2026" / "Najem.txt").is_file()
+    whole = next(i for i in browse.list_folder(destination, plan.version) if i.name == "Dokumenty")
+    copied = browse.extract_folder(destination, plan.version, whole, target, key)
+    assert (copied / "obraz.vhdx").read_bytes() == (source / "obraz.vhdx").read_bytes()  # plik w częściach
+    assert (copied / "Zestawienie.CSV").read_text(encoding="utf-8") == "a;b\n1;2\n"
+
+
+def test_wrong_password_leaves_no_half_saved_folder(tmp_path, source):
+    destination = tmp_path / "kopia"
+    plan = _backup(source, destination, key=keyring())
+    folder = next(i for i in browse.list_folder(destination, plan.version) if i.name == "Dokumenty")
+    wrong = PasswordKeyring("inne hasło", KdfParams(crypto.KDF_PBKDF2_SHA256, b"p" * 16, 1000))
+    with pytest.raises(crypto.CryptoError):
+        browse.extract_folder(destination, plan.version, folder, tmp_path / "zapisane", wrong)
+    assert not (tmp_path / "zapisane" / "Dokumenty").exists()

@@ -580,8 +580,6 @@ TEXTS: dict[str, str] = {
         'حدد مجلد النسخة الاحتياطية.',
     'Wskaż foldery objęte kopią. Podfoldery są uwzględniane automatycznie.':
         'حدد المجلدات المشمولة بالنسخ الاحتياطي. تُضمَّن المجلدات الفرعية تلقائيًا.',
-    'Wskaż główny folder kopii (ten, który wybrałeś jako cel), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
-        'حدد المجلد الرئيسي للنسخة الاحتياطية (الذي اخترته وجهةً)، لا مجلدًا مؤرَّخًا منفردًا. وسيقرأ البرنامج الفهرس بنفسه.',
     'Wskaż katalog docelowy kopii.':
         'حدد مجلد وجهة النسخة الاحتياطية.',
     'Wskaż katalog docelowy.':
@@ -902,8 +900,6 @@ TEXTS: dict[str, str] = {
         'ينتقل إلى الخطوة التالية',
     'Przechodzi do pełnego okna programu':
         'ينتقل إلى نافذة البرنامج الكاملة',
-    'Sam wskażesz, co ma trafić do kopii.':
-        'تحدد بنفسك ما يدخل النسخة الاحتياطية.',
     'System plików: {filesystem}, klaster {cluster}':
         'نظام الملفات: {filesystem}، وحدة التخصيص {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
@@ -982,8 +978,6 @@ TEXTS: dict[str, str] = {
         'الاستعادة التجريبية',
     '(brak zapisanych szablonów)':
         '(لا توجد قوالب محفوظة)',
-    'Bez tego kopia planowa ruszy dopiero wtedy, gdy sam otworzysz program.':
-        'من دون ذلك لن يبدأ النسخ الاحتياطي المجدول إلا عندما تفتح البرنامج بنفسك.',
     'Codziennie o godzinie':
         'يوميًا في وقت محدد',
     'Codziennie o wybranej godzinie (zalecane)':
@@ -1034,8 +1028,6 @@ TEXTS: dict[str, str] = {
         'ستُنفَّذ النسخ الاحتياطية المجدولة في موعدها. ويمكنك إنهاء البرنامج من قائمة الأيقونة بجوار الساعة.',
     'Kopię uruchamiasz przyciskiem. Najprostsze, ale łatwo o niej zapomnieć.':
         'تبدأ النسخ الاحتياطي بزر. الأبسط، لكن من السهل نسيانه.',
-    'Kopię uruchamiasz sam — przyciskiem w programie albo z menu ikony przy zegarze.':
-        'تبدأ النسخ الاحتياطي بنفسك — بالزر في البرنامج أو من قائمة الأيقونة بجوار الساعة.',
     'Następna kopia: {when}. Jeśli komputer będzie wtedy wyłączony, kopia ruszy po jego włączeniu.':
         'النسخ الاحتياطي التالي: {when}. إذا كان الحاسوب مطفأً حينها، فسيبدأ النسخ بعد تشغيله.',
     'Nie udało się zmienić startu przy logowaniu — szczegóły w dzienniku.':
@@ -1070,8 +1062,6 @@ TEXTS: dict[str, str] = {
         'تشغيل البرنامج في الخلفية عند تسجيل الدخول إلى Windows',
     'Wstrzymaj kopie planowe':
         'إيقاف النسخ المجدولة مؤقتًا',
-    'Zakończ':
-        'إنهاء',
     'Zamknięcie okna chowa je, a harmonogram pilnuje terminów. Program zamkniesz z menu ikony przy zegarze.':
         'إغلاق النافذة يخفيها فقط، وتواصل الجدولة مراقبة المواعيد. ويمكنك إنهاء البرنامج من قائمة الأيقونة بجوار الساعة.',
     'Zrób kopię teraz':
@@ -1590,8 +1580,6 @@ TEXTS: dict[str, str] = {
         'بانتظار الاتصال بـ Sigelith',
     'Dowód, że kopia w tym kształcie istniała danego dnia (podpis Ed25519, kotwica\nw Bitcoinie). Do sigelith.org trafia wyłącznie suma kontrolna spisu wersji —\nżadne nazwy plików ani ich treść.':
         'إثبات أن النسخة الاحتياطية كانت موجودة بهذا الشكل في يوم معيّن (توقيع Ed25519، وترسيخ\nفي Bitcoin). ولا يصل إلى sigelith.org سوى بصمة قائمة ملفات الإصدار —\nلا أسماء ملفات ولا محتوى.',
-    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy sam włączysz kopię poza domem albo znaczniki czasu Sigelith.':
-        'نسخ احتياطية لمجلداتك على قرص خارجي، مع سجل للإصدارات وتشفير. يجري كل شيء على حاسوبك، دون حساب ودون قياس عن بُعد. ولا يتصل البرنامج بالإنترنت إلا إذا فعّلت بنفسك النسخة خارج المنزل أو طوابع Sigelith الزمنية.',
     'Bez dokumentu: {count} {stamps} — plik zmienił się po stemplu albo zniknął i nie ma go w żadnej wersji tej kopii ({names}). Sam dowód jest zachowany.':
         'دون مستند: {count} {stamps} — تغيّر الملف بعد الختم أو اختفى، وليس موجودًا في أي إصدار من هذه النسخة الاحتياطية ({names}). أما الإثبات نفسه فمحفوظ.',
     'Brak pliku dowodu albo dowód jest zaszyfrowany.':
@@ -1884,4 +1872,771 @@ TEXTS: dict[str, str] = {
         'الاستعادة',
     'Nowa kopia krok po kroku':
         'نسخة احتياطية جديدة خطوة بخطوة',
+    # płyty archiwalne (disc/export.py)
+    'Spis wersji nie zgadza się z jej pieczęcią, więc z tej wersji nie da się przygotować płyty. Sprawdź wersję audytem treści.':
+        'قائمة ملفات الإصدار لا تطابق ختمه، لذا لا يمكن تحضير قرص من هذا الإصدار. افحص الإصدار بتدقيق المحتوى.',
+    'W kopii brakuje plików ze spisu wersji: {files}':
+        'تفتقد النسخة الاحتياطية ملفات من قائمة الإصدار: {files}',
+    'Folder na zawartość płyty nie jest pusty: {path}':
+        'المجلد المخصص لمحتوى القرص ليس فارغًا: {path}',
+    'Płyta: zapisywanie plików…':
+        'القرص: جارٍ كتابة الملفات…',
+    'Płyta: pieczęć, opis i sumy kontrolne…':
+        'القرص: الختم والوصف ومجاميع التحقق…',
+    'Tych plików nie da się odtworzyć z kopii w postaci zgodnej ze spisem wersji: {files}':
+        'تعذّرت استعادة هذه الملفات من النسخة الاحتياطية بصيغة تطابق قائمة الإصدار: {files}',
+    # płyty archiwalne: PAR2 (disc/par2.py, disc/export.py)
+    'Ścieżka folderu na zawartość płyty jest za długa ({length} znaków) — wybierz folder bliżej katalogu głównego dysku.':
+        'مسار المجلد المخصص لمحتوى القرص طويل جدًا ({length} حرفًا) — اختر مجلدًا أقرب إلى جذر محرك الأقراص.',
+    'Płyta: dane naprawcze PAR2, zestaw {number} z {count}…':
+        'القرص: بيانات الإصلاح PAR2، المجموعة {number} من {count}…',
+    'Płyta: sprawdzanie danych naprawczych, zestaw {number} z {count}…':
+        'القرص: جارٍ الفحص ببيانات الإصلاح، المجموعة {number} من {count}…',
+    'Płyta: naprawa z danych naprawczych, zestaw {number} z {count}…':
+        'القرص: جارٍ الإصلاح ببيانات الإصلاح، المجموعة {number} من {count}…',
+    'Nie udało się utworzyć danych naprawczych PAR2: {error}':
+        'تعذّر إنشاء بيانات الإصلاح PAR2: {error}',
+    # płyty archiwalne: obraz płyty (disc/image.py)
+    'Nazwy za długie dla płyty (najwyżej {limit} znaków w jednej nazwie): {files}':
+        'أسماء أطول من اللازم للقرص (بحد أقصى {limit} حرفًا للاسم الواحد): {files}',
+    'Płyta: obraz płyty (UDF)…':
+        'القرص: صورة القرص (UDF)…',
+    'Windows nie zbudował obrazu płyty: {error}':
+        'تعذّر على Windows إنشاء صورة القرص: {error}',
+    'Zawartość nie mieści się na płycie: {need} MB, a płyta mieści {capacity} MB.':
+        'المحتوى لا يتسع على القرص: {need} ميغابايت، بينما يتسع القرص لـ {capacity} ميغابايت.',
+    'Windows nie zamontował obrazu płyty.':
+        'تعذّر على Windows تركيب صورة القرص.',
+    # płyty archiwalne: sprawdzanie płyty i ścieżki (disc/verify.py, disc/export.py)
+    'Sprawdzanie płyty przerwane.':
+        'توقّف فحص القرص.',
+    'pliki spoza spisu sum: {files}':
+        'ملفات خارج قائمة المجاميع: {files}',
+    'spis sum różni się od zapisanego w rejestrze płyt':
+        'قائمة المجاميع تختلف عن المسجّلة في سجل الأقراص',
+    'Płyta {label} ma problemy — {details}.':
+        'في القرص {label} مشكلات — {details}.',
+    'Płyta {label} jest cała: wszystkie pliki zgodne z sumami ({count}).':
+        'القرص {label} سليم: كل الملفات تطابق مجاميعها ({count}).',
+    'To nie jest płyta archiwalna Sigelith Backup (brak opisu {name}).':
+        'هذا ليس قرص أرشيف من Sigelith Backup (الوصف {name} غير موجود).',
+    'Spis sum na płycie jest nieczytelny: {error}':
+        'تعذّرت قراءة قائمة المجاميع على القرص: {error}',
+    'Płyta: sprawdzanie plików…':
+        'القرص: جارٍ فحص الملفات…',
+    'Płyta: sprawdzanie pieczęci…':
+        'القرص: جارٍ فحص الختم…',
+    'Brak plików pieczęci na płycie: {error}':
+        'ملفات الختم مفقودة على القرص: {error}',
+    'Spis wersji na płycie ma nieznany format.':
+        'صيغة قائمة ملفات الإصدار على القرص غير معروفة.',
+    'Pieczęć na płycie nie zgadza się ze spisem plików.':
+        'الختم على القرص لا يطابق قائمة الملفات.',
+    'Potwierdzenie Sigelith na płycie się nie sprawdza: {problems}':
+        'تأكيد Sigelith على القرص لم يجتز التحقق: {problems}',
+    'Pliki na płycie różnią się od oznakowanego spisu: {files}':
+        'ملفات على القرص تختلف عن القائمة المختومة زمنيًا: {files}',
+    'Dowody plików na płycie nie prowadzą do korzenia pieczęci: {files}':
+        'إثباتات الملفات على القرص لا تؤدي إلى جذر الختم: {files}',
+    'Spis wersji zawiera ścieżki niedozwolone na płycie: {files}':
+        'تحتوي قائمة ملفات الإصدار على مسارات غير مسموح بها على القرص: {files}',
+    # płyty archiwalne: ścieżki z obcej płyty (disc/verify.py)
+    'ścieżki niedozwolone: {files}':
+        'مسارات غير مسموح بها: {files}',
+    # płyty archiwalne: poprawki po przeglądzie poprawności (disc/par2.py, disc/export.py)
+    'PAR2 objął {done} z {count} plików zestawu — dane naprawcze byłyby niepełne.':
+        'شمل PAR2 \u200f{done} من {count} ملفات المجموعة — ستكون بيانات الإصلاح ناقصة.',
+    'Nie udało się uruchomić programu par2: {error}':
+        'تعذّر تشغيل برنامج par2: {error}',
+    'Za mało miejsca na dysku z folderem płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        'لا توجد مساحة كافية على محرك الأقراص الذي يضم مجلد القرص: يلزم نحو {need} غيغابايت، والمتاح {free} غيغابايت.',
+    'Zapis w folderze płyty się nie udał: {error}':
+        'فشلت الكتابة في مجلد القرص: {error}',
+    'Nie znam rozmiaru części plików — podaj hasło kopii, żeby policzyć miejsce na płycie.':
+        'حجم بعض الملفات غير معروف — أدخل كلمة مرور النسخة الاحتياطية لحساب المساحة على القرص.',
+    # płyty archiwalne: poprawki po przeglądzie stabilności (disc/par2.py, disc/export.py)
+    'par2 zakończył się błędem (kod {code}): {error}':
+        'انتهى par2 بخطأ (الرمز {code}): {error}',
+    'Tych plików z kopii nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        'لا يمكن قراءة ملفات النسخة الاحتياطية هذه الآن لأن برنامجًا آخر يفتحها: {files}. أغلق ذلك البرنامج وحاول مجددًا.',
+    # silnik kopii: nazwa pliku z niesparowanym znakiem zastępczym UTF-16 (snapshot.py, engine.py)
+    'Tych plików nie ma w kopii, bo ich nazwy zawierają uszkodzony znak, którego kopia nie zapisze: {files}. Zmień ich nazwy, a trafią do następnej kopii.':
+        'هذه الملفات ليست في النسخة الاحتياطية لأن أسماءها تحتوي على حرف تالف لا تستطيع النسخة حفظه: {files}. غيّر أسماءها وستدخل في النسخة التالية.',
+    # płyty archiwalne, etap 4b: podpisy „2 z 3” (disc/export.py, disc/verify.py); słowa jak na stronie Sigelith
+    'Podpisów strażników dziennika nie udało się pobrać ({error}) — płyta ma pieczęć bez nich.':
+        'تعذّر تنزيل توقيعات الموقّعين المشاركين على السجل ({error}) — يحمل القرص الختم من دونها.',
+    'UWAGA: część podpisów pod stempel pobranych z Sigelith się nie zgadza ({names}) — na płytę trafiły tylko zgodne. Sprawdź stempel na stronie {page}':
+        'تنبيه: بعض توقيعات الختم التي نُزّلت من Sigelith غير متطابقة ({names}) — لم يدخل القرص إلا المتطابق منها. تحقق من الختم على الصفحة {page}',
+    'Stempel ma na razie {valid} z 3 podpisów — strażnicy dziennika podpisują go zwykle w ciągu minuty. Płytę można przygotować ponownie później.':
+        'للختم حتى الآن {valid} من 3 توقيعات — يوقّعه الموقّعون المشاركون على السجل عادةً خلال دقيقة. يمكنك تجهيز القرص مرة أخرى لاحقًا.',
+    'Podpisy strażników dziennika na płycie nie dotyczą tej pieczęci.':
+        'توقيعات الموقّعين المشاركين على السجل الموجودة على القرص لا تخص هذا الختم.',
+    'Podpisy pod stempel zapisane na płycie się nie zgadzają: {names}.':
+        'توقيعات الختم المحفوظة على القرص غير متطابقة: {names}.',
+    # płyty archiwalne, etap 5: płyta szyfrowana age (disc/encryption.py, disc/verify.py)
+    'Podaj hasło płyty — bez niego nikt, także Ty, nie odczyta płyty.':
+        'أدخل كلمة مرور القرص — من دونها لن يتمكن أحد، ولا أنت، من قراءة القرص.',
+    'Hasło płyty powinno mieć co najmniej {count} znaków — płyta leży latami poza Twoją kontrolą.':
+        'يجب أن تتكون كلمة مرور القرص من {count} حرفًا على الأقل — فالقرص سيبقى سنوات خارج سيطرتك.',
+    'W haśle płyty używaj tylko znaków z angielskiej klawiatury, bez polskich liter i bez spacji na początku i końcu — po latach wpiszesz je na każdym komputerze.':
+        'استخدم في كلمة مرور القرص أحرف لوحة المفاتيح الإنجليزية فقط — من دون أحرف عربية أو حروف بعلامات، ومن دون مسافات في البداية أو النهاية — حتى تتمكن من كتابتها على أي حاسوب بعد سنوات.',
+    'Na płycie brakuje klucza płyty ({name}): {error}':
+        'مفتاح القرص ({name}) غير موجود على القرص: {error}',
+    'Hasło płyty się nie zgadza.':
+        'كلمة مرور القرص غير صحيحة.',
+    'Klucz płyty ({name}) jest uszkodzony: {error}':
+        'مفتاح القرص ({name}) تالف: {error}',
+    'Treść płyty szyfrowanej sprawdzisz po podaniu hasła płyty.':
+        'يمكنك التحقق من محتوى القرص المشفّر بعد إدخال كلمة مرور القرص.',
+    # płyty archiwalne, etap 6: archiwum ad hoc (disc/archive.py, disc/export.py, engine.py)
+    'Archiwum „{name}” ma już pełną pieczęć — można je nagrać na płytę.':
+        'أصبح للأرشيف «{name}» ختم كامل — يمكن الآن نسخه على قرص.',
+    'Archiwum: liczenie sum kontrolnych…':
+        'الأرشيف: جارٍ حساب المجاميع الاختبارية…',
+    'Archiwum: wyszukiwanie plików…':
+        'الأرشيف: جارٍ البحث عن الملفات…',
+    'Archiwum: znakowanie czasem Sigelith (wysyłana jest tylko suma kontrolna)…':
+        'الأرشيف: جارٍ الختم الزمني عبر Sigelith (يُرسَل مجموع اختباري فقط)…',
+    'Nazwa archiwum jest za długa (najwyżej {count} znaków).':
+        'اسم الأرشيف طويل جدًا (بحد أقصى {count} حرفًا).',
+    'Nie ma takiego pliku ani folderu: {path}':
+        'لا يوجد ملف أو مجلد بهذا الاسم: {path}',
+    'Nie wskazano plików ani folderów do archiwum.':
+        'لم يتم اختيار ملفات أو مجلدات للأرشيف.',
+    'Opis archiwum jest nieczytelny: {error}':
+        'تعذّرت قراءة وصف الأرشيف: {error}',
+    'Pieczęć archiwum się nie potwierdza: {problems}':
+        'ختم الأرشيف لا يتأكد: {problems}',
+    'Spis archiwum nie zgadza się z jego pieczęcią — z tego archiwum nie da się przygotować płyty.':
+        'قائمة ملفات الأرشيف لا تطابق ختمه — لا يمكن تجهيز قرص من هذا الأرشيف.',
+    'Te pliki zmieniły się od utworzenia archiwum: {files}.':
+        'تغيّرت هذه الملفات بعد إنشاء الأرشيف: {files}.',
+    'Tych plików nie da się odczytać: {files}':
+        'تعذّرت قراءة هذه الملفات: {files}',
+    'Tych plików nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        'لا يمكن قراءة هذه الملفات الآن لأن برنامجًا آخر يفتحها: {files}. أغلق ذلك البرنامج وحاول مجددًا.',
+    'Tych plików nie ma już tam, gdzie były przy tworzeniu archiwum: {files}.':
+        'لم تعد هذه الملفات حيث كانت عند إنشاء الأرشيف: {files}.',
+    'Tych plików nie ma w archiwum, bo ich nazwy zawierają uszkodzony znak: {files}. Zmień ich nazwy i utwórz archiwum ponownie.':
+        'هذه الملفات ليست في الأرشيف لأن أسماءها تحتوي على حرف تالف: {files}. غيّر أسماءها ثم أنشئ الأرشيف من جديد.',
+    'Utwórz nowe archiwum z obecnych plików.':
+        'أنشئ أرشيفًا جديدًا من الملفات الحالية.',
+    'W wybranych folderach są nowe pliki, których to archiwum nie obejmuje: {files}':
+        'في المجلدات المختارة ملفات جديدة لا يشملها هذا الأرشيف: {files}',
+    'W wybranych miejscach nie ma żadnych plików.':
+        'لا توجد أي ملفات في الأماكن المختارة.',
+    'Wybrane miejsca zachodzą na siebie: {paths}':
+        'الأماكن المختارة متداخلة: {paths}',
+    # płyty archiwalne, etap 7: zestawy kilku płyt i części dużych plików (disc/sets.py, disc/export.py)
+    'Te pliki są większe niż płyta, a ich nazwa albo ścieżka jest za długa albo niedozwolona na płycie, więc nie da się ich podzielić na części: {files}. Wybierz pliki bez nich.':
+        'هذه الملفات أكبر من القرص، واسمها أو مسارها طويل جدًا أو غير مسموح به على القرص، لذلك لا يمكن تقسيمها إلى أجزاء: {files}. اختر الملفات من دونها.',
+    'Te pliki zmieniły się od zapisu poprzedniej płyty zestawu, więc ich części nie złożyłyby się w całość: {files}. Przygotuj zestaw od nowa.':
+        'تغيّرت هذه الملفات منذ كتابة القرص السابق من المجموعة، لذلك لن تجتمع أجزاؤها في ملف كامل: {files}. جهّز المجموعة من جديد.',
+    'Na płycie tej pojemności nie zmieszczą się nawet opis płyty, pieczęć i narzędzia.':
+        'لا يتسع قرص بهذه السعة حتى لوصف القرص والختم والأدوات.',
+    # płyty archiwalne, etap 8: przywracanie z płyty i dowód pliku (disc/restore.py)
+    'Płyta jest zaszyfrowana — podaj hasło płyty.':
+        'القرص مشفّر — أدخل كلمة مرور القرص.',
+    'Część dowodów plików na płycie nie prowadzi do pieczęci ({count}) — te pliki przywrócę bez porównania z pieczęcią. Sprawdź płytę.':
+        'بعض إثباتات الملفات على القرص لا تؤدي إلى الختم ({count}) — ستُستعاد هذه الملفات دون مقارنتها بالختم. افحص القرص.',
+    'Płyta zawiera ścieżki niedozwolone — tych plików nie przywrócę: {files}':
+        'يحتوي القرص على مسارات غير مسموح بها — لن تُستعاد هذه الملفات: {files}',
+    'Archiwum {name} na płycie jest nieczytelne: {error}':
+        'تعذّرت قراءة الأرشيف {name} على القرص: {error}',
+    'Ta płyta nie ma dowodów pojedynczych plików (płyta bez pieczęci albo z kopii sprzed wersji 3.0).':
+        'لا يحتوي هذا القرص على إثباتات للملفات المفردة (قرص بلا ختم أو من نسخة احتياطية سابقة للإصدار 3.0).',
+    'Oświadczenie pieczęci na płycie nie zgadza się z pieczęcią płyty.':
+        'بيان الختم على القرص لا يطابق ختم القرص.',
+    'Gdy nagrywano płytę, pieczęć nie miała jeszcze podpisu tygodnia — pełny dowód pobierzesz po skrócie pieczęci: {page}':
+        'عند نسخ القرص لم يكن للختم توقيع أسبوعي بعد — احصل على الإثبات الكامل بواسطة بصمة الختم: {page}',
+    'Dowód pliku z płyty się nie sprawdza: {problems}':
+        'لا يمكن التحقق من إثبات الملف من القرص: {problems}',
+    'Tego pliku nie ma w dowodach plików tej płyty: {file}':
+        'هذا الملف ليس ضمن إثباتات الملفات على هذا القرص: {file}',
+    'Ta płyta nie należy do zestawu {set} — włóż płytę z tego zestawu.':
+        'هذا القرص لا ينتمي إلى المجموعة {set} — أدخل قرصًا من تلك المجموعة.',
+    '{file}: brak w archiwum {archive} na płycie':
+        '{file}: غير موجود في الأرشيف {archive} على القرص',
+    '{file}: część {number} nieczytelna: {error}':
+        '{file}: تعذّرت قراءة الجزء {number}: {error}',
+    '{file}: część {number} ma inny rozmiar niż w opisie płyty.':
+        '{file}: حجم الجزء {number} يختلف عمّا في وصف القرص.',
+    'Treść pliku z płyty nie zgadza się z pieczęcią — plik jest uszkodzony albo podmieniony. Sprawdź płytę i napraw ją danymi naprawczymi PAR2.':
+        'محتوى الملف على القرص لا يطابق الختم — الملف تالف أو مستبدل. افحص القرص وأصلحه ببيانات الإصلاح PAR2.',
+    # płyty archiwalne, etap 8: plik z dowodów, którego nie ma na płycie (disc/restore.py)
+    'Tych plików z dowodów nie ma na płycie: {files}. Sprawdź płytę.':
+        'هذه الملفات من إثباتات الملفات غير موجودة على القرص: {files}. افحص القرص.',
+    # płyty archiwalne, etap 9: nagrywanie przez IMAPI2 (disc/burn.py, disc/image.py)
+    'Płyta: przygotowanie napędu…':
+        'القرص: تجهيز محرك الأقراص…',
+    'Płyta: nagrywanie…':
+        'القرص: جارٍ النسخ…',
+    'Płyta: zamykanie płyty…':
+        'القرص: إغلاق القرص…',
+    'W napędzie nie ma płyty.':
+        'لا يوجد قرص في محرك الأقراص.',
+    'Napęd nie obsługuje tej płyty.':
+        'محرك الأقراص لا يدعم هذا القرص.',
+    'Płyta jest włożona odwrotnie.':
+        'القرص مُدخَل بالمقلوب.',
+    'Płyta jeszcze się nie przygotowała — spróbuj za chwilę.':
+        'القرص ليس جاهزًا بعد — حاول مرة أخرى بعد لحظة.',
+    'Napęd jest zajęty przez inny program.':
+        'محرك الأقراص مستخدم من برنامج آخر.',
+    'Płyta jest zabezpieczona przed zapisem.':
+        'القرص محمي ضد الكتابة.',
+    'Napęd nie odpowiedział w wyznaczonym czasie.':
+        'لم يستجب محرك الأقراص في الوقت المحدد.',
+    'Tej płyty nie da się nagrać w tym napędzie.':
+        'لا يمكن نسخ هذا القرص في محرك الأقراص هذا.',
+    'Obraz nie zmieści się na tej płycie.':
+        'لن تتسع الصورة على هذا القرص.',
+    'Płyta nie jest pusta.':
+        'القرص ليس فارغًا.',
+    'Windows nie nagrywa płyt z danymi w tym napędzie.':
+        'لا يستطيع Windows نسخ أقراص البيانات في محرك الأقراص هذا.',
+    'W napędzie nie ma płyty — włóż czystą płytę.':
+        'لا يوجد قرص في محرك الأقراص — أدخل قرصًا فارغًا.',
+    'Napęd zgłasza, że płyta jest uszkodzona albo nieobsługiwana.':
+        'يُبلغ محرك الأقراص بأن القرص تالف أو غير مدعوم.',
+    'Płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę, jedną zamkniętą sesją.':
+        'القرص ليس فارغًا — لا يُنسخ الأرشيف إلا على قرص فارغ، في جلسة واحدة مغلقة.',
+    'To płyta wielokrotnego zapisu — archiwum na niej da się nadpisać albo skasować. Na archiwum lepsza jest płyta jednokrotnego zapisu, najlepiej M-DISC.':
+        'هذا قرص قابل لإعادة الكتابة — يمكن الكتابة فوق الأرشيف عليه أو محوه. القرص الذي يُكتب مرة واحدة أفضل للأرشيف، ويُفضّل M-DISC.',
+    'Płytę BD-R XL odczytają tylko napędy BDXL — starsze napędy Blu-ray już nie.':
+        'لا تقرأ قرص BD-R XL إلا محركات BDXL — أما محركات Blu-ray الأقدم فلا.',
+    'Napęd jest zajęty przez inny program ({owner}) — zamknij go i spróbuj ponownie.':
+        'محرك الأقراص مستخدم من برنامج آخر ({owner}) — أغلقه وحاول مرة أخرى.',
+    'Na tej płycie ({name}) nie nagramy archiwum — włóż czystą płytę DVD±R albo BD-R.':
+        'لا يمكن نسخ الأرشيف على هذا القرص ({name}) — أدخل قرص DVD±R أو BD-R فارغًا.',
+    'Obraz ({need} MB) nie zmieści się na tej płycie (wolne {free} MB).':
+        'لن تتسع الصورة ({need} ميغابايت) على هذا القرص (المتاح {free} ميغابايت).',
+    'Obraz płyty nie przeszedł sprawdzenia — nie nagram go: {details}':
+        'لم تجتز صورة القرص الفحص — لن تُنسخ: {details}',
+    'Napęd nie odpowiada: {error}':
+        'محرك الأقراص لا يستجيب: {error}',
+    'Nie udało się otworzyć obrazu płyty: {error}':
+        'تعذّر فتح صورة القرص: {error}',
+    'Płyta {label} nie pojawiła się w napędzie — włóż ją i spróbuj ponownie.':
+        'لم يظهر القرص {label} في محرك الأقراص — أدخله وحاول مرة أخرى.',
+    'Nagrywanie się nie udało: {error}':
+        'فشل النسخ: {error}',
+    'Za mało miejsca na dysku na obraz płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        'لا توجد مساحة كافية على القرص لصورة القرص: يلزم نحو {need} غيغابايت، والمتاح {free} غيغابايت.',
+    # płyty archiwalne, etap 10a: okno „Płyty archiwalne” (ui/disc_dialog.py)
+    'Płyty archiwalne…':
+        'أقراص الأرشيف…',
+    'Rejestr płyt archiwalnych: co jest na której płycie, gdzie leży i kiedy ją sprawdzić':
+        'سجل أقراص الأرشيف: ما الموجود على كل قرص، وأين يُحفظ، ومتى يجب فحصه',
+    'Płyty archiwalne':
+        'أقراص الأرشيف',
+    'Etykieta':
+        'التسمية',
+    'Nagrana':
+        'تاريخ النسخ',
+    'Nośnik':
+        'الوسيط',
+    'Zawartość':
+        'المحتوى',
+    'Pieczęć':
+        'الختم',
+    'Miejsce':
+        'المكان',
+    'Następne sprawdzenie':
+        'الفحص التالي',
+    'pełna':
+        'كامل',
+    'czeka na Bitcoin':
+        'بانتظار Bitcoin',
+    'czeka na podpis tygodnia':
+        'بانتظار توقيع الأسبوع',
+    'czeka na Sigelith':
+        'بانتظار Sigelith',
+    'Zatrzymuje sprawdzanie — płyta zostaje nietknięta':
+        'يوقف الفحص — ويبقى القرص دون أي تغيير',
+    'Inny folder (kopia płyty na dysku)…':
+        'مجلد آخر (نسخة من القرص على محرك أقراص)…',
+    'Płyta:':
+        'القرص:',
+    'Rejestr płyt leży tylko na tym komputerze i w katalogach kopii — do Sigelith nie trafia z niego nic. Płytę sprawdzaj co dwa lata: program przeczyta każdy plik, sprawdzi sumy i pieczęć, a wynik zapisze tutaj.':
+        'يُحفظ سجل الأقراص على هذا الحاسوب وفي مجلدات النسخ الاحتياطية فقط — ولا يُرسل منه شيء إلى Sigelith. افحص كل قرص كل سنتين: سيقرأ البرنامج كل ملف ويفحص المجاميع والختم ويسجّل النتيجة هنا.',
+    'Płyty z rejestru — zaznacz płytę, żeby zobaczyć szczegóły':
+        'الأقراص المسجّلة — حدد قرصًا لعرض تفاصيله',
+    'Szukaj pliku na płytach — część nazwy albo ścieżki':
+        'ابحث عن ملف على الأقراص — جزء من الاسم أو المسار',
+    'Pokazuje, na której płycie leży plik — według list plików w rejestrze':
+        'يبيّن القرص الذي يحوي الملف — بحسب قوائم الملفات في السجل',
+    'Sprawdź płytę…':
+        'فحص القرص…',
+    'Czyta każdy plik płyty i sprawdza sumy, pieczęć i dowody plików; wynik trafia do rejestru':
+        'يقرأ كل ملف على القرص ويفحص المجاميع والختم وإثباتات الملفات؛ وتُسجَّل النتيجة في السجل',
+    'Wczytaj rejestr…':
+        'تحميل السجل…',
+    'Dołącza rejestr z płyty (folder „catalog”) albo z katalogu kopii — np. na nowym komputerze':
+        'يضيف السجل من قرص (مجلد «catalog») أو من مجلد نسخة احتياطية — مثلًا على حاسوب جديد',
+    'Miejsce przechowywania…':
+        'مكان الحفظ…',
+    'Zapisuje, gdzie leży zaznaczona płyta':
+        'يسجّل مكان حفظ القرص المحدد',
+    'Zamyka okno':
+        'يغلق النافذة',
+    'Czas sprawdzić płyty (co dwa lata): {labels}.':
+        'حان وقت فحص هذه الأقراص (كل سنتين): {labels}.',
+    'Zaznacz płytę, żeby zobaczyć szczegóły.':
+        'حدد قرصًا لعرض تفاصيله.',
+    'W rejestrze nie ma jeszcze płyt — pojawią się tu po nagraniu albo po wczytaniu rejestru z płyty.':
+        'لا توجد أقراص في السجل بعد — ستظهر هنا بعد النسخ أو بعد تحميل السجل من قرص.',
+    'Płyta {label} (nr {number}), nagrana {date} UTC.':
+        'القرص {label} (رقم {number})، نُسخ في {date} UTC.',
+    'Płyta {disc} z {discs} zestawu {set}.':
+        'القرص {disc} من {discs} في المجموعة {set}.',
+    'Źródło: archiwum „{name}”.':
+        'المصدر: الأرشيف «{name}».',
+    'Źródło: wersja kopii {version}.':
+        'المصدر: إصدار النسخة الاحتياطية {version}.',
+    'SHA-256 obrazu płyty: {sha}':
+        'بصمة SHA-256 لصورة القرص: {sha}',
+    'Sprawdzenie {date}: {summary}':
+        'فحص {date}: {summary}',
+    '(część {part})':
+        '(الجزء {part})',
+    'Na płytach z rejestru nie ma takiego pliku.':
+        'لا يوجد ملف كهذا على الأقراص المسجّلة.',
+    'Sprawdź płytę':
+        'فحص القرص',
+    'Hasło płyty':
+        'كلمة مرور القرص',
+    'Płyta {label} jest zaszyfrowana. Bez hasła sprawdzę, czy pliki są nienaruszone, a z hasłem także, czy ich treść zgadza się z pieczęcią.':
+        'القرص {label} مشفّر. من دون كلمة المرور سأتحقق من سلامة الملفات، ومعها سأتحقق أيضًا من مطابقة محتواها للختم.',
+    'Sprawdzanie płyty {label}…':
+        'جارٍ فحص القرص {label}…',
+    'Wczytaj rejestr':
+        'تحميل السجل',
+    'Wskaż płytę, jej folder „catalog” albo katalog kopii':
+        'حدد قرصًا أو مجلده «catalog» أو مجلد نسخة احتياطية',
+    'Rejestr wczytany — nowych płyt: {count}.':
+        'تم تحميل السجل — أقراص جديدة: {count}.',
+    'Miejsce przechowywania':
+        'مكان الحفظ',
+    'Gdzie leży płyta {label}? Np. szafa w biurze, sejf u rodziców.':
+        'أين يُحفظ القرص {label}؟ مثلًا: خزانة في المكتب، أو خزنة في بيت الوالدين.',
+    'Nie ma tu rejestru płyt — wskaż płytę, jej folder „catalog” albo katalog kopii.':
+        'لا يوجد سجل أقراص هنا — حدد قرصًا أو مجلده «catalog» أو مجلد نسخة احتياطية.',
+    'Rejestr na tej płycie jest zaszyfrowany — podaj hasło płyty.':
+        'السجل على هذا القرص مشفّر — أدخل كلمة مرور القرص.',
+    'Listy plików płyt w tym katalogu kopii są zaszyfrowane — podaj hasło kopii.':
+        'قوائم ملفات الأقراص في مجلد النسخة الاحتياطية هذا مشفّرة — أدخل كلمة مرور النسخة الاحتياطية.',
+    'zestaw {disc}/{discs}':
+        'المجموعة {disc}/{discs}',
+    # płyty archiwalne, etap 10a: płyta spoza rejestru dopisana z niej samej
+    'Tej płyty nie ma w rejestrze. Dopisać ją na podstawie danych z płyty — razem z wcześniejszymi płytami z jej katalogu?':
+        'هذا القرص غير موجود في السجل. هل تريد إضافته بناءً على البيانات الموجودة على القرص — مع الأقراص السابقة من فهرسه؟',
+    'Listę plików płyty szyfrowanej odczytam dopiero z hasłem płyty.':
+        'لا يمكنني قراءة قائمة ملفات القرص المشفّر إلا بكلمة مرور القرص.',
+    'Płyta {label} jest już w rejestrze — razem z wynikiem sprawdzenia.':
+        'أصبح القرص {label} في السجل — مع نتيجة الفحص.',
+    'Opis płyty {label} jest niepełny — płyty nie da się dopisać do rejestru.':
+        'وصف القرص {label} ناقص — لا يمكن إضافة القرص إلى السجل.',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — źródło, płyta, plan
+    'Nagraj płytę archiwalną':
+        'نسخ قرص أرشيف',
+    'Nagraj płytę…':
+        'نسخ القرص…',
+    'Kreator: wersja kopii albo archiwum → płyta albo zestaw płyt, sprawdzenie i wpis do rejestru':
+        'معالج: إصدار نسخة احتياطية أو أرشيف ← قرص أو مجموعة أقراص، ثم الفحص والتسجيل في السجل',
+    'Co nagrać?':
+        'ماذا تريد أن تنسخ؟',
+    'Krok 1 z 4 — źródło płyty':
+        'الخطوة 1 من 4 — مصدر القرص',
+    'Wersja kopii':
+        'إصدار النسخة الاحتياطية',
+    'Archiwum wybranych plików i folderów':
+        'أرشيف للملفات والمجلدات المحددة',
+    'Nowe archiwum…':
+        'أرشيف جديد…',
+    'Nowe archiwum':
+        'أرشيف جديد',
+    'Spis, oświadczenie i znacznik czasu Sigelith dla wybranych plików — potem nagrasz je na płytę':
+        'قائمة وبيان وختم زمني من Sigelith للملفات المحددة — ثم يمكنك نسخها على قرص',
+    'Wersje kopii pokażą się, gdy na stronie „Przywracanie” wskażesz folder kopii.':
+        'ستظهر إصدارات النسخة الاحتياطية عندما تحدد مجلد النسخة في صفحة «الاستعادة».',
+    'Przypomnij, gdy pieczęć będzie pełna':
+        'ذكّرني عندما يكتمل الختم',
+    'Foldery do nagrania — odznacz te, których nie chcesz na płycie:':
+        'المجلدات المطلوب نسخها — ألغِ تحديد ما لا تريده على القرص:',
+    'Wybierz wersję kopii albo utwórz archiwum przyciskiem „Nowe archiwum…”.':
+        'اختر إصدار نسخة احتياطية أو أنشئ أرشيفًا بالزر «أرشيف جديد…».',
+    'Wczytywanie źródła…':
+        'جارٍ تحميل المصدر…',
+    '(tylko pliki wprost w tym folderze)':
+        '(الملفات الموجودة مباشرة في هذا المجلد فقط)',
+    'Źródło bez pieczęci — płyta będzie miała tylko sumy kontrolne plików.':
+        'المصدر بلا ختم — لن يحوي القرص إلا مجاميع التحقق للملفات.',
+    'Pieczęć pełna (podpis tygodnia i kotwica w Bitcoinie) — trafi na płytę w całości.':
+        'الختم كامل (توقيع الأسبوع والترسيخ في Bitcoin) — وسيُنسخ على القرص كاملًا.',
+    'Pieczęć czeka jeszcze na podpis tygodnia (po zamknięciu tygodnia w Sigelith).':
+        'ما زال الختم بانتظار توقيع الأسبوع (بعد إغلاق الأسبوع في Sigelith).',
+    'Pieczęć czeka jeszcze na zapis w Sigelith.':
+        'ما زال الختم بانتظار تسجيله في Sigelith.',
+    'Możesz nagrać płytę teraz — README na płycie powie, gdzie znaleźć pełny dowód — albo poczekać, aż pieczęć będzie pełna.':
+        'يمكنك نسخ القرص الآن — وسيبيّن ملف README على القرص أين تجد الإثبات الكامل — أو الانتظار حتى يكتمل الختم.',
+    'Przypomnę, gdy pieczęć archiwum „{name}” będzie pełna — wtedy nagrasz je na płytę.':
+        'سأذكّرك عندما يكتمل ختم الأرشيف «{name}» — وعندها يمكنك نسخه على قرص.',
+    'Tworzenie archiwum…':
+        'جارٍ إنشاء الأرشيف…',
+    'Program policzy sumy wybranych plików i oznakuje ich spis czasem Sigelith — do Sigelith trafia tylko suma kontrolna spisu.':
+        'سيحسب البرنامج مجاميع الملفات المحددة ويختم قائمتها زمنيًا عبر Sigelith — ولا يُرسل إلى Sigelith إلا مجموع التحقق للقائمة.',
+    'Dodaj folder…':
+        'إضافة مجلد…',
+    'Dodaj pliki…':
+        'إضافة ملفات…',
+    'Dodaje folder z całą zawartością':
+        'يضيف مجلدًا بكل محتوياته',
+    'Dodaje wybrane pliki':
+        'يضيف الملفات المحددة',
+    'Usuń z listy':
+        'إزالة من القائمة',
+    'Usuwa zaznaczone pozycje z listy':
+        'يزيل العناصر المحددة من القائمة',
+    'Nazwa archiwum, np. Zdjęcia 2019–2025':
+        'اسم الأرشيف، مثل: صور 2019–2025',
+    'Utwórz archiwum':
+        'إنشاء الأرشيف',
+    'Liczy sumy plików i znakuje spis czasem Sigelith':
+        'يحسب مجاميع الملفات ويختم القائمة زمنيًا عبر Sigelith',
+    'Zamyka okno bez tworzenia archiwum':
+        'يغلق النافذة من دون إنشاء أرشيف',
+    'Dodaj co najmniej jeden plik albo folder.':
+        'أضف ملفًا أو مجلدًا واحدًا على الأقل.',
+    'Na czym nagrać?':
+        'على أي وسيط تريد النسخ؟',
+    'Krok 2 z 4 — płyta, dane naprawcze i szyfrowanie':
+        'الخطوة 2 من 4 — القرص وبيانات الإصلاح والتشفير',
+    'Nagraj w nagrywarce':
+        'النسخ في محرك النسخ',
+    'Tylko obraz ISO — nagram go później':
+        'صورة ISO فقط — سأنسخها لاحقًا',
+    'Sprawdź płytę w napędzie':
+        'فحص القرص في المحرك',
+    'Odczytuje rodzaj płyty i wolne miejsce — nic nie zapisuje':
+        'يقرأ نوع القرص والمساحة الحرة — ولا يكتب شيئًا',
+    'Rodzaj płyty:':
+        'نوع القرص:',
+    'Według niego program liczy miejsce, gdy w napędzie nie ma jeszcze płyty albo przygotowujesz tylko obraz':
+        'يحسب البرنامج المساحة بحسبه عندما لا يكون في المحرك قرص بعد أو عندما تجهّز الصورة فقط',
+    'Płyta M-DISC':
+        'قرص M-DISC',
+    'Zapisuje w rejestrze, że to płyta M-DISC — przeznaczona do przechowywania przez dziesięciolecia':
+        'يسجّل في السجل أن هذا القرص من نوع M-DISC — المصمم للحفظ عقودًا',
+    'Dane naprawcze PAR2:':
+        'بيانات الإصلاح PAR2:',
+    'Ile danych płyty da się odtworzyć, gdy jej część stanie się nieczytelna':
+        'مقدار ما يمكن إعادة بنائه من القرص إذا أصبح جزء منه غير مقروء',
+    'Szyfruj płytę hasłem płyty':
+        'تشفير القرص بكلمة مرور القرص',
+    'Pliki na płycie zaszyfrowane (age) — bez hasła nikt ich nie odczyta, także Ty':
+        'ملفات القرص مشفّرة (age) — ومن دون كلمة المرور لن يقرأها أحد، ولا أنت',
+    'Hasło z generatora (zalecane)':
+        'كلمة مرور مولّدة (موصى بها)',
+    'Hasło płyty — kreski są jego częścią':
+        'كلمة مرور القرص — والشرطات جزء منها',
+    'Nowe hasło':
+        'كلمة مرور جديدة',
+    'Losuje nowe hasło':
+        'يولّد كلمة مرور جديدة',
+    'Własne hasło':
+        'كلمة مرور خاصة',
+    'Własne hasło płyty':
+        'كلمة مرور خاصة للقرص',
+    'Zapisz hasło albo po nagraniu wydrukuj kartę płyty — bez hasła nikt nie odczyta płyty. Hasło nie trafia do rejestru.':
+        'دوّن كلمة المرور أو اطبع بطاقة القرص بعد النسخ — فمن دونها لن يقرأ أحد القرص. ولا تُحفظ كلمة المرور في السجل.',
+    'Nie znaleziono nagrywarki — możesz przygotować obraz ISO i nagrać go później.':
+        'لم يُعثر على محرك نسخ — يمكنك تجهيز صورة ISO ونسخها لاحقًا.',
+    '{kind}: czysta, wolne {size}.':
+        '{kind}: فارغ، والمساحة الحرة {size}.',
+    '{kind}: płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę.':
+        '{kind}: القرص ليس فارغًا — يُنسخ الأرشيف على قرص فارغ فقط.',
+    'Plan płyt':
+        'خطة الأقراص',
+    'Krok 3 z 4 — ile płyt i gdzie powstaną obrazy':
+        'الخطوة 3 من 4 — عدد الأقراص ومكان إنشاء الصور',
+    'Folder roboczy płyt':
+        'مجلد عمل الأقراص',
+    'Zachowaj obrazy ISO po nagraniu (np. na drugi egzemplarz płyty)':
+        'الاحتفاظ بصور ISO بعد النسخ (مثلًا لنسخة ثانية من القرص)',
+    'Bez tego obraz znika po nagraniu i sprawdzeniu płyty':
+        'وإلا تُحذف الصورة بعد نسخ القرص وفحصه',
+    'Planowanie płyt…':
+        'جارٍ تخطيط الأقراص…',
+    'Płyt: {count} ({media}). Dane: {size}, {files}.':
+        'الأقراص: {count} ({media}). البيانات: {size}، {files}.',
+    'Pliki większe niż płyta, podzielone na części: {files}.':
+        'ملفات أكبر من القرص قُسّمت إلى أجزاء: {files}.',
+    'Foldery z mnóstwem drobnych plików, spakowane do archiwów tar: {folders}.':
+        'مجلدات تحوي ملفات صغيرة كثيرة، حُزمت في أرشيفات tar: {folders}.',
+    'Płyta {number}: ok. {size}':
+        'القرص {number}: نحو {size}',
+    'Płyty zestawu nagrywasz po kolei — program poprosi o każdą następną. Zestaw trzeba skończyć w tym oknie.':
+        'تُنسخ أقراص المجموعة واحدًا تلو الآخر — وسيطلب البرنامج كل قرص تالٍ. ويجب إكمال المجموعة في هذه النافذة.',
+    'Wskaż folder na zawartość i obrazy płyt.':
+        'حدد مجلدًا لمحتوى الأقراص وصورها.',
+    'Ścieżka folderu jest za długa — wybierz folder bliżej katalogu głównego dysku.':
+        'مسار المجلد طويل جدًا — اختر مجلدًا أقرب إلى جذر محرك الأقراص.',
+    'Za mało miejsca na dysku z folderem: potrzeba ok. {need}, wolne {free}.':
+        'لا توجد مساحة كافية على محرك الأقراص الذي يحوي المجلد: المطلوب نحو {need}، والحر {free}.',
+    'Sprawdzanie hasła kopii…':
+        'جارٍ التحقق من كلمة مرور النسخة الاحتياطية…',
+    'Poprzedni krok':
+        'الخطوة السابقة',
+    'Następny krok':
+        'الخطوة التالية',
+    'Zatrzymuje bieżący krok (samego zapisu płyty przerwać się nie da)':
+        'يوقف الخطوة الحالية (أما النسخ على القرص نفسه فلا يمكن إيقافه)',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — płyta po płycie, karta płyty
+    'Nagrywanie':
+        'النسخ',
+    'Krok 4 z 4 — płyta po płycie':
+        'الخطوة 4 من 4 — قرصًا بعد قرص',
+    'Sprawdza płytę w napędzie i po Twoim potwierdzeniu nagrywa obraz':
+        'يفحص القرص في المحرك وينسخ الصورة بعد تأكيدك',
+    'Spróbuj ponownie':
+        'إعادة المحاولة',
+    'Powtarza krok, który się nie udał':
+        'يعيد الخطوة التي فشلت',
+    'Następna płyta':
+        'القرص التالي',
+    'Przygotowuje kolejną płytę zestawu':
+        'يجهّز القرص التالي من المجموعة',
+    'Drukuj kartę płyty…':
+        'طباعة بطاقة القرص…',
+    'Karta z hasłem płyty — trzymaj ją osobno od płyty':
+        'بطاقة تحمل كلمة مرور القرص — احفظها بعيدًا عن القرص',
+    'Zapisz kartę płyty (PDF)…':
+        'حفظ بطاقة القرص (PDF)…',
+    'Plik z hasłem płyty — tajny jak samo hasło':
+        'ملف يحوي كلمة مرور القرص — سرّي كالكلمة نفسها',
+    'Płyta {disc} z {discs} — {label}':
+        'القرص {disc} من {discs} — {label}',
+    'Program przygotowuje zawartość płyty, obraz ISO i sprawdza obraz — płyta nie jest jeszcze potrzebna.':
+        'يجهّز البرنامج محتوى القرص وصورة ISO ويفحص الصورة — لا حاجة إلى القرص بعد.',
+    'Płyta {label}: zawartość, obraz ISO i sprawdzenie obrazu…':
+        'القرص {label}: المحتوى وصورة ISO وفحص الصورة…',
+    'Przygotowanie płyty {label}…':
+        'جارٍ تجهيز القرص {label}…',
+    'Obraz płyty nie przeszedł sprawdzenia: {details}':
+        'لم تجتز صورة القرص الفحص: {details}',
+    'Obraz gotowy i sprawdzony: {path} ({size}).':
+        'الصورة جاهزة ومفحوصة: {path} ({size}).',
+    'Płyta {label} jest w rejestrze. Obraz nagrasz dowolnym programem do nagrywania płyt; potem sprawdź płytę w oknie „Płyty archiwalne”.':
+        'القرص {label} مسجّل الآن. انسخ الصورة بأي برنامج لنسخ الأقراص، ثم افحص القرص في نافذة «أقراص الأرشيف».',
+    'Włóż czystą płytę do napędu {drive} i kliknij „Nagraj płytę…”.':
+        'أدخل قرصًا فارغًا في المحرك {drive} وانقر «نسخ القرص…».',
+    'Wpis do rejestru się nie udał: {error}':
+        'تعذّر التسجيل في السجل: {error}',
+    'Nagrać płytę {label} ({size}) w napędzie {drive}?':
+        'هل تريد نسخ القرص {label} ({size}) في المحرك {drive}؟',
+    'Zapisu nie da się przerwać ani cofnąć. Nie wyjmuj płyty i nie odłączaj nagrywarki, dopóki program nie skończy.':
+        'لا يمكن إيقاف النسخ أو التراجع عنه. لا تُخرج القرص ولا تفصل محرك النسخ حتى ينتهي البرنامج.',
+    'Nagrywanie płyty':
+        'نسخ القرص',
+    'Nagrywanie anulowane — płyta nietknięta.':
+        'أُلغي النسخ — والقرص لم يُمسّ.',
+    'Trwa zapis płyty — nie wyjmuj płyty i nie odłączaj nagrywarki.':
+        'جارٍ نسخ القرص — لا تُخرجه ولا تفصل محرك النسخ.',
+    'Nagrywanie płyty {label}…':
+        'جارٍ نسخ القرص {label}…',
+    'Nagranie się nie udało. Włóż nową czystą płytę i spróbuj jeszcze raz — obraz jest gotowy.':
+        'فشل النسخ. أدخل قرصًا فارغًا جديدًا وحاول مرة أخرى — فالصورة جاهزة.',
+    'Nagraj na nowej płycie…':
+        'النسخ على قرص جديد…',
+    'Płyta {label} nagrana i wpisana do rejestru.':
+        'نُسخ القرص {label} وسُجّل في السجل.',
+    'Napęd wysunął płytę. Wsuń ją z powrotem i kliknij OK — sprawdzę, czy nagranie jest całe.':
+        'أخرج المحرك القرص. أعده إلى الداخل وانقر «موافق» — وسأتحقق من سلامة النسخ.',
+    'Sprawdzanie nagranej płyty: program czyta każdy plik.':
+        'جارٍ فحص القرص المنسوخ: يقرأ البرنامج كل ملف.',
+    'Sprawdzanie nagranej płyty {label}…':
+        'جارٍ فحص القرص المنسوخ {label}…',
+    'Sprawdzanie przerwane — sprawdź płytę później w oknie „Płyty archiwalne”.':
+        'توقف الفحص — افحص القرص لاحقًا في نافذة «أقراص الأرشيف».',
+    'Nagrana płyta nie przeszła sprawdzenia. Zniszcz ją i nagraj obraz jeszcze raz na nowej płycie — z tą samą etykietą.':
+        'لم يجتز القرص المنسوخ الفحص. أتلفه وانسخ الصورة مرة أخرى على قرص جديد — بالتسمية نفسها.',
+    'Płyta {label} gotowa.':
+        'القرص {label} جاهز.',
+    'Przygotuj płytę {disc} z {discs}':
+        'تجهيز القرص {disc} من {discs}',
+    'Gotowe — płyt w rejestrze: {count}.':
+        'تم — عدد الأقراص في السجل: {count}.',
+    'Wydrukuj kartę płyty z hasłem i przechowuj ją osobno od płyty.':
+        'اطبع بطاقة القرص التي تحمل كلمة المرور واحفظها بعيدًا عن القرص.',
+    'Karta płyty':
+        'بطاقة القرص',
+    'Karta płyty {label} z hasłem nie została wydrukowana ani zapisana. Bez hasła nikt nie odczyta płyty. Przejść dalej mimo to?':
+        'لم تُطبع بطاقة القرص {label} التي تحمل كلمة المرور ولم تُحفظ. ومن دون كلمة المرور لن يقرأ أحد القرص. هل تريد المتابعة رغم ذلك؟',
+    'Karta płyty {label} wysłana do drukarki.':
+        'أُرسلت بطاقة القرص {label} إلى الطابعة.',
+    'Plik PDF z kartą zawiera hasło płyty — jest tak samo tajny jak hasło. Nie zapisuj go w chmurze, w telefonie ani obok płyty. Zapisać mimo to?':
+        'ملف PDF الخاص بالبطاقة يحوي كلمة مرور القرص — فهو سرّي كالكلمة نفسها. لا تحفظه في السحابة أو على الهاتف أو بجوار القرص. هل تريد الحفظ رغم ذلك؟',
+    'Karta płyty {label} zapisana: {path}':
+        'حُفظت بطاقة القرص {label}: {path}',
+    'Trwa zapis płyty — okno zamkniesz po jego zakończeniu.':
+        'جارٍ نسخ القرص — يمكنك إغلاق النافذة بعد انتهائه.',
+    'Zestaw nie jest skończony — gotowe płyty: {done} z {count}. Brakujących płyt nie da się później dograć do tego zestawu. Zamknąć?':
+        'المجموعة غير مكتملة — الأقراص الجاهزة: {done} من {count}. ولا يمكن إضافة الأقراص الناقصة إلى هذه المجموعة لاحقًا. هل تريد الإغلاق؟',
+    # płyty archiwalne, etap 10c: przywracanie z płyty (ui/disc_restore.py)
+    'Przywróć z płyty…':
+        'الاستعادة من قرص…',
+    'Przywróć z płyty':
+        'الاستعادة من قرص',
+    'Pliki z płyty z powrotem na dysk — także pliki podzielone między płyty zestawu':
+        'إعادة ملفات القرص إلى محرك الأقراص — بما فيها الملفات المقسّمة على أقراص المجموعة',
+    'Zaznacz pliki do przywrócenia i wskaż, dokąd je zapisać.':
+        'حدد الملفات المطلوب استعادتها واختر مكان حفظها.',
+    'Na płycie':
+        'على القرص',
+    'Zaznacz wszystko':
+        'تحديد الكل',
+    'Zaznacza wszystkie pliki z płyty':
+        'يحدد جميع ملفات القرص',
+    'Odznacz wszystko':
+        'إلغاء تحديد الكل',
+    'Odznacza wszystkie pliki':
+        'يلغي تحديد جميع الملفات',
+    'Zatrzymuje przywracanie — pliki zapisane do tej pory zostają':
+        'يوقف الاستعادة — وتبقى الملفات المحفوظة حتى الآن',
+    'Przywróć zaznaczone':
+        'استعادة المحدد',
+    'Zapisuje zaznaczone pliki w katalogu docelowym; każdy plik sprawdzony sumą z płyty':
+        'يحفظ الملفات المحددة في المجلد الهدف؛ ويُفحص كل ملف بمجموع التحقق الموجود على القرص',
+    'Wczytaj następną płytę…':
+        'تحميل القرص التالي…',
+    'Następna płyta zestawu z częściami plików':
+        'القرص التالي من المجموعة الذي يحوي أجزاء ملفات',
+    'Inna płyta…':
+        'قرص آخر…',
+    'Otwiera inną płytę albo folder z kopią płyty':
+        'يفتح قرصًا آخر أو مجلدًا يحوي نسخة من قرص',
+    'Zapisz dowód pliku…':
+        'حفظ إثبات الملف…',
+    'Dowód zaznaczonego pliku (.sigelith-proof) z pieczęci na płycie — do sprawdzenia bez programu':
+        'إثبات الملف المحدد (.sigelith-proof) من الختم على القرص — يمكن التحقق منه من دون البرنامج',
+    'Sprawdź zestaw…':
+        'فحص المجموعة…',
+    'Czyta części plików podzielonych z kolejnych płyt zestawu i porównuje całość z pieczęcią — nic nie zapisuje':
+        'يقرأ أجزاء الملفات المقسّمة من أقراص المجموعة بالتتابع ويقارن الكل بالختم — ولا يكتب شيئًا',
+    'Wczytywanie płyty…':
+        'جارٍ تحميل القرص…',
+    'Płyta {label}: {count} {files}.':
+        'القرص {label}: {count} {files}.',
+    'Zaznacz pliki do przywrócenia.':
+        'حدد الملفات المطلوب استعادتها.',
+    'Przywracanie z płyty {label}…':
+        'جارٍ الاستعادة من القرص {label}…',
+    'Pliki podzielone czekają na płytę {disc} z {discs} zestawu {set}.':
+        'الملفات المقسّمة بانتظار القرص {disc} من {discs} في المجموعة {set}.',
+    'To płyta {label}, leży: {location}.':
+        'إنه القرص {label}، ومكان حفظه: {location}.',
+    'To płyta {label}.':
+        'إنه القرص {label}.',
+    'Włóż ją i kliknij „Wczytaj następną płytę…”.':
+        'أدخله وانقر «تحميل القرص التالي…».',
+    'Dowód pliku zapisany: {path}':
+        'حُفظ إثبات الملف: {path}',
+    'Sprawdzanie zestawu: płyta {label}…':
+        'جارٍ فحص المجموعة: القرص {label}…',
+    'Sprawdzanie zestawu potrzebuje płyty {disc} z {discs}.':
+        'يحتاج فحص المجموعة إلى القرص {disc} من {discs}.',
+    'Włóż ją i wskaż w następnym oknie.':
+        'أدخله واختره في النافذة التالية.',
+    'Pliki podzielone zestawu zgodne z pieczęcią: {count}.':
+        'الملفات المقسّمة في المجموعة المطابقة للختم: {count}.',
+    'Niezgodne albo nieczytelne: {files}':
+        'غير مطابقة أو غير مقروءة: {files}',
+    'Bez sumy całości do porównania (płyta szyfrowana bez pieczęci): {files}':
+        'لا يوجد مجموع تحقق للملف كاملًا للمقارنة (قرص مشفّر بلا ختم): {files}',
+    'Pliki podzielone nie są złożone — brakuje płyty {disc}. Zamknięcie usunie ich części zapisane do tej pory. Zamknąć?':
+        'لم تُجمع الملفات المقسّمة — ينقص القرص {disc}. وسيحذف الإغلاق الأجزاء المحفوظة حتى الآن. هل تريد الإغلاق؟',
+    'w archiwum {name}':
+        'داخل الأرشيف {name}',
+    'części na płytach {discs}':
+        'أجزاء على الأقراص {discs}',
+    # płyty archiwalne, etap 10d: przypomnienia o wersjach i płytach, blokada wersji na czas nagrywania
+    'Program przypomni o nagraniu, gdy pieczęć będzie pełna':
+        'سيذكّرك البرنامج بالنسخ عندما يكتمل الختم',
+    'Przypomnę po kopii, przy której pieczęć wersji {version} będzie już pełna — wtedy nagrasz ją na płytę.':
+        'سأذكّرك بعد النسخ الاحتياطي الذي يكتمل عنده ختم الإصدار {version} — وعندها يمكنك نسخه على قرص.',
+    'Wersja kopii {version} ma już pełną pieczęć — można ją nagrać na płytę.':
+        'أصبح لإصدار النسخة الاحتياطية {version} ختم كامل — يمكن الآن نسخه على قرص.',
+    # płyty archiwalne, etap 12: zaznaczanie wszystkich folderów w kreatorze nagrania
+    'Zaznacza wszystkie foldery':
+        'يحدد جميع المجلدات',
+    'Odznacza wszystkie foldery':
+        'يلغي تحديد جميع المجلدات',
+    # płyty archiwalne, etap 12: instalacja próbna — pieczęć czekająca na podpis tygodnia, uzupełnianie oznakowanej wersji, spis sprzed 3.0, miejsce w folderze roboczym
+    'Potwierdzenie Sigelith na płycie nie ma jeszcze podpisu tygodnia — pełny dowód czasu pokaże strona podana w README płyty.':
+        'تأكيد Sigelith على القرص ليس فيه توقيع الأسبوع بعد — الإثبات الكامل للوقت ستعرضه الصفحة المذكورة في ملف README على القرص.',
+    'Wersja {name} ma pieczęć Sigelith. Uzupełnienie bez znakowania czasem podmieniłoby w niej zmienione pliki i pieczęć przestałaby się zgadzać z treścią. Włącz „Znakuj wersję czasem Sigelith” — pieczęć powstanie wtedy od nowa — albo zrób nową wersję.':
+        'للإصدار {name} ختم من Sigelith. استكماله دون طابع زمني سيستبدل فيه الملفات التي تغيّرت، ولن يعود الختم مطابقًا للمحتوى. فعّل «منح الإصدار طابعًا زمنيًا من Sigelith» — فيُنشأ الختم من جديد — أو أنشئ إصدارًا جديدًا.',
+    'Folder na zawartość i obrazy płyt:':
+        'مجلد محتوى الأقراص وصورها:',
+    'Potrzebne miejsce w tym folderze: ok. {size}.':
+        'المساحة المطلوبة في هذا المجلد: نحو {size}.',
+    'Pieczęć tej wersji powstała przed wersją 3.0 programu. Żeby płytę dało się sprawdzić, trafi na nią pełny spis wersji — nazwy i sumy wszystkich jej plików ({count}), także tych, których na płycie nie ma.':
+        'أُنشئ ختم هذا الإصدار قبل الإصدار 3.0 من البرنامج. ولكي يمكن التحقق من القرص، ستوضع عليه القائمة الكاملة للإصدار — أسماء جميع ملفاته ({count}) ومجاميعها الاختبارية، ومنها الملفات غير الموجودة على القرص.',
+    # kopie: szyfrowania nie zmieniamy dla istniejącej kopii; przywracanie, przeglądanie i płyty rozpoznają zapis po treści (błąd do 3.0.0)
+    'Kopia tych folderów w {path} jest bez szyfrowania. Szyfrowania nie da się włączyć dla istniejącej kopii: pliki zapisane wcześniej zostałyby jawne. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia zaszyfrowana.':
+        'النسخة الاحتياطية لهذه المجلدات في {path} غير مشفّرة. لا يمكن تشغيل التشفير لنسخة احتياطية موجودة: ستبقى الملفات المحفوظة سابقًا غير مشفّرة. اختر مجلد نسخ احتياطي جديدًا وفارغًا، وستُنشأ فيه نسخة احتياطية كاملة مشفّرة.',
+    'Kopia tych folderów w {path} jest zaszyfrowana. Szyfrowania nie da się wyłączyć dla istniejącej kopii. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia bez szyfrowania.':
+        'النسخة الاحتياطية لهذه المجلدات في {path} مشفّرة. لا يمكن إيقاف التشفير لنسخة احتياطية موجودة. اختر مجلد نسخ احتياطي جديدًا وفارغًا، وستُنشأ فيه نسخة احتياطية كاملة غير مشفّرة.',
+    'Ten plik jest zaszyfrowany, a nie podano hasła do kopii. Wpisz hasło i przywróć jeszcze raz.':
+        'هذا الملف مشفّر، لكن لم تُدخَل كلمة مرور النسخة الاحتياطية. أدخل كلمة المرور واستعد مرة أخرى.',
+    'Plik {key} jest w kopii zaszyfrowany: podaj hasło do kopii.':
+        'الملف {key} مشفّر في النسخة الاحتياطية: أدخل كلمة مرور النسخة الاحتياطية.',
+    # szablony: zapamiętane hasło zostaje przy zastępowaniu szablonu; zapamiętujemy tylko poprawnie powtórzone
+    'Zaznaczono „Zapamiętaj hasło w Menedżerze poświadczeń Windows”, ale pole „Hasło do kopii” jest puste. Wpisz hasło w obu polach albo odznacz tę opcję.':
+        'خيار «حفظ كلمة المرور في إدارة بيانات الاعتماد في Windows» محدَّد، لكن حقل «كلمة مرور النسخة الاحتياطية» فارغ. أدخل كلمة المرور في الحقلين أو ألغِ تحديد هذا الخيار.',
+    # formy neutralne zamiast męskich w zwrotach do użytkownika (tłumaczenia bez zmian)
+    'Wskaż główny folder kopii (ten wybrany jako cel kopii), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
+        'حدد المجلد الرئيسي للنسخة الاحتياطية (الذي اخترته وجهةً)، لا مجلدًا مؤرَّخًا منفردًا. وسيقرأ البرنامج الفهرس بنفسه.',
+    'Bez tego kopia planowa ruszy dopiero po otwarciu programu.':
+        'من دون ذلك لن يبدأ النسخ الاحتياطي المجدول إلا عندما تفتح البرنامج بنفسك.',
+    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy włączysz kopię poza domem albo znaczniki czasu Sigelith.':
+        'نسخ احتياطية لمجلداتك على قرص خارجي، مع سجل للإصدارات وتشفير. يجري كل شيء على حاسوبك، دون حساب ودون قياس عن بُعد. ولا يتصل البرنامج بالإنترنت إلا إذا فعّلت بنفسك النسخة خارج المنزل أو طوابع Sigelith الزمنية.',
+    'Samodzielnie wskażesz, co ma trafić do kopii.':
+        'تحدد بنفسك ما يدخل النسخة الاحتياطية.',
+    'Kopię uruchamiasz samodzielnie — przyciskiem w programie albo z menu ikony przy zegarze.':
+        'تبدأ النسخ الاحتياطي بنفسك — بالزر في البرنامج أو من قائمة الأيقونة بجوار الساعة.',
+    # hasło szablonu przy przywracaniu; przypomnienia o pieczęci w tle; naprawa uszkodzonych plików
+    'Kopia jest zaszyfrowana. Program użyje hasła zapamiętanego dla szablonu „{name}”, chyba że wpiszesz inne.':
+        'النسخة الاحتياطية مشفّرة. سيستخدم البرنامج كلمة المرور المحفوظة للقالب «{name}» ما لم تُدخل كلمة مرور أخرى.',
+    'Pieczęć czeka jeszcze na kotwicę w Bitcoinie (zwykle kilka godzin).':
+        'ما زال الختم بانتظار الترسيخ في Bitcoin (عادةً بضع ساعات).',
+    'Uszkodzone pliki w kopii: {count}. Jeśli ich oryginały są na komputerze, następna kopia zapisze je od nowa.':
+        'ملفات تالفة في النسخة الاحتياطية: {count}. إذا كانت أصولها على الحاسوب، فسيكتبها النسخ الاحتياطي التالي مجددًا.',
+    'Pliki uszkodzone w kopii zapisane od nowa: {count}.':
+        'ملفات تالفة كُتبت مجددًا في النسخة الاحتياطية: {count}.',
+    'Pliki uszkodzone w kopii, które zostaną zapisane od nowa: {count}.':
+        'ملفات تالفة في النسخة الاحتياطية وستُكتب مجددًا: {count}.',
+    # „Zakończ program” w menu przy zegarze; „Zakończ” kończy kreator płyt (Finish)
+    'Zakończ program':
+        'إنهاء',
+    'Zakończ':
+        'إنهاء',
+    # 3.1.0: przyciski „?” (podręcznik na sigelith.org), „Zapisz folder…”, „Usuń z rejestru…”
+    'Strona podręcznika o tym oknie — otwiera się w przeglądarce':
+        'صفحة الدليل عن هذه النافذة — تُفتح في المتصفح',
+    'Pomoc':
+        'مساعدة',
+    'Zapisz folder…':
+        'حفظ المجلد…',
+    'Odtwarza zaznaczony folder z tej wersji, razem z podfolderami, w wybranym miejscu':
+        'يستعيد المجلد المحدد من هذا الإصدار مع مجلداته الفرعية إلى مكان تختاره',
+    'Gdzie zapisać folder?':
+        'أين تريد حفظ المجلد؟',
+    'Usuń z rejestru…':
+        'إزالة من السجل…',
+    'Gdy płyta zginęła albo zniszczała, albo gdy obrazu ISO nigdy nie nagrano — program przestanie o niej przypominać':
+        'عندما يضيع القرص أو يتلف، أو عندما لم تُنسخ صورة ISO قط — سيتوقف البرنامج عن التذكير به',
+    'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
+        'هل تريد إزالة القرص {label} من السجل؟ سيتوقف البرنامج عن التذكير بهذا القرص. ولا يغيّر ذلك شيئًا في القرص نفسه إن كان لديك.',
 }

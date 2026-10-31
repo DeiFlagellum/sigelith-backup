@@ -35,6 +35,7 @@ import uuid
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import BinaryIO
 
 from . import crypto
 from .crypto import ENCRYPTED_SUFFIX, KdfParams, PasswordKeyring
@@ -238,9 +239,14 @@ class ChunkStore:
                 self._known.add(cid)
         return present
 
-    def put(self, cid: str, data: bytes) -> int:
-        """Zapisuje fragment, jeśli go jeszcze nie ma. Zwraca liczbę zapisanych bajtów."""
-        if self.has(cid):
+    def put(self, cid: str, data: bytes, repair: bool = False) -> int:
+        """Zapisuje fragment, jeśli go jeszcze nie ma. Zwraca liczbę zapisanych bajtów.
+
+        ``repair``: plik, który sprawdzenie kopii znalazło uszkodzony — fragment o tym samym
+        identyfikatorze może być właśnie tym uszkodzonym, więc najpierw go czytamy i nadpisujemy
+        zły. Fragment jest wspólny, więc naprawa obejmuje każdą wersję, która z niego korzysta.
+        """
+        if self.has(cid) and (not repair or self._intact(cid)):
             return 0
         payload = crypto.encrypt_bytes(data, self.keyring) if self.keyring is not None else data
         target = self.path_for(cid)
@@ -249,6 +255,13 @@ class ChunkStore:
         with self._lock:
             self._known.add(cid)
         return len(payload)
+
+    def _intact(self, cid: str) -> bool:
+        try:
+            self.get(cid)
+        except (crypto.CryptoError, OSError):
+            return False
+        return True
 
     def get(self, cid: str) -> bytes:
         """Treść fragmentu — sprawdzona: identyfikator musi się zgadzać z treścią."""
@@ -308,8 +321,10 @@ def store_file(
     store: ChunkStore,
     progress: Callable[[int], None] | None = None,
     cancel: Callable[[], bool] | None = None,
+    repair: bool = False,
 ) -> tuple[Recipe, int]:
-    """Dzieli plik na fragmenty i zapisuje brakujące. Zwraca przepis i bajty zapisane."""
+    """Dzieli plik na fragmenty i zapisuje brakujące (``repair``: także uszkodzone, zob. ``put``).
+    Zwraca przepis i bajty zapisane."""
     digest = hashlib.sha256()
     chunks: list[tuple[str, int]] = []
     written = 0
@@ -318,7 +333,7 @@ def store_file(
         for data in iter_chunks(handle, cancel):
             digest.update(data)
             cid = store.chunk_id(data)
-            written += store.put(cid, data)
+            written += store.put(cid, data, repair=repair)
             chunks.append((cid, len(data)))
             size += len(data)
             if progress is not None:
@@ -354,28 +369,41 @@ def restore_file(
     """Składa plik z fragmentów; wynik trafia pod docelową nazwę dopiero po sprawdzeniu."""
     target = Path(target)
     tmp = target.with_name(target.name + ".part")
-    digest = hashlib.sha256()
-    written = 0
     try:
         with open(long_path(tmp), "wb") as out:
-            for cid, length in recipe.chunks:
-                if cancel is not None and cancel():
-                    raise crypto.OperationCancelled(tr("Operacja przerwana przez użytkownika."))
-                data = store.get(cid)
-                if len(data) != length:
-                    raise ChunkError(tr("Fragment {cid} jest uszkodzony.").format(cid=cid[:16]))
-                out.write(data)
-                digest.update(data)
-                written += length
-                if progress is not None:
-                    progress(length)
-        if written != recipe.size or digest.hexdigest() != recipe.sha256:
-            raise ChunkError(tr("Plik złożony z fragmentów różni się od zapisanego w przepisie."))
+            written = restore_into(recipe, store, out, progress, cancel)
         os.replace(long_path(tmp), long_path(target))
     except BaseException:
         with contextlib.suppress(OSError):
             os.remove(long_path(tmp))
         raise
+    return written
+
+
+def restore_into(
+    recipe: Recipe,
+    store: ChunkStore,
+    out: BinaryIO,
+    progress: Callable[[int], None] | None = None,
+    cancel: Callable[[], bool] | None = None,
+) -> int:
+    """Składa plik z fragmentów do strumienia ``out``. Suma sprawdzana na końcu: gdy się nie
+    zgadza, wywołujący musi odrzucić wszystko, co zapisał."""
+    digest = hashlib.sha256()
+    written = 0
+    for cid, length in recipe.chunks:
+        if cancel is not None and cancel():
+            raise crypto.OperationCancelled(tr("Operacja przerwana przez użytkownika."))
+        data = store.get(cid)
+        if len(data) != length:
+            raise ChunkError(tr("Fragment {cid} jest uszkodzony.").format(cid=cid[:16]))
+        out.write(data)
+        digest.update(data)
+        written += length
+        if progress is not None:
+            progress(length)
+    if written != recipe.size or digest.hexdigest() != recipe.sha256:
+        raise ChunkError(tr("Plik złożony z fragmentów różni się od zapisanego w przepisie."))
     return written
 
 

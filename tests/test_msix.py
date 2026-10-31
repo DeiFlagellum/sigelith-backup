@@ -6,6 +6,7 @@ import importlib.util
 import os
 import sys
 import time
+import tomllib
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
@@ -125,6 +126,12 @@ def test_package_version_has_four_numbers_ending_with_zero():
     assert build_msix.package_version("2.0.0") == "2.0.0.0"
     assert build_msix.package_version("2.1") == "2.1.0.0"
     assert build_msix.package_version(__version__).endswith(".0")
+
+
+def test_pyproject_version_matches_the_program():
+    # każda wersja w Sklepie musi mieć wyższy numer — oba miejsca razem (packaging/msix/README.md)
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    assert project["version"] == __version__
 
 
 def test_manifest_matches_the_program(tmp_path):

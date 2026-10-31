@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+title: "Sigelith Backup"
+abstract: >-
+  Versioned, optionally encrypted backups of folders on an external drive, for Windows.
+  Every version can be browsed like a folder, and files can be recovered even without
+  this program. No account, no ads, no telemetry. Optionally, backup versions can be
+  sealed in the public Sigelith timestamp log; only hashes are sent.
+authors:
+  - family-names: Koch
+    given-names: Adam
+    orcid: "https://orcid.org/0009-0008-7882-7426"
+repository-code: "https://github.com/DeiFlagellum/sigelith-backup"
+url: "https://sigelith.org/backup/"
+license: GPL-3.0-or-later
+keywords:
+  - backup
+  - versioning
+  - encryption
+  - timestamping
+  - Windows

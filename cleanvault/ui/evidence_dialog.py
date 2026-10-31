@@ -39,7 +39,8 @@ class EvidenceDialog(QDialog):
         self.setWindowTitle(tr("Dowody Sigelith"))
         self.resize(900, 600)
         layout = QVBoxLayout(self)
-        layout.addWidget(page_title(tr("Dowody Sigelith"), str(self.root / evidence.EVIDENCE_DIR)))
+        layout.addWidget(page_title(tr("Dowody Sigelith"), str(self.root / evidence.EVIDENCE_DIR),
+                                    manual="protect-evidence"))
         layout.addWidget(field_help(
             tr("Każdy stempel ma tu swój folder z dokładnie tym dokumentem, który oznakowano, i plikiem "
                ".beatproof. „Sprawdź” liczy sumę każdego dokumentu i sprawdza podpis tygodnia bez "

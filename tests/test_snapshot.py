@@ -59,6 +59,30 @@ def test_scan_ignores_directories_matching_exclude(tmp_path):
     assert set(result) == {"projekt/kod.py"}
 
 
+@pytest.mark.parametrize("workers", [1, 4])
+def test_scan_sets_aside_names_with_a_broken_character(tmp_path, workers):
+    """Niesparowany znak zastępczy UTF-16 w nazwie (zostawiają takie uszkodzone programy)
+    wywracał zapis spisu wersji, a z nim całą kopię. Taki plik albo folder skaner odkłada."""
+    src = tmp_path / "dane"
+    (src / "folder\udc81").mkdir(parents=True)
+    (src / "folder\udc81" / "w środku.txt").write_text("x", encoding="utf-8")
+    (src / "zly\udc80.txt").write_text("zly", encoding="utf-8")
+    (src / "dobry.txt").write_text("ok", encoding="utf-8")
+    (src / "pominiety\udc82.tmp").write_text("y", encoding="utf-8")  # wykluczony — bez ostrzeżenia
+    rejected: list[str] = []
+
+    result = scan_sources([SourceRoot.make(src)], ["*.tmp"], workers=workers, rejected=rejected)
+
+    assert set(result) == {"dane/dobry.txt"}
+    assert rejected == ["dane/folder\udc81", "dane/zly\udc80.txt"]
+
+
+def test_label_of_a_source_with_a_broken_character_is_storable():
+    from cleanvault.snapshot import _sanitise
+
+    assert _sanitise("Zdjęcia\udc80") == "Zdjęcia_"
+
+
 @pytest.mark.parametrize(
     ("rel", "name", "pattern", "expected"),
     [

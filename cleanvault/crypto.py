@@ -46,7 +46,7 @@ import struct
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, BinaryIO
 
 from Cryptodome.Cipher import AES
 from Cryptodome.Hash import SHA256
@@ -373,41 +373,60 @@ def decrypt_file(
     keyring: PasswordKeyring,
     progress: ProgressFn | None = None,
     cancel: CancelFn | None = None,
+    digest: hashlib._Hash | None = None,
 ) -> int:
     """Odszyfrowuje ``src`` do ``dst``. Zwraca rozmiar odtworzonego pliku.
 
     Plik docelowy powstaje dopiero po pomyślnej weryfikacji tagu GCM —
-    niezweryfikowany plaintext nigdy nie trafia pod docelową nazwę.
+    niezweryfikowany plaintext nigdy nie trafia pod docelową nazwę. ``digest`` —
+    skrót (np. ``hashlib.sha256()``) liczony po drodze z odszyfrowanej treści,
+    żeby nie czytać odtworzonego pliku drugi raz.
     """
-    src_path = long_path(src)
     tmp = Path(str(dst) + ".part")
     try:
-        with open(src_path, "rb") as fin:
-            header = read_header(fin)
-            key = keyring.key_for(header.params)
-            cipher = AES.new(key, AES.MODE_GCM, nonce=header.nonce)
-            cipher.update(header.raw)
-
-            with open(long_path(tmp), "wb") as fout:
-                for chunk in _chunks(fin, header.plain_size, cancel):
-                    fout.write(cipher.decrypt(chunk))
-                    if progress is not None:
-                        progress(len(chunk))
-                tag = fin.read(TAG_BYTES)
-                if len(tag) != TAG_BYTES:
-                    raise IntegrityError(tr("Brakuje tagu uwierzytelniającego — plik jest obcięty."))
-                try:
-                    cipher.verify(tag)
-                except ValueError as exc:
-                    raise IntegrityError(
-                        tr("Weryfikacja nie powiodła się: nieprawidłowe hasło lub uszkodzony plik.")
-                    ) from exc
-                fout.flush()
-                os.fsync(fout.fileno())
+        with open(long_path(tmp), "wb") as fout:
+            size = decrypt_into(src, fout, keyring, progress, cancel, digest)
+            fout.flush()
+            os.fsync(fout.fileno())
         os.replace(long_path(tmp), long_path(dst))
     except BaseException:
         _unlink_quiet(tmp)
         raise
+    return size
+
+
+def decrypt_into(
+    src: str | os.PathLike[str],
+    out: BinaryIO,
+    keyring: PasswordKeyring,
+    progress: ProgressFn | None = None,
+    cancel: CancelFn | None = None,
+    digest: hashlib._Hash | None = None,
+) -> int:
+    """Odszyfrowuje ``src`` do strumienia ``out`` (np. szyfrowania age na płycie — treść nie
+    trafia wtedy na dysk w jawnej postaci). Tag GCM sprawdzany jest na końcu: gdy się nie
+    zgadza, wywołujący musi odrzucić wszystko, co zapisał."""
+    with open(long_path(src), "rb") as fin:
+        header = read_header(fin)
+        key = keyring.key_for(header.params)
+        cipher = AES.new(key, AES.MODE_GCM, nonce=header.nonce)
+        cipher.update(header.raw)
+        for chunk in _chunks(fin, header.plain_size, cancel):
+            plain = cipher.decrypt(chunk)
+            out.write(plain)
+            if digest is not None:
+                digest.update(plain)
+            if progress is not None:
+                progress(len(chunk))
+        tag = fin.read(TAG_BYTES)
+        if len(tag) != TAG_BYTES:
+            raise IntegrityError(tr("Brakuje tagu uwierzytelniającego — plik jest obcięty."))
+        try:
+            cipher.verify(tag)
+        except ValueError as exc:
+            raise IntegrityError(
+                tr("Weryfikacja nie powiodła się: nieprawidłowe hasło lub uszkodzony plik.")
+            ) from exc
     return header.plain_size
 
 

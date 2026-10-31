@@ -39,6 +39,8 @@ def test_legal_files_are_present_and_bundled():
         assert legal.legal_path(name).stat().st_size > 500, name
     spec = (ROOT / "cleanvault.spec").read_text(encoding="utf-8")
     assert '("assets/legal", "assets/legal")' in spec
+    # skalowanie ekranu w manifeście programu — bez tego WACK ostrzega (DPIAwarenessValidation)
+    assert ">PerMonitorV2</dpiAwareness>" in spec and "manifest=MANIFEST" in spec
     assert "GNU LESSER GENERAL PUBLIC LICENSE" in legal.read_legal("LGPL-3.0.txt")
     assert "do użytku wewnętrznego" not in legal.read_legal("LICENSE.txt")
 

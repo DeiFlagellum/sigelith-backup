@@ -21,7 +21,7 @@ from .crypto import ENCRYPTED_SUFFIX, PasswordKeyring
 from .engine import _VERSION_NAME, inspect_destination
 from .evidence import EVIDENCE_DIR
 from .i18n import tr
-from .paths import CAPSULES_DIR, long_path
+from .paths import CAPSULES_DIR, DISCS_DIR, long_path
 from .rescue import RESCUE_FILES
 from .snapshot import Manifest
 
@@ -77,7 +77,7 @@ def _mirror_folders(root: Path) -> list[str]:
             return [
                 e.name for e in entries
                 if e.is_dir() and not _VERSION_NAME.match(e.name) and not _is_program_file(e.name)
-                and e.name not in (EVIDENCE_DIR, CAPSULES_DIR)  # dowody i kapsuły to nie kopia lustrzana
+                and e.name not in (EVIDENCE_DIR, CAPSULES_DIR, DISCS_DIR)  # dowody, kapsuły, rejestr płyt
             ]
     except OSError:
         return []
@@ -106,8 +106,8 @@ def list_folder(root: str | os.PathLike[str], version: str, rel: str = "") -> li
         if _is_program_file(entry.name) or entry.name.endswith((".part", ".tmp")):
             continue
         if at_top and not version and (_VERSION_NAME.match(entry.name)
-                                       or entry.name in (EVIDENCE_DIR, CAPSULES_DIR)):
-            continue  # w kopii lustrzanej katalogi wersji, magazyn dowodów i kapsuły to nie są dane
+                                       or entry.name in (EVIDENCE_DIR, CAPSULES_DIR, DISCS_DIR)):
+            continue  # w kopii lustrzanej katalogi wersji, dowody, kapsuły i rejestr płyt to nie są dane
         key = f"{rel}/{entry.name}" if rel else entry.name
         path = Path(folder) / entry.name
         try:
@@ -249,15 +249,17 @@ def extract(root: str | os.PathLike[str], item: Item, target: str | os.PathLike[
             keyring: PasswordKeyring | None) -> Path:
     """Odtwarza jeden plik kopii pod wskazaną ścieżką (odszyfrowany i złożony)."""
     target = Path(target)
-    target.parent.mkdir(parents=True, exist_ok=True)
+    Path(long_path(target.parent)).mkdir(parents=True, exist_ok=True)  # głęboki folder z „Zapisz folder…”
     assert item.stored is not None
     if item.kind in (ENCRYPTED, CHUNKED_ENCRYPTED) and keyring is None:
         raise crypto.CryptoError(tr("Kopia jest zaszyfrowana — podaj hasło, aby ją przywrócić."))
     if item.kind in (CHUNKED, CHUNKED_ENCRYPTED):
         recipe = chunks.read_recipe(item.stored, keyring)
         chunks.restore_file(recipe, chunks.ChunkStore(root, keyring), target)
-    elif item.kind == ENCRYPTED:
-        crypto.decrypt_file(item.stored, target, keyring)  # type: ignore[arg-type]
+    elif crypto.is_encrypted_file(item.stored):  # po treści: nazwa bywa myląca (engine.run_restore)
+        if keyring is None:
+            raise crypto.CryptoError(tr("Kopia jest zaszyfrowana — podaj hasło, aby ją przywrócić."))
+        crypto.decrypt_file(item.stored, target, keyring)
     else:
         shutil.copyfile(long_path(item.stored), long_path(target))
     os.utime(long_path(target), (item.mtime, item.mtime))
@@ -266,3 +268,46 @@ def extract(root: str | os.PathLike[str], item: Item, target: str | os.PathLike[
 
 def needs_password(item: Item) -> bool:
     return item.kind in (ENCRYPTED, CHUNKED_ENCRYPTED)
+
+
+def first_file(root: str | os.PathLike[str], version: str, folder: Item) -> Item | None:
+    """Pierwszy plik w folderze wersji (także w podfolderach) — po nim widać, czy trzeba hasła."""
+    pending = [folder]
+    while pending:
+        items = list_folder(root, version, pending.pop().key)
+        for item in items:
+            if not item.is_dir:
+                return item
+        pending.extend(reversed([item for item in items if item.is_dir]))
+    return None
+
+
+def extract_folder(root: str | os.PathLike[str], version: str, folder: Item, target: str | os.PathLike[str],
+                   keyring: PasswordKeyring | None) -> Path:
+    """Odtwarza folder wersji razem z podfolderami jako ``target/<nazwa folderu>``.
+
+    Gdy taki folder już jest, powstaje „<nazwa> (2)” — niczego nie nadpisujemy. Złe hasło
+    usuwa to, co zdążyło powstać (jak przy jednym pliku: pod docelową nazwą nic nie zostaje).
+    Zwraca folder, który powstał.
+    """
+    destination = Path(target) / folder.name
+    number = 2
+    while Path(long_path(destination)).exists():
+        destination = Path(target) / f"{folder.name} ({number})"
+        number += 1
+    Path(long_path(destination)).mkdir(parents=True)
+    pending = [folder]
+    try:
+        while pending:
+            current = pending.pop()
+            for item in list_folder(root, version, current.key):
+                local = destination.joinpath(*item.key[len(folder.key) + 1:].split("/"))
+                if item.is_dir:
+                    Path(long_path(local)).mkdir(exist_ok=True)
+                    pending.append(item)
+                else:
+                    extract(root, item, local, keyring)
+    except crypto.CryptoError:
+        shutil.rmtree(long_path(destination), ignore_errors=True)
+        raise
+    return destination

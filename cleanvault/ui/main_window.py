@@ -32,6 +32,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QFileDialog,
+    QGridLayout,
     QHBoxLayout,
     QInputDialog,
     QLabel,
@@ -116,6 +117,16 @@ SESSION_END_WAIT_SECONDS = 25
 #: Opóźnienie odczytu stanu katalogu docelowego po zmianie ścieżki. Pole
 #: zmienia się przy każdym wciśniętym klawiszu.
 DESTINATION_DEBOUNCE_MS = 350
+
+#: Płyty archiwalne do sprawdzenia: pierwsze spojrzenie minutę po starcie (nie spowalnia
+#: uruchomienia), potem co sześć godzin; powiadomienie najwyżej raz w tygodniu.
+DISC_CHECK_FIRST_MS = 60_000
+DISC_CHECK_TICK_MS = 6 * 3600 * 1000
+DISC_CHECK_EVERY = 7 * 86400
+#: Przypomnienia „nagraj, gdy pieczęć będzie pełna”: także bez kopii ze znakowaniem czasem —
+#: dwie minuty po starcie, potem co trzy godziny (kotwica w Bitcoinie przychodzi w kilka godzin).
+SEAL_CHECK_FIRST_MS = 120_000
+SEAL_CHECK_TICK_MS = 3 * 3600 * 1000
 
 
 class LogRelay(QObject):
@@ -207,9 +218,14 @@ class MainWindow(QMainWindow):
         # zbudowaniem okna) i przekazuje go tutaj — jeden odczyt zamiast dwóch.
         self.store = store if store is not None else StateStore()
         self.worker: EngineWorker | None = None
+        #: sprawdzanie przypomnień o pełnej pieczęci w tle — osobno, żeby nie blokować operacji
+        self._seal_worker: EngineWorker | None = None
         self.tracker: ProgressTracker | None = None
         self.current_plan: engine.BackupPlan | None = None
         self.selected_template_id: str | None = None
+        #: (folder kopii, nazwa szablonu, hasło) po „Przywróć z tej kopii” — hasło zapamiętane
+        #: dla szablonu; nie trafia do pola hasła, bo tam dałoby się je podejrzeć
+        self._remembered_restore: tuple[str, str, str] | None = None
         #: krok do wykonania po zakończeniu bieżącego wątku roboczego
         self._after_worker: Callable[[], None] | None = None
         self._closing = False
@@ -357,6 +373,7 @@ class MainWindow(QMainWindow):
             page_title(
                 tr("Kopia zapasowa"),
                 tr("Kopiowane są wyłącznie pliki nowe i zmienione od ostatniego przebiegu."),
+                manual="manual-backup",
             )
         )
         layout.addWidget(
@@ -443,7 +460,6 @@ class MainWindow(QMainWindow):
             field_help(tr("Odpowiednik synchronizacji folderu. Wcześniejsze wersje plików nie są zachowywane."))
         )
 
-        retention_row = QHBoxLayout()
         self.retention_mode = QComboBox()
         self.retention_mode.addItem(tr("wszystkie wersje"), "all")
         self.retention_mode.addItem(tr("ostatnie wersje"), "last")
@@ -473,12 +489,18 @@ class MainWindow(QMainWindow):
         self.gfs_daily_spin.setToolTip(tr("Z ilu ostatnich dni zachować po jednej, najnowszej wersji."))
         self.gfs_weekly_spin.setToolTip(tr("Z ilu ostatnich tygodni zachować po jednej, najnowszej wersji."))
         self.gfs_monthly_spin.setToolTip(tr("Z ilu ostatnich miesięcy zachować po jednej, najnowszej wersji."))
-        retention_row.addWidget(QLabel(tr("Zachowuj:")))
-        retention_row.addWidget(self.retention_mode)
+        # Liczby pod wyborem trybu, nie obok: „kalendarz” z trzema polami w jednym wierszu był
+        # szerszy niż okno — po francusku i rosyjsku nawet przy domyślnych 1180 px (2026-10-29).
+        retention = QGridLayout()
+        retention.addWidget(QLabel(tr("Zachowuj:")), 0, 0)
+        retention.addWidget(self.retention_mode, 0, 1, Qt.AlignmentFlag.AlignLeft)
+        counts = QHBoxLayout()
         for spin in (self.retention_spin, self.gfs_daily_spin, self.gfs_weekly_spin, self.gfs_monthly_spin):
-            retention_row.addWidget(spin)
-        retention_row.addStretch(1)
-        struct_card.add_layout(retention_row)
+            counts.addWidget(spin)
+        counts.addStretch(1)
+        retention.addLayout(counts, 1, 1)
+        retention.setColumnStretch(2, 1)
+        struct_card.add_layout(retention)
         self.retention_mode.currentIndexChanged.connect(lambda _i: self._retention_mode_changed())
         self._retention_mode_changed()
 
@@ -595,7 +617,9 @@ class MainWindow(QMainWindow):
         )
         crypto_card.add(self.timestamp_cb)
 
-        catchup_row = QHBoxLayout()
+        # Każde pole w osobnym wierszu: obie pary w jednej linii były szersze niż okno — po
+        # francusku i rosyjsku nawet przy domyślnych 1180 px (2026-10-29).
+        tuning = QGridLayout()
         self.catchup_spin = QSpinBox()
         self.catchup_spin.setRange(0, 5)
         self.catchup_spin.setValue(1)
@@ -607,9 +631,8 @@ class MainWindow(QMainWindow):
                "Przydatne, gdy pracujesz na danych w trakcie wielogodzinnej kopii.\n"
                "Plik zmieniony w trakcie własnego kopiowania nigdy nie jest uznawany za zapisany.")
         )
-        catchup_row.addWidget(QLabel(tr("Dogrywka zmian z czasu kopii:")))
-        catchup_row.addWidget(self.catchup_spin)
-        catchup_row.addSpacing(24)
+        tuning.addWidget(QLabel(tr("Dogrywka zmian z czasu kopii:")), 0, 0)
+        tuning.addWidget(self.catchup_spin, 0, 1, Qt.AlignmentFlag.AlignLeft)
         self.workers_spin = QSpinBox()
         self.workers_spin.setRange(0, 64)
         self.workers_spin.setValue(0)
@@ -622,10 +645,10 @@ class MainWindow(QMainWindow):
                "„automatycznie” dobiera liczbę do procesora (do 32). Na wolnym dysku\n"
                "talerzowym mniejsza wartość (2–4) bywa szybsza.")
         )
-        catchup_row.addWidget(QLabel(tr("Równoległe operacje:")))
-        catchup_row.addWidget(self.workers_spin)
-        catchup_row.addStretch(1)
-        crypto_card.add_layout(catchup_row)
+        tuning.addWidget(QLabel(tr("Równoległe operacje:")), 1, 0)
+        tuning.addWidget(self.workers_spin, 1, 1, Qt.AlignmentFlag.AlignLeft)
+        tuning.setColumnStretch(2, 1)
+        crypto_card.add_layout(tuning)
         layout.addWidget(crypto_card)
 
         # --- wykluczenia ---
@@ -904,9 +927,10 @@ class MainWindow(QMainWindow):
         new = sum(1 for item in plan.to_copy if item.reason == "nowy")
         changed = sum(1 for item in plan.to_copy if item.reason == "zmieniony")
         missing = sum(1 for item in plan.to_copy if item.reason == "brak w kopii")
+        damaged = sum(1 for item in plan.to_copy if item.reason == "uszkodzony")
 
         self.tile_new.set_value(str(new))
-        self.tile_changed.set_value(str(changed + missing))
+        self.tile_changed.set_value(str(changed + missing + damaged))
         self.tile_unchanged.set_value(str(len(plan.unchanged) + len(plan.adopted)))
         self.tile_size.set_value(human_size(plan.total_bytes))
 
@@ -931,6 +955,10 @@ class MainWindow(QMainWindow):
                 tr("Pliki, których brakuje w kopii i które zostaną zapisane ponownie: {count}.").format(
                     count=missing
                 )
+            )
+        if damaged:
+            parts.append(
+                tr("Pliki uszkodzone w kopii, które zostaną zapisane od nowa: {count}.").format(count=damaged)
             )
         if plan.removed:
             action = (
@@ -1167,11 +1195,12 @@ class MainWindow(QMainWindow):
         layout.setSpacing(16)
 
         layout.addWidget(
-            page_title(tr("Przywracanie"), tr("Odtwarza pliki z kopii — również z kopii zaszyfrowanej."))
+            page_title(tr("Przywracanie"), tr("Odtwarza pliki z kopii — również z kopii zaszyfrowanej."),
+                       manual="restore-all")
         )
         layout.addWidget(
             Hint(
-                tr("Wskaż główny folder kopii (ten, który wybrałeś jako cel), a nie pojedynczy "
+                tr("Wskaż główny folder kopii (ten wybrany jako cel kopii), a nie pojedynczy "
                    "folder z datą. Program sam odczyta spis treści kopii.")
             )
         )
@@ -1233,7 +1262,7 @@ class MainWindow(QMainWindow):
         pass_card.add(self.restore_pass_help)
         layout.addWidget(pass_card)
 
-        actions = FlowLayout(spacing=10)  # osiem przycisków: na laptopie w dwóch wierszach
+        actions = FlowLayout(spacing=10)  # dziewięć przycisków: na laptopie w dwóch wierszach
         self.verify_btn = button(
             tr("Sprawdź kopię"),
             tr("Odczytuje wszystkie pliki kopii i weryfikuje ich poprawność.\nNic nie zapisuje na dysku."),
@@ -1290,6 +1319,13 @@ class MainWindow(QMainWindow):
         )
         actions.addWidget(capsule_btn)
         actions.addWidget(cloud_btn)
+        discs_btn = button(
+            tr("Płyty archiwalne…"),
+            tr("Rejestr płyt archiwalnych: co jest na której płycie, gdzie leży i kiedy ją sprawdzić"),
+            self._show_discs,
+            icon="disc",
+        )
+        actions.addWidget(discs_btn)
         actions.addWidget(self.restore_btn)
         layout.addLayout(actions)
 
@@ -1368,12 +1404,27 @@ class MainWindow(QMainWindow):
                    "pliki po ich zawartości.")
             )
         self.restore_password.setEnabled(self._restore_encrypted)
-        self.restore_pass_help.setText(
-            tr("Kopia jest zaszyfrowana — podaj hasło użyte przy jej tworzeniu.")
-            if self._restore_encrypted
-            else tr("Ta kopia nie jest zaszyfrowana — hasło nie jest potrzebne.")
-        )
+        if self._restore_encrypted and self._remembered_restore_password():
+            help_text = tr("Kopia jest zaszyfrowana. Program użyje hasła zapamiętanego dla szablonu „{name}”, "
+                           "chyba że wpiszesz inne.").format(name=self._remembered_restore[1])
+        elif self._restore_encrypted:
+            help_text = tr("Kopia jest zaszyfrowana — podaj hasło użyte przy jej tworzeniu.")
+        else:
+            help_text = tr("Ta kopia nie jest zaszyfrowana — hasło nie jest potrzebne.")
+        self.restore_pass_help.setText(help_text)
         self._update_restore_readiness()
+
+    def _remembered_restore_password(self) -> str:
+        """Hasło zapamiętane dla szablonu z „Przywróć z tej kopii” — tylko dla jego folderu kopii."""
+        if self._remembered_restore is None or not self.restore_src.path():
+            return ""
+        folder, _name, password = self._remembered_restore
+        return password if Path(folder) == Path(self.restore_src.path()) else ""
+
+    def _restore_keyring(self):
+        """Klucz do odczytu kopii na stronie „Przywracanie”: wpisane hasło, a bez niego zapamiętane."""
+        password = self.restore_password.password() or self._remembered_restore_password()
+        return self._make_keyring(password) if self._restore_encrypted or password else None
 
     def _show_evidence(self) -> None:
         EvidenceDialog(self.restore_src.path(), self).exec()
@@ -1389,6 +1440,12 @@ class MainWindow(QMainWindow):
 
         CapsuleDialog(root, self).exec()
 
+    def _show_discs(self) -> None:
+        # bez wskazanej kopii też: rejestr płyt leży w danych programu
+        from .disc_dialog import DiscsDialog
+
+        DiscsDialog(self.restore_src.path(), self).exec()
+
     def _browse_restore_source(self) -> None:
         self.browser.open_backup(self.restore_src.path())
         self._go_to(self.PAGE_BROWSE)
@@ -1398,7 +1455,9 @@ class MainWindow(QMainWindow):
         has_source = bool(self.restore_src.path())
         needs_dest = self.layout_combo.currentData() != "original"
         has_dest = bool(self.restore_dst.path()) or not needs_dest
-        has_password = (not self._restore_encrypted) or bool(self.restore_password.password())
+        has_password = (not self._restore_encrypted) or bool(
+            self.restore_password.password() or self._remembered_restore_password()
+        )
         ready = has_source and has_dest and has_password and not busy
         self.restore_btn.setEnabled(ready)
         self.verify_btn.setEnabled(has_source and has_password and not busy)
@@ -1418,7 +1477,7 @@ class MainWindow(QMainWindow):
 
     def _verify_backup(self) -> None:
         source = self.restore_src.path()
-        keyring = self._make_keyring(self.restore_password.password()) if self._restore_encrypted else None
+        keyring = self._restore_keyring()
 
         def job(reporter):
             # Wcześniej ten przycisk dla kopii niezaszyfrowanej niczego nie
@@ -1546,7 +1605,7 @@ class MainWindow(QMainWindow):
 
     def _trial_restore(self) -> None:
         source = self.restore_src.path()
-        keyring = self._make_keyring(self.restore_password.password()) if self._restore_encrypted else None
+        keyring = self._restore_keyring()
         self._run_job(
             lambda reporter: engine.trial_restore(source, keyring, reporter),
             panel=self.restore_panel,
@@ -1560,7 +1619,7 @@ class MainWindow(QMainWindow):
         destination = self.restore_dst.path() or source
         mode = self.layout_combo.currentData()
         collision = self.collision_combo.currentData()
-        keyring = self._make_keyring(self.restore_password.password()) if self._restore_encrypted else None
+        keyring = self._restore_keyring()
 
         if mode == "original":
             answer = QMessageBox.question(
@@ -1642,7 +1701,8 @@ class MainWindow(QMainWindow):
         layout.setSpacing(16)
 
         layout.addWidget(
-            page_title(tr("Szablony"), tr("Zapisane konfiguracje — uruchamiasz je jednym kliknięciem."))
+            page_title(tr("Szablony"), tr("Zapisane konfiguracje — uruchamiasz je jednym kliknięciem."),
+                       manual="templates")
         )
         layout.addWidget(
             Hint(
@@ -1895,6 +1955,23 @@ class MainWindow(QMainWindow):
         # tworzyć drugi o tej samej nazwie. Inaczej zmienionych ustawień nie
         # dało się wprowadzić do istniejącego szablonu.
         existing = next((t for t in self.store.templates().values() if t.name == name), None)
+        # Puste pole hasła przy zastępowaniu szablonu, który ma hasło w Menedżerze poświadczeń:
+        # hasło zostaje. Wpisane hasło trafia tam dopiero poprawnie powtórzone — inaczej kopie
+        # planowe dostałyby hasło z literówką.
+        password = self.password_field.password()
+        remember = self.encrypt_cb.isChecked() and self.remember_cb.isChecked()
+        keep_password = bool(
+            remember and not password and existing is not None and existing.remember_password
+            and secrets_store.load_password(existing.id)
+        )
+        if remember and not keep_password:
+            problem = self._password_problem() if password else tr(
+                "Zaznaczono „Zapamiętaj hasło w Menedżerze poświadczeń Windows”, ale pole „Hasło do kopii” "
+                "jest puste. Wpisz hasło w obu polach albo odznacz tę opcję."
+            )
+            if problem:
+                QMessageBox.warning(self, tr("Sprawdź hasło"), problem)
+                return
         if existing is not None:
             answer = QMessageBox.question(
                 self,
@@ -1942,8 +2019,8 @@ class MainWindow(QMainWindow):
         self.store.put_template(template)
         if schedule != scheduler.MANUAL:
             self._ensure_autostart()
-        if template.encrypt and template.remember_password:
-            saved = secrets_store.save_password(template.id, self.password_field.password())
+        if template.encrypt and template.remember_password and not keep_password:
+            saved = secrets_store.save_password(template.id, password)
             if not saved:
                 template.remember_password = False
                 self.store.put_template(template)
@@ -1998,6 +2075,14 @@ class MainWindow(QMainWindow):
         self.structure_dated.setChecked(template.structure == "dated")
         self.structure_mirror.setChecked(template.structure != "dated")
         self.encrypt_cb.setChecked(template.encrypt)
+        # Hasło w formularzu należy do poprzedniej kopii, a zapamiętanie hasła do szablonu.
+        # Wcześniej pole „Zapamiętaj hasło” zostawało puste i zastąpienie szablonu po cichu
+        # kasowało hasło z Menedżera poświadczeń — kopie planowe przestawały ruszać.
+        self.password_field.clear()
+        self.password_confirm.clear()
+        self.remember_cb.setChecked(
+            template.encrypt and template.remember_password and secrets_store.is_available()
+        )
         self.verify_cb.setChecked(template.verify_after_write)
         self._set_retention(template.retention, template.gfs_daily, template.gfs_weekly, template.gfs_monthly)
         self.catchup_spin.setValue(template.catchup_passes)
@@ -2020,7 +2105,14 @@ class MainWindow(QMainWindow):
         if not self._require_template():
             return
         template = self.store.get_template(self.selected_template_id)
+        # Kto zapomniał hasła, a kopie planowe dalej je mają, przywróci pliki choć na tym komputerze
+        # (jak z kopii poza domem). Hasło nie trafia do pola, więc program go nie pokazuje.
+        password = ""
+        if template.encrypt and template.remember_password:
+            password = secrets_store.load_password(template.id) or ""
+        self._remembered_restore = (template.destination, template.name, password) if password else None
         self.restore_src.set_path(template.destination)
+        self._inspect_backup(self.restore_src.path())
         self._go_to(self.PAGE_RESTORE)
         self._set_status(tr("Ekran przywracania wypełniony danymi szablonu."))
 
@@ -2141,7 +2233,8 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(28, 26, 28, 26)
         layout.setSpacing(16)
 
-        layout.addWidget(page_title(tr("Ustawienia"), tr("Wygląd, wykluczenia domyślne i informacje o środowisku.")))
+        layout.addWidget(page_title(tr("Ustawienia"), tr("Wygląd, wykluczenia domyślne i informacje o środowisku."),
+                                    manual="language-theme"))
 
         look = Card(tr("Wygląd"))
         self.language_combo = QComboBox()
@@ -2240,7 +2333,7 @@ class MainWindow(QMainWindow):
         )
         self.autostart_cb = checkbox(
             tr("Uruchamiaj program w tle przy logowaniu do Windows"),
-            tr("Bez tego kopia planowa ruszy dopiero wtedy, gdy sam otworzysz program."),
+            tr("Bez tego kopia planowa ruszy dopiero po otwarciu programu."),
             checked=autostart.is_enabled(),
         )
         self.autostart_cb.setEnabled(autostart.supported())
@@ -2443,7 +2536,8 @@ class MainWindow(QMainWindow):
         layout.setSpacing(16)
 
         layout.addWidget(
-            page_title(tr("Dziennik"), tr("Przebieg operacji na żywo. Pełna historia trafia do pliku."))
+            page_title(tr("Dziennik"), tr("Przebieg operacji na żywo. Pełna historia trafia do pliku."),
+                       manual="app-log")
         )
         layout.addWidget(
             Hint(
@@ -2483,14 +2577,14 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(28, 26, 28, 26)
         layout.setSpacing(16)
 
-        layout.addWidget(page_title(tr("O programie"), f"{__app_name__} {__version__}"))
+        layout.addWidget(page_title(tr("O programie"), f"{__app_name__} {__version__}", manual=""))  # spis treści
 
         about = Card(tr("Czym jest {app}").format(app=__app_name__))
         about.add(
             field_help(
                 tr("Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. "
                    "Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem "
-                   "program łączy się tylko wtedy, gdy sam włączysz kopię poza domem albo znaczniki "
+                   "program łączy się tylko wtedy, gdy włączysz kopię poza domem albo znaczniki "
                    "czasu Sigelith.")
             )
         )
@@ -2668,11 +2762,16 @@ class MainWindow(QMainWindow):
         if self._closing:
             return
         if unattended:
+            for reminder in result.reminders:  # przy kopii z okna te same teksty są w uwagach wyniku
+                self._notify(tr("Płyty archiwalne"), reminder)
+            for note in result.notes:  # okna z uwagami nie ma — zostają przynajmniej w dzienniku
+                if note not in result.reminders and note not in result.alerts:
+                    log.info("%s: %s", title, note)
             if result.cancelled:
-                return  # przerwanie (np. wyłączanie komputera) — kopia dokończy się później
-            if result.ok and quiet:
-                return  # dogrywka „na bieżąco” — powiadomienie co kilka minut byłoby szumem
-            if result.ok:
+                pass  # przerwanie (np. wyłączanie komputera) — kopia dokończy się później
+            elif result.ok and quiet:
+                pass  # dogrywka „na bieżąco” — powiadomienie co kilka minut byłoby szumem
+            elif result.ok:
                 self._notify(tr("{title} — gotowe").format(title=title), result.summary)
             else:
                 self._notify(
@@ -2682,6 +2781,10 @@ class MainWindow(QMainWindow):
                     ),
                     warning=True,
                 )
+            # Na końcu: późniejsze powiadomienie zasłania wcześniejsze, a ostrzeżenie (np. audyt
+            # z pieczęcią wykrył podmianę) nie może zginąć — także po cichej dogrywce „na bieżąco”.
+            for alert in result.alerts:
+                self._notify(title, alert, warning=True)
             return
         notes = "".join(f"\n\n{note}" for note in result.notes)
         if hint:
@@ -2739,6 +2842,58 @@ class MainWindow(QMainWindow):
             self.tray.set_paused(self.scheduler_service.paused)
             self.tray.show()
         self.scheduler_service.start()
+        # płyty archiwalne do sprawdzenia (co dwa lata): krótko po starcie i potem co kilka godzin
+        self._disc_timer = QTimer(self)
+        self._disc_timer.timeout.connect(self._remind_discs)
+        self._disc_timer.start(DISC_CHECK_TICK_MS)
+        QTimer.singleShot(DISC_CHECK_FIRST_MS, self._remind_discs)
+        # Przypomnienie przychodzi powiadomieniem przy zegarze — bez ikony nie ma go gdzie pokazać.
+        # (Okna w testach też nie mają ikony: sprawdzanie nie sięga wtedy do prawdziwych danych.)
+        if self.tray is not None:
+            self._seal_timer = QTimer(self)
+            self._seal_timer.timeout.connect(self._check_seal_reminders)
+            self._seal_timer.start(SEAL_CHECK_TICK_MS)
+            QTimer.singleShot(SEAL_CHECK_FIRST_MS, self._check_seal_reminders)
+
+    def _remind_discs(self) -> None:
+        """Powiadomienie o płytach, którym minął termin sprawdzenia — najwyżej raz w tygodniu."""
+        if time.time() - float(self.store.setting("disc_check_reminded", 0) or 0) < DISC_CHECK_EVERY:
+            return
+        try:
+            from ..disc import register  # import tutaj: rejestr potrzebny tylko, gdy są płyty
+
+            due = register.Register(register.default_folder()).due()
+        except Exception as exc:  # noqa: BLE001 — przypomnienie nie może wywrócić programu
+            log.warning("Nie udało się sprawdzić terminów płyt archiwalnych: %s", exc)
+            return
+        if not due:
+            return
+        self.store.set_setting("disc_check_reminded", time.time())
+        self._notify(tr("Płyty archiwalne"), tr("Czas sprawdzić płyty (co dwa lata): {labels}.").format(
+            labels=", ".join(record.label for record in due)))
+
+    def _check_seal_reminders(self) -> None:
+        """Przypomnienia o pełnej pieczęci bez czekania na kopię ze znakowaniem czasem (disc/reminders.py)."""
+        if self._closing or self._quitting or (self.worker is not None and self.worker.isRunning()):
+            return  # kopia sprawdza je sama, a równoległy zapis tych samych plików mógłby zgubić prośbę
+        if self._seal_worker is not None and self._seal_worker.isRunning():
+            return
+        try:
+            from ..disc import reminders  # import tutaj: płyty potrzebne tylko, gdy ktoś je nagrywa
+
+            if not reminders.anything_waiting():
+                return  # bez próśb o przypomnienie program nie łączy się z siecią
+        except Exception as exc:  # noqa: BLE001 — przypomnienie nie może wywrócić programu
+            log.warning("Nie udało się sprawdzić próśb o przypomnienie: %s", exc)
+            return
+        self._seal_worker = EngineWorker(lambda _reporter: reminders.check_all())
+        self._seal_worker.succeeded.connect(self._seal_reminders_found)
+        self._seal_worker.failed.connect(lambda message: log.info("Przypomnienia o pieczęci: %s", message))
+        self._seal_worker.start()
+
+    def _seal_reminders_found(self, texts: list[str]) -> None:
+        for text in texts:
+            self._notify(tr("Płyty archiwalne"), text)
 
     def _refresh_tray(self) -> None:
         if self.tray is None:
@@ -2922,6 +3077,8 @@ class MainWindow(QMainWindow):
             self.tray.hide()
         self.scheduler_service.stop()
         self.browser.shutdown()
+        if self._seal_worker is not None and self._seal_worker.isRunning():
+            self._seal_worker.wait(20_000)  # zapytanie do Sigelith ma limit 15 s
         event.accept()
         app = QApplication.instance()
         if app is not None and not app.quitOnLastWindowClosed():

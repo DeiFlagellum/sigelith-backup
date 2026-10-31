@@ -23,6 +23,7 @@ import contextlib
 import datetime
 import hashlib
 import itertools
+import json
 import os
 import re
 import shutil
@@ -39,6 +40,7 @@ from .i18n import isolate, plural, tr
 from .log import get_logger
 from .parallel import DirectoryCache, resolve_workers, unordered_map
 from .paths import (
+    DAMAGED_NAME,
     MANIFEST_NAME,
     cluster_size,
     contained_path,
@@ -62,6 +64,7 @@ from .snapshot import (
     VersionState,
     hash_file,
     iter_tree,
+    printable_name,
     scan_sources,
 )
 
@@ -240,7 +243,7 @@ class PlannedFile:
     key: str
     source: Path
     meta: FileMeta
-    reason: str  # "nowy" | "zmieniony" | "brak w kopii"
+    reason: str  # "nowy" | "zmieniony" | "brak w kopii" | "uszkodzony"
 
 
 @dataclass
@@ -280,6 +283,8 @@ class BackupPlan:
     moved: int = 0
     #: Powody podejrzenia masowych zmian (ransomware); pusta lista = spokój.
     suspicion: list[str] = field(default_factory=list)
+    #: Pliki pominięte, bo ich nazwy mają uszkodzony znak (do pokazania: znak jako ``\udc80``).
+    rejected: list[str] = field(default_factory=list)
 
     @property
     def version_prefix(self) -> str:
@@ -315,6 +320,14 @@ class OperationResult:
     cancelled: bool = False
     #: uwagi, które nie są błędami (np. pliki bez sumy kontrolnej przy weryfikacji)
     notes: list[str] = field(default_factory=list)
+    #: przypomnienia, które mają dotrzeć do użytkownika także po kopii z harmonogramu
+    #: (powiadomienie w zasobniku) — np. archiwum albo wersja z pełną pieczęcią do nagrania;
+    #: każde jest też w ``notes``
+    reminders: list[str] = field(default_factory=list)
+    #: ostrzeżenia, które po kopii z harmonogramu idą do powiadomienia z ikoną ostrzeżenia,
+    #: także po cichej dogrywce „na bieżąco” — np. audyt z pieczęcią wykrył podmianę;
+    #: każde jest też w ``notes``
+    alerts: list[str] = field(default_factory=list)
     #: pliki pominięte, bo były otwarte na wyłączność w innym programie:
     #: klucz pliku → nazwy programów (pusta lista, gdy nie udało się ustalić)
     locked: dict[str, list[str]] = field(default_factory=dict)
@@ -449,9 +462,13 @@ def plan_backup(config: BackupConfig, reporter: Reporter) -> BackupPlan:
     roots = _validate(config)
     destination = Path(config.destination).resolve()
     destination.mkdir(parents=True, exist_ok=True)
+    # przed skanowaniem: odmowa przy zmienionym szyfrowaniu nie może czekać na minuty skanu
+    manifest = Manifest.load(destination)
+    _check_encryption_unchanged(config, manifest, {root.label for root in roots}, destination)
 
     reporter.stage(tr("Skanowanie plików źródłowych…"))
     workers = resolve_workers(config.workers)
+    rejected: list[str] = []
     try:
         scanned = scan_sources(
             roots,
@@ -464,6 +481,7 @@ def plan_backup(config: BackupConfig, reporter: Reporter) -> BackupPlan:
                 0,
             ),
             cancel=lambda: reporter.cancelled,
+            rejected=rejected,
         )
     except ScanCancelled:
         raise OperationCancelled(tr("Operacja przerwana przez użytkownika.")) from None
@@ -473,7 +491,6 @@ def plan_backup(config: BackupConfig, reporter: Reporter) -> BackupPlan:
         )
     )
 
-    manifest = Manifest.load(destination)
     tolerance = mtime_tolerance(destination)
     version, resuming = _resolve_version(config, destination, manifest)
     version_prefix = f"{version}/" if version else ""
@@ -482,6 +499,9 @@ def plan_backup(config: BackupConfig, reporter: Reporter) -> BackupPlan:
     unchanged: dict[str, ManifestEntry] = {}
     adopted: dict[str, ManifestEntry] = {}
     warnings: list[str] = []
+    rejected = [printable_name(key) for key in rejected]
+    if rejected:
+        warnings.append(_rejected_note(rejected))
     moved_count = 0
     roots_by_label = {r.label: r for r in roots}
     total_bytes = 0
@@ -510,9 +530,15 @@ def plan_backup(config: BackupConfig, reporter: Reporter) -> BackupPlan:
             continue
         needs_io.append((key, meta, source_path, previous, check_medium))
 
+    damaged = _load_damaged(destination)
+
     def classify(candidate: tuple[str, FileMeta, Path, ManifestEntry | None, bool]) -> tuple[str, object]:
         key, meta, source_path, previous, check_medium = candidate
         reporter.check_cancel()
+        if previous is not None and key in damaged:
+            # Sprawdzenie kopii znalazło zapis uszkodzony: plik niezmieniony w źródle dostałby
+            # w nowej wersji dowiązanie do tej samej uszkodzonej treści — piszemy go od nowa.
+            return "copy", PlannedFile(key=key, source=source_path, meta=meta, reason="uszkodzony")
         if check_medium:
             # Wznowienie nie ufa manifestowi — manifest mógł nie zostać zapisany
             # (twarde zabicie procesu, zanik zasilania). Pytamy sam nośnik:
@@ -608,6 +634,7 @@ def plan_backup(config: BackupConfig, reporter: Reporter) -> BackupPlan:
         adopted=adopted,
         mtime_tolerance=tolerance,
         moved=moved_count,
+        rejected=rejected,
     )
     previous = sum(1 for key in manifest.entries if key.partition("/")[0] in own_labels)
     plan.suspicion = _mass_change_suspicion(plan, previous)
@@ -620,6 +647,12 @@ def plan_backup(config: BackupConfig, reporter: Reporter) -> BackupPlan:
     _measure_medium(plan)
     _check_free_space(plan)
     return plan
+
+
+def _rejected_note(keys: list[str], limit: int = 5) -> str:
+    shown = ", ".join(keys[:limit]) + (f" (+{len(keys) - limit})" if len(keys) > limit else "")
+    return tr("Tych plików nie ma w kopii, bo ich nazwy zawierają uszkodzony znak, którego kopia nie "
+              "zapisze: {files}. Zmień ich nazwy, a trafią do następnej kopii.").format(files=shown)
 
 
 def _mass_change_suspicion(plan: BackupPlan, previous: int) -> list[str]:
@@ -711,6 +744,46 @@ def _entropy(data: bytes) -> float:
     return -sum(n / total * math.log2(n / total) for n in Counter(data).values())
 
 
+def _stored_encrypted(key: str, stored: str) -> bool | None:
+    """Postać zapisu z nazwy: ``True`` zaszyfrowany, ``False`` jawny, ``None`` — nazwa zapisu nie
+    wynika z nazwy pliku (np. plik przeniesiony). Sama końcówka nie wystarczy: plik użytkownika
+    też może nazywać się ``raport.cvlt``."""
+    name = key.rpartition("/")[2]
+    stored_name = stored.rpartition("/")[2]
+    for suffix, encrypted in (("", False), (chunks.RECIPE_SUFFIX, False), (ENCRYPTED_SUFFIX, True),
+                              (chunks.RECIPE_SUFFIX + ENCRYPTED_SUFFIX, True)):
+        if stored_name == name + suffix:
+            return encrypted
+    return None
+
+
+def _check_encryption_unchanged(config: BackupConfig, manifest: Manifest, labels: set[str],
+                                destination: Path) -> None:
+    """Szyfrowania nie zmieniamy dla istniejącej kopii tych samych folderów.
+
+    Plik bez zmian trafia do nowej wersji jako dowiązanie do starego zapisu, a nazwę (``.cvlt``
+    albo bez) dostaje z bieżącego ustawienia. Po zmianie szyfrowania nazwa przestawała pasować
+    do treści: przywracanie zgłaszało błąd albo zapisywało zaszyfrowane bajty jako plik (do 3.0.0
+    włącznie; przywracanie rozpoznaje dziś zapis po treści). Kopie innych folderów w tym samym
+    katalogu nie przeszkadzają.
+    """
+    for key, entry in manifest.entries.items():
+        if key.partition("/")[0] not in labels:
+            continue
+        encrypted = _stored_encrypted(key, entry.stored)
+        if encrypted is None or encrypted == config.encrypt:
+            continue
+        if config.encrypt:
+            raise EngineError(tr(
+                "Kopia tych folderów w {path} jest bez szyfrowania. Szyfrowania nie da się włączyć dla "
+                "istniejącej kopii: pliki zapisane wcześniej zostałyby jawne. Wskaż nowy, pusty folder kopii, "
+                "a powstanie w nim pełna kopia zaszyfrowana.").format(path=destination))
+        raise EngineError(tr(
+            "Kopia tych folderów w {path} jest zaszyfrowana. Szyfrowania nie da się wyłączyć dla istniejącej "
+            "kopii. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia bez szyfrowania.").format(
+                path=destination))
+
+
 def _resolve_version(
     config: BackupConfig, destination: Path, manifest: Manifest
 ) -> tuple[str, bool]:
@@ -731,6 +804,14 @@ def _resolve_version(
                 tr("Nie ma wersji kopii o nazwie {name} w katalogu {path}.").format(
                     name=repr(name), path=destination
                 )
+            )
+        # Bez znacznika czasu pieczęć nie powstanie od nowa: podmienione pliki rozeszłyby się
+        # z oznakowanym spisem — audyt zgłaszałby podmianę, a płyty z wersji nie dałoby się zrobić.
+        if not config.timestamp and proof.read_seal(destination / name) is not None:
+            raise EngineError(
+                tr("Wersja {name} ma pieczęć Sigelith. Uzupełnienie bez znakowania czasem podmieniłoby w niej "
+                   "zmienione pliki i pieczęć przestałaby się zgadzać z treścią. Włącz „Znakuj wersję czasem "
+                   "Sigelith” — pieczęć powstanie wtedy od nowa — albo zrób nową wersję.").format(name=name)
             )
         return name, True
 
@@ -1022,6 +1103,34 @@ def _stored_exists(destination: Path, entry: ManifestEntry) -> bool:
     return Path(long_path(destination / entry.stored)).exists()
 
 
+def _load_damaged(destination: Path) -> set[str]:
+    """Klucze plików, które sprawdzenie kopii znalazło uszkodzone (zob. ``DAMAGED_NAME``)."""
+    try:
+        raw = json.loads(Path(long_path(destination / DAMAGED_NAME)).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return set()
+    keys = raw.get("keys") if isinstance(raw, dict) else None
+    return {key for key in keys if isinstance(key, str)} if isinstance(keys, list) else set()
+
+
+def _save_damaged(destination: Path, keys: set[str]) -> None:
+    path = Path(long_path(destination / DAMAGED_NAME))
+    try:
+        if keys:
+            path.write_text(json.dumps({"keys": sorted(keys)}, ensure_ascii=False, indent=1) + "\n",
+                            encoding="utf-8")
+        else:
+            path.unlink(missing_ok=True)
+    except OSError as exc:  # lista pomaga naprawić kopię, ale jej błąd nie psuje operacji
+        log.warning("Nie udało się zapisać listy uszkodzonych plików kopii: %s", exc)
+
+
+def _forget_damaged(destination: Path, keys: set[str]) -> None:
+    damaged = _load_damaged(destination)
+    if damaged & keys:
+        _save_damaged(destination, damaged - keys)
+
+
 def run_backup(plan: BackupPlan, keyring: PasswordKeyring | None, reporter: Reporter) -> OperationResult:
     """Wykonuje plan, a potem dogrywa to, co w międzyczasie zmieniło się w źródle.
 
@@ -1047,6 +1156,8 @@ def run_backup(plan: BackupPlan, keyring: PasswordKeyring | None, reporter: Repo
                 files=locks.describe(result.locked)
             )
         )
+    if plan.rejected:
+        result.notes.append(_rejected_note(plan.rejected))
     if plan.config.timestamp and not result.cancelled and result.version_files:
         _seal_version(plan, result, reporter, keyring)
     if plan.config.sigelith and not result.cancelled:
@@ -1054,8 +1165,19 @@ def run_backup(plan: BackupPlan, keyring: PasswordKeyring | None, reporter: Repo
     # Także po przerwaniu: notatka opisuje katalog i mówi wprost, która wersja
     # jest niedokończona — to najważniejsza informacja dla kogoś bez programu.
     encrypted = plan.config.encrypt or any(v.encrypted for v in result.versions.values())
+    _copy_disc_register(plan.destination, keyring if encrypted else None)
     rescue.write_rescue_files(plan.destination, result.versions, encrypted)
     return result
+
+
+def _copy_disc_register(destination: Path, keyring: PasswordKeyring | None) -> None:
+    """Kopia rejestru płyt archiwalnych w katalogu kopii — nigdy nie psuje samej kopii."""
+    try:
+        from .disc import register  # import tutaj: rejestr potrzebny tylko, gdy są płyty
+
+        register.copy_to_backup(destination, keyring)
+    except Exception as exc:  # noqa: BLE001 — rejestr pomaga, ale jego brak nie unieważnia kopii
+        log.warning("Nie udało się skopiować rejestru płyt do %s: %s", destination, exc)
 
 
 def _protect_evidence(
@@ -1108,7 +1230,30 @@ def _seal_version(
             continue
         with contextlib.suppress(OSError, proof.ProofError):
             proof.refresh(plan.destination / name, client)
+    _refresh_archives(result, client, plan.destination)
     _sample_audit(plan, result, reporter, keyring)
+
+
+def _refresh_archives(result: OperationResult, client: proof.BeatTimeClient, destination: Path) -> None:
+    """Pieczęcie archiwów płyt (disc/archive.py) uzupełniane jak pieczęci wersji; jednorazowe
+    przypomnienie, gdy archiwum albo wersja tej kopii czekające na pełną pieczęć (disc/reminders.py)
+    można już nagrać. Nigdy nie psuje kopii."""
+    try:
+        from .disc import archive, reminders  # import tutaj: płyty potrzebne tylko, gdy ktoś je nagrywa
+    except Exception as exc:  # noqa: BLE001
+        log.warning("Moduł płyt archiwalnych niedostępny: %s", exc)
+        return
+    texts: list[str] = []
+    try:  # archiwa zgłoszone tu są już oznaczone jako przypomniane — błąd wersji ich nie zgubi
+        texts += [archive.reminder(ready) for ready in archive.refresh_all(client)]
+    except Exception as exc:  # noqa: BLE001 — archiwum pomaga, ale jego błąd nie unieważnia kopii
+        log.warning("Nie udało się uzupełnić pieczęci archiwów płyt: %s", exc)
+    try:
+        texts += [reminders.version_reminder(label) for label in reminders.versions_due(destination)]
+    except Exception as exc:  # noqa: BLE001
+        log.warning("Nie udało się sprawdzić wersji czekających na nagranie płyty: %s", exc)
+    result.notes += texts
+    result.reminders += texts
 
 
 def _sample_audit(
@@ -1146,8 +1291,12 @@ def _sample_audit(
         result.notes.append(tr("Audyt z pieczęcią: próbka wersji {label} zgodna z publicznym dziennikiem.").format(
             label=label))
     else:
-        result.notes.append(tr("UWAGA — audyt z pieczęcią, wersja {label}: {details}").format(
-            label=label, details=checked.describe()))
+        # Po kopii planowej nie ma okna z uwagami: bez powiadomienia ostrzeżenie by przepadło.
+        alert = tr("UWAGA — audyt z pieczęcią, wersja {label}: {details}").format(
+            label=label, details=checked.describe())
+        log.warning("%s", alert)
+        result.notes.append(alert)
+        result.alerts.append(alert)
 
 
 def _pause(seconds: float, reporter: Reporter) -> None:
@@ -1498,7 +1647,8 @@ def _store_chunked(item: PlannedFile, ctx: _PassContext, stored_rel: str, target
     store = ctx.chunk_store()
     before = _source_fingerprint(item.source)
     recipe, _written = chunks.store_file(
-        item.source, store, progress=reporter.advance, cancel=lambda: reporter.cancelled
+        item.source, store, progress=reporter.advance, cancel=lambda: reporter.cancelled,
+        repair=item.reason == "uszkodzony",
     )
     after = _source_fingerprint(item.source)
     if not _stable(before, after):
@@ -1677,6 +1827,8 @@ def _run_backup_pass(
     #: Pliki, które zmieniły się w trakcie własnego kopiowania. Dograwa je
     #: przebieg uzupełniający, a gdy go nie ma — następna kopia.
     unstable: list[str] = []
+    #: Pliki uszkodzone w kopii, zapisane w tym przebiegu od nowa (zob. ``DAMAGED_NAME``).
+    repaired: list[str] = []
     if plan.adopted:
         reporter.stage(
             tr("Pomijam pliki, które już są w tej wersji kopii: {count}.").format(
@@ -1731,6 +1883,8 @@ def _run_backup_pass(
             # stara postać w tym samym katalogu zostałaby obok nowej na zawsze.
             _unlink_quiet(destination / previous.stored)
         checkpoints.set(item.key, entry)
+        if item.reason == "uszkodzony":
+            repaired.append(item.key)
         result.files_done += 1
         result.bytes_done += entry.size
         run_state.done_files = result.files_done + linked_files
@@ -1888,6 +2042,10 @@ def _run_backup_pass(
                 pruned = _prune_versions(destination, manifest, config, reporter, own_labels)
             manifest.save()
         _finish_chunk_store(ctx, manifest, stamp, pruned, result.cancelled)
+        if repaired:  # nowe zapisy są już w spisie albo w dzienniku punktów kontrolnych
+            _forget_damaged(destination, set(repaired))
+            result.notes.append(tr("Pliki uszkodzone w kopii zapisane od nowa: {count}.").format(
+                count=len(repaired)))
         if config.timestamp and not result.cancelled:
             prefix = f"{stamp}/" if stamp else ""
             result.version_files = [
@@ -2088,9 +2246,13 @@ def _prune_versions(
     if not doomed:
         return []
 
+    held = _held_versions(destination)
     removed: list[str] = []
     for version in doomed:
         if version in referenced:
+            continue
+        if version in held:
+            log.info("Wersja %s zostaje mimo zasad przechowywania — trwa nagrywanie jej na płytę.", version)
             continue
         folder = destination / version
         try:
@@ -2112,6 +2274,17 @@ def _prune_versions(
         for version in gone:
             manifest.runs.pop(version, None)
     return removed
+
+
+def _held_versions(destination: Path) -> set[str]:
+    """Wersje wstrzymane na czas nagrywania płyty (disc/hold.py) — zasady przechowywania ich nie usuwają."""
+    try:
+        from .disc import hold  # import tutaj: płyty potrzebne tylko, gdy ktoś je nagrywa
+
+        return hold.held(destination)
+    except Exception as exc:  # noqa: BLE001 — blokada chroni płytę, ale jej błąd nie zatrzymuje kopii
+        log.warning("Nie udało się odczytać blokad wersji nagrywanych na płytę: %s", exc)
+        return set()
 
 
 def _check_password_matches(plan: BackupPlan, keyring: PasswordKeyring, reporter: Reporter) -> None:
@@ -2300,6 +2473,14 @@ def verify_backup(
     filled_records: list[dict] = []
     unverified = 0
     filled = 0
+    # Uszkodzone zapisy trafiają na listę, z której następna kopia zapisuje je od nowa (DAMAGED_NAME).
+    # Błąd odszyfrowania przy złym haśle wygląda jak uszkodzenie, więc liczy się dopiero wtedy,
+    # gdy inny plik tej kopii dał się odszyfrować — inaczej złe hasło kazałoby kopiować wszystko.
+    previously_damaged = _load_damaged(root)
+    damaged_now: set[str] = set()
+    undecided: set[str] = set()
+    cleared: set[str] = set()
+    encrypted_ok = 0
 
     store = chunks.ChunkStore(root, keyring) if any(entry.chunked for _, entry in items) else None
 
@@ -2353,13 +2534,22 @@ def verify_backup(
                     result.cancelled = True
                     continue
                 result.errors.append(f"{key}: {error}")
+                if entry.stored.endswith(ENCRYPTED_SUFFIX) and not isinstance(error, FileNotFoundError):
+                    undecided.add(key)
+                else:
+                    damaged_now.add(key)
                 continue
             kind, detail = outcome
             if kind == "bad":
                 result.errors.append(f"{key}: {detail}")
+                damaged_now.add(key)
                 continue
             result.files_done += 1
             result.bytes_done += entry.size
+            if kind in ("ok", "filled") and key in previously_damaged:
+                cleared.add(key)
+            if kind == "ok" and entry.stored.endswith(ENCRYPTED_SUFFIX):
+                encrypted_ok += 1
             if kind == "unverified":
                 unverified += 1
             elif kind == "filled":
@@ -2378,6 +2568,16 @@ def verify_backup(
             journal.append(filled_records)
         result.duration = time.monotonic() - started
 
+    if encrypted_ok:
+        damaged_now |= undecided
+    damaged = {key for key in (previously_damaged - cleared) | damaged_now if key in manifest.entries}
+    if damaged != previously_damaged:
+        _save_damaged(root, damaged)
+    if damaged_now:
+        result.notes.append(
+            tr("Uszkodzone pliki w kopii: {count}. Jeśli ich oryginały są na komputerze, następna kopia "
+               "zapisze je od nowa.").format(count=len(damaged_now))
+        )
     if filled:
         result.notes.append(
             tr("Pliki bez zapisanej sumy kontrolnej, porównane ze źródłem i uzupełnione "
@@ -2843,11 +3043,16 @@ def run_restore(plan: RestorePlan, keyring: PasswordKeyring | None, reporter: Re
                     with contextlib.suppress(OSError):
                         stamp_time = os.stat(long_path(item.stored)).st_mtime
                         os.utime(long_path(target), (stamp_time, stamp_time))
-                elif item.encrypted:
+                elif crypto.is_encrypted_file(item.stored):
+                    # po treści, nie po nazwie: kopie, w których zmieniano szyfrowanie (do 3.0.0),
+                    # mają jawne pliki z końcówką .cvlt i zaszyfrowane bez niej
+                    if keyring is None:
+                        raise EngineError(tr("Ten plik jest zaszyfrowany, a nie podano hasła do kopii. "
+                                             "Wpisz hasło i przywróć jeszcze raz."))
                     written = crypto.decrypt_file(
                         item.stored,
                         target,
-                        keyring,  # type: ignore[arg-type]
+                        keyring,
                         progress=reporter.advance,
                         cancel=lambda: reporter.cancelled,
                     )

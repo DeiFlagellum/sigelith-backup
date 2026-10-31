@@ -5,3 +5,8 @@ docs export-ignore
 workspace.code-workspace export-ignore
 packaging/store export-ignore
 tests/test_store_listing.py export-ignore
+# Narzędzia nagrywane na płyty archiwalne (par2 dla Windows, Linuksa i macOS) — binaria
+# i źródła bez żadnej zamiany końców linii; sumy SHA-256 pilnuje tests/test_disc_par2.py
+assets/disc-tools/** -text
+# Oficjalne wektory testowe formatu age (C2SP/CCTV, 0BSD/CC0) — pliki binarne, bez zamiany końców linii
+tests/age_testkit/** -text

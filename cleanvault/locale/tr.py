@@ -580,8 +580,6 @@ TEXTS: dict[str, str] = {
         'Yedek klasörünü seçin.',
     'Wskaż foldery objęte kopią. Podfoldery są uwzględniane automatycznie.':
         'Yedeklenecek klasörleri seçin. Alt klasörler otomatik olarak dahil edilir.',
-    'Wskaż główny folder kopii (ten, który wybrałeś jako cel), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
-        'Tek bir tarihli klasörü değil, yedeğin ana klasörünü (hedef olarak seçtiğiniz klasörü) seçin. Program yedeğin içindekiler listesini kendisi okur.',
     'Wskaż katalog docelowy kopii.':
         'Yedeğin hedef klasörünü seçin.',
     'Wskaż katalog docelowy.':
@@ -902,8 +900,6 @@ TEXTS: dict[str, str] = {
         'Sonraki adıma geçer',
     'Przechodzi do pełnego okna programu':
         'Programın tam penceresine geçer',
-    'Sam wskażesz, co ma trafić do kopii.':
-        'Yedeğe neyin gireceğini siz seçersiniz.',
     'System plików: {filesystem}, klaster {cluster}':
         'Dosya sistemi: {filesystem}, küme {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
@@ -982,8 +978,6 @@ TEXTS: dict[str, str] = {
         'deneme geri yüklemesi',
     '(brak zapisanych szablonów)':
         '(kayıtlı şablon yok)',
-    'Bez tego kopia planowa ruszy dopiero wtedy, gdy sam otworzysz program.':
-        'Bu olmadan zamanlanmış yedekleme ancak programı kendiniz açtığınızda başlar.',
     'Codziennie o godzinie':
         'Her gün belirli saatte',
     'Codziennie o wybranej godzinie (zalecane)':
@@ -1034,8 +1028,6 @@ TEXTS: dict[str, str] = {
         'Zamanlanmış yedeklemeler zamanında yapılacak. Programdan, saatin yanındaki simgenin menüsünden çıkabilirsiniz.',
     'Kopię uruchamiasz przyciskiem. Najprostsze, ale łatwo o niej zapomnieć.':
         'Yedeklemeyi bir düğmeyle başlatırsınız. En basit yöntem, ama unutması kolay.',
-    'Kopię uruchamiasz sam — przyciskiem w programie albo z menu ikony przy zegarze.':
-        'Yedeklemeyi kendiniz başlatırsınız — programdaki düğmeyle ya da saatin yanındaki simgenin menüsünden.',
     'Następna kopia: {when}. Jeśli komputer będzie wtedy wyłączony, kopia ruszy po jego włączeniu.':
         'Sonraki yedekleme: {when}. Bilgisayar o saatte kapalıysa yedekleme, bilgisayar açıldıktan sonra başlar.',
     'Nie udało się zmienić startu przy logowaniu — szczegóły w dzienniku.':
@@ -1070,8 +1062,6 @@ TEXTS: dict[str, str] = {
         'Windows’ta oturum açılınca programı arka planda başlat',
     'Wstrzymaj kopie planowe':
         'Zamanlanmış yedeklemeleri duraklat',
-    'Zakończ':
-        'Çıkış',
     'Zamknięcie okna chowa je, a harmonogram pilnuje terminów. Program zamkniesz z menu ikony przy zegarze.':
         'Pencereyi kapatmak onu gizler, zamanlama ise saatleri takip etmeye devam eder. Programdan, saatin yanındaki simgenin menüsünden çıkarsınız.',
     'Zrób kopię teraz':
@@ -1590,8 +1580,6 @@ TEXTS: dict[str, str] = {
         'Sigelith ile bağlantı bekleniyor',
     'Dowód, że kopia w tym kształcie istniała danego dnia (podpis Ed25519, kotwica\nw Bitcoinie). Do sigelith.org trafia wyłącznie suma kontrolna spisu wersji —\nżadne nazwy plików ani ich treść.':
         'Yedeğin tam bu hâliyle belirli bir günde var olduğunun kanıtı (Ed25519 imzası,\nBitcoin çıpası). sigelith.org’a yalnızca sürüm listesinin özeti gider —\nne dosya adları ne de içerikleri.',
-    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy sam włączysz kopię poza domem albo znaczniki czasu Sigelith.':
-        'Klasörlerinizi sürüm geçmişi ve şifrelemeyle harici bir sürücüye yedekler. Her şey bilgisayarınızda olur; hesap ve telemetri yoktur. Program internete yalnızca tesis dışı yedeği ya da Sigelith zaman damgalarını kendiniz açtığınızda bağlanır.',
     'Bez dokumentu: {count} {stamps} — plik zmienił się po stemplu albo zniknął i nie ma go w żadnej wersji tej kopii ({names}). Sam dowód jest zachowany.':
         'Belgesiz: {count} {stamps} — dosya damgalandıktan sonra değişti ya da kayboldu ve bu yedeğin hiçbir sürümünde yok ({names}). Kanıtın kendisi korunuyor.',
     'Brak pliku dowodu albo dowód jest zaszyfrowany.':
@@ -1884,4 +1872,771 @@ TEXTS: dict[str, str] = {
         'geri yükleme',
     'Nowa kopia krok po kroku':
         'Adım adım yeni yedek',
+    # płyty archiwalne (disc/export.py)
+    'Spis wersji nie zgadza się z jej pieczęcią, więc z tej wersji nie da się przygotować płyty. Sprawdź wersję audytem treści.':
+        'Sürüm listesi mührüyle eşleşmiyor; bu nedenle bu sürümden disk hazırlanamaz. Sürümü içerik denetimiyle kontrol edin.',
+    'W kopii brakuje plików ze spisu wersji: {files}':
+        'Yedekte sürüm listesindeki dosyalar eksik: {files}',
+    'Folder na zawartość płyty nie jest pusty: {path}':
+        'Disk içeriği için seçilen klasör boş değil: {path}',
+    'Płyta: zapisywanie plików…':
+        'Disk: dosyalar yazılıyor…',
+    'Płyta: pieczęć, opis i sumy kontrolne…':
+        'Disk: mühür, açıklama ve sağlama toplamları…',
+    'Tych plików nie da się odtworzyć z kopii w postaci zgodnej ze spisem wersji: {files}':
+        'Bu dosyalar yedekten sürüm listesine uygun biçimde geri yüklenemiyor: {files}',
+    # płyty archiwalne: PAR2 (disc/par2.py, disc/export.py)
+    'Ścieżka folderu na zawartość płyty jest za długa ({length} znaków) — wybierz folder bliżej katalogu głównego dysku.':
+        'Disk içeriği klasörünün yolu çok uzun ({length} karakter) — sürücünün köküne daha yakın bir klasör seçin.',
+    'Płyta: dane naprawcze PAR2, zestaw {number} z {count}…':
+        'Disk: PAR2 kurtarma verileri, küme {number}/{count}…',
+    'Płyta: sprawdzanie danych naprawczych, zestaw {number} z {count}…':
+        'Disk: kurtarma verileriyle denetleniyor, küme {number}/{count}…',
+    'Płyta: naprawa z danych naprawczych, zestaw {number} z {count}…':
+        'Disk: kurtarma verileriyle onarılıyor, küme {number}/{count}…',
+    'Nie udało się utworzyć danych naprawczych PAR2: {error}':
+        'PAR2 kurtarma verileri oluşturulamadı: {error}',
+    # płyty archiwalne: obraz płyty (disc/image.py)
+    'Nazwy za długie dla płyty (najwyżej {limit} znaków w jednej nazwie): {files}':
+        'Adlar disk için çok uzun (bir adda en fazla {limit} karakter): {files}',
+    'Płyta: obraz płyty (UDF)…':
+        'Disk: disk görüntüsü (UDF)…',
+    'Windows nie zbudował obrazu płyty: {error}':
+        'Windows disk görüntüsünü oluşturamadı: {error}',
+    'Zawartość nie mieści się na płycie: {need} MB, a płyta mieści {capacity} MB.':
+        'İçerik diske sığmıyor: {need} MB, ancak disk {capacity} MB alıyor.',
+    'Windows nie zamontował obrazu płyty.':
+        'Windows disk görüntüsünü bağlayamadı.',
+    # płyty archiwalne: sprawdzanie płyty i ścieżki (disc/verify.py, disc/export.py)
+    'Sprawdzanie płyty przerwane.':
+        'Disk denetimi durduruldu.',
+    'pliki spoza spisu sum: {files}':
+        'sağlama listesinde olmayan dosyalar: {files}',
+    'spis sum różni się od zapisanego w rejestrze płyt':
+        'sağlama listesi disk kaydındakinden farklı',
+    'Płyta {label} ma problemy — {details}.':
+        '{label} diskinde sorunlar var — {details}.',
+    'Płyta {label} jest cała: wszystkie pliki zgodne z sumami ({count}).':
+        '{label} diski sağlam: tüm dosyalar sağlama toplamlarıyla eşleşiyor ({count}).',
+    'To nie jest płyta archiwalna Sigelith Backup (brak opisu {name}).':
+        'Bu bir Sigelith Backup arşiv diski değil ({name} açıklaması yok).',
+    'Spis sum na płycie jest nieczytelny: {error}':
+        'Diskteki sağlama listesi okunamıyor: {error}',
+    'Płyta: sprawdzanie plików…':
+        'Disk: dosyalar denetleniyor…',
+    'Płyta: sprawdzanie pieczęci…':
+        'Disk: mühür denetleniyor…',
+    'Brak plików pieczęci na płycie: {error}':
+        'Diskte mühür dosyaları eksik: {error}',
+    'Spis wersji na płycie ma nieznany format.':
+        'Diskteki sürüm listesinin biçimi bilinmiyor.',
+    'Pieczęć na płycie nie zgadza się ze spisem plików.':
+        'Diskteki mühür dosya listesiyle eşleşmiyor.',
+    'Potwierdzenie Sigelith na płycie się nie sprawdza: {problems}':
+        'Diskteki Sigelith onayı doğrulanamıyor: {problems}',
+    'Pliki na płycie różnią się od oznakowanego spisu: {files}':
+        'Diskteki dosyalar damgalanmış listeden farklı: {files}',
+    'Dowody plików na płycie nie prowadzą do korzenia pieczęci: {files}':
+        'Diskteki dosya kanıtları mührün köküne ulaşmıyor: {files}',
+    'Spis wersji zawiera ścieżki niedozwolone na płycie: {files}':
+        'Sürüm listesi diskte izin verilmeyen yollar içeriyor: {files}',
+    # płyty archiwalne: ścieżki z obcej płyty (disc/verify.py)
+    'ścieżki niedozwolone: {files}':
+        'izin verilmeyen yollar: {files}',
+    # płyty archiwalne: poprawki po przeglądzie poprawności (disc/par2.py, disc/export.py)
+    'PAR2 objął {done} z {count} plików zestawu — dane naprawcze byłyby niepełne.':
+        'PAR2 kümedeki {count} dosyanın {done} tanesini kapsadı — kurtarma verileri eksik kalırdı.',
+    'Nie udało się uruchomić programu par2: {error}':
+        'par2 programı başlatılamadı: {error}',
+    'Za mało miejsca na dysku z folderem płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        'Disk klasörünün bulunduğu sürücüde yeterli alan yok: yaklaşık {need} GB gerekiyor, {free} GB boş.',
+    'Zapis w folderze płyty się nie udał: {error}':
+        'Disk klasörüne yazılamadı: {error}',
+    'Nie znam rozmiaru części plików — podaj hasło kopii, żeby policzyć miejsce na płycie.':
+        'Bazı dosyaların boyutu bilinmiyor — diskteki alanı hesaplamak için yedeğin parolasını girin.',
+    # płyty archiwalne: poprawki po przeglądzie stabilności (disc/par2.py, disc/export.py)
+    'par2 zakończył się błędem (kod {code}): {error}':
+        'par2 bir hatayla sonlandı (kod {code}): {error}',
+    'Tych plików z kopii nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        'Yedekteki bu dosyalar şu anda okunamıyor, çünkü başka bir program onları açık tutuyor: {files}. O programı kapatıp yeniden deneyin.',
+    # silnik kopii: nazwa pliku z niesparowanym znakiem zastępczym UTF-16 (snapshot.py, engine.py)
+    'Tych plików nie ma w kopii, bo ich nazwy zawierają uszkodzony znak, którego kopia nie zapisze: {files}. Zmień ich nazwy, a trafią do następnej kopii.':
+        'Bu dosyalar yedekte yok, çünkü adlarında yedeğin kaydedemeyeceği bozuk bir karakter var: {files}. Adlarını değiştirirseniz bir sonraki yedeğe girerler.',
+    # płyty archiwalne, etap 4b: podpisy „2 z 3” (disc/export.py, disc/verify.py); słowa jak na stronie Sigelith
+    'Podpisów strażników dziennika nie udało się pobrać ({error}) — płyta ma pieczęć bez nich.':
+        'Kaydın ortak imzacılarının imzaları indirilemedi ({error}) — diskte mühür bu imzalar olmadan yer alıyor.',
+    'UWAGA: część podpisów pod stempel pobranych z Sigelith się nie zgadza ({names}) — na płytę trafiły tylko zgodne. Sprawdź stempel na stronie {page}':
+        "UYARI: Sigelith'ten indirilen damga imzalarının bir kısmı uyuşmuyor ({names}) — diske yalnızca uyuşanlar yazıldı. Damgayı şu sayfada kontrol edin: {page}",
+    'Stempel ma na razie {valid} z 3 podpisów — strażnicy dziennika podpisują go zwykle w ciągu minuty. Płytę można przygotować ponownie później.':
+        'Damganın şimdilik 3 imzadan {valid} tanesi var — kaydın ortak imzacıları onu genellikle bir dakika içinde imzalar. Diski daha sonra yeniden hazırlayabilirsiniz.',
+    'Podpisy strażników dziennika na płycie nie dotyczą tej pieczęci.':
+        'Diskteki kayıt ortak imzacılarının imzaları bu mühre ait değil.',
+    'Podpisy pod stempel zapisane na płycie się nie zgadzają: {names}.':
+        'Diskte kayıtlı damga imzaları uyuşmuyor: {names}.',
+    # płyty archiwalne, etap 5: płyta szyfrowana age (disc/encryption.py, disc/verify.py)
+    'Podaj hasło płyty — bez niego nikt, także Ty, nie odczyta płyty.':
+        'Disk parolasını girin — o olmadan kimse, siz bile, diski okuyamaz.',
+    'Hasło płyty powinno mieć co najmniej {count} znaków — płyta leży latami poza Twoją kontrolą.':
+        'Disk parolası en az {count} karakter olmalı — disk yıllarca sizin denetiminiz dışında kalır.',
+    'W haśle płyty używaj tylko znaków z angielskiej klawiatury, bez polskich liter i bez spacji na początku i końcu — po latach wpiszesz je na każdym komputerze.':
+        'Disk parolasında yalnızca İngilizce klavyedeki karakterleri kullanın — Türkçe karakterler olmadan ve başında ya da sonunda boşluk olmadan — böylece yıllar sonra her bilgisayarda yazabilirsiniz.',
+    'Na płycie brakuje klucza płyty ({name}): {error}':
+        'Diskte disk anahtarı ({name}) yok: {error}',
+    'Hasło płyty się nie zgadza.':
+        'Disk parolası eşleşmiyor.',
+    'Klucz płyty ({name}) jest uszkodzony: {error}':
+        'Disk anahtarı ({name}) bozuk: {error}',
+    'Treść płyty szyfrowanej sprawdzisz po podaniu hasła płyty.':
+        'Şifreli diskin içeriğini disk parolasını girdikten sonra kontrol edebilirsiniz.',
+    # płyty archiwalne, etap 6: archiwum ad hoc (disc/archive.py, disc/export.py, engine.py)
+    'Archiwum „{name}” ma już pełną pieczęć — można je nagrać na płytę.':
+        '“{name}” arşivinin mührü artık tam — diske yazılabilir.',
+    'Archiwum: liczenie sum kontrolnych…':
+        'Arşiv: sağlama toplamları hesaplanıyor…',
+    'Archiwum: wyszukiwanie plików…':
+        'Arşiv: dosyalar aranıyor…',
+    'Archiwum: znakowanie czasem Sigelith (wysyłana jest tylko suma kontrolna)…':
+        'Arşiv: Sigelith ile zaman damgalanıyor (yalnızca bir sağlama toplamı gönderilir)…',
+    'Nazwa archiwum jest za długa (najwyżej {count} znaków).':
+        'Arşiv adı çok uzun (en fazla {count} karakter).',
+    'Nie ma takiego pliku ani folderu: {path}':
+        'Böyle bir dosya ya da klasör yok: {path}',
+    'Nie wskazano plików ani folderów do archiwum.':
+        'Arşiv için dosya ya da klasör seçilmedi.',
+    'Opis archiwum jest nieczytelny: {error}':
+        'Arşiv açıklaması okunamıyor: {error}',
+    'Pieczęć archiwum się nie potwierdza: {problems}':
+        'Arşiv mührü doğrulanmıyor: {problems}',
+    'Spis archiwum nie zgadza się z jego pieczęcią — z tego archiwum nie da się przygotować płyty.':
+        'Arşivin dosya listesi mührüyle uyuşmuyor — bu arşivden disk hazırlanamaz.',
+    'Te pliki zmieniły się od utworzenia archiwum: {files}.':
+        'Bu dosyalar arşiv oluşturulduktan sonra değişti: {files}.',
+    'Tych plików nie da się odczytać: {files}':
+        'Bu dosyalar okunamıyor: {files}',
+    'Tych plików nie da się teraz odczytać, bo są otwarte w innym programie: {files}. Zamknij ten program i spróbuj ponownie.':
+        'Bu dosyalar şu anda okunamıyor, çünkü başka bir program onları açık tutuyor: {files}. O programı kapatıp yeniden deneyin.',
+    'Tych plików nie ma już tam, gdzie były przy tworzeniu archiwum: {files}.':
+        'Bu dosyalar arşiv oluşturulduğunda bulundukları yerde artık yok: {files}.',
+    'Tych plików nie ma w archiwum, bo ich nazwy zawierają uszkodzony znak: {files}. Zmień ich nazwy i utwórz archiwum ponownie.':
+        'Bu dosyalar arşivde yok, çünkü adlarında bozuk bir karakter var: {files}. Adlarını değiştirip arşivi yeniden oluşturun.',
+    'Utwórz nowe archiwum z obecnych plików.':
+        'Güncel dosyalardan yeni bir arşiv oluşturun.',
+    'W wybranych folderach są nowe pliki, których to archiwum nie obejmuje: {files}':
+        'Seçilen klasörlerde bu arşivin kapsamadığı yeni dosyalar var: {files}',
+    'W wybranych miejscach nie ma żadnych plików.':
+        'Seçilen yerlerde hiç dosya yok.',
+    'Wybrane miejsca zachodzą na siebie: {paths}':
+        'Seçilen yerler çakışıyor: {paths}',
+    # płyty archiwalne, etap 7: zestawy kilku płyt i części dużych plików (disc/sets.py, disc/export.py)
+    'Te pliki są większe niż płyta, a ich nazwa albo ścieżka jest za długa albo niedozwolona na płycie, więc nie da się ich podzielić na części: {files}. Wybierz pliki bez nich.':
+        'Bu dosyalar bir diskten büyük ve adları ya da yolları diskte fazla uzun veya izin verilmiyor; bu yüzden parçalara bölünemezler: {files}. Dosyaları bunlar olmadan seçin.',
+    'Te pliki zmieniły się od zapisu poprzedniej płyty zestawu, więc ich części nie złożyłyby się w całość: {files}. Przygotuj zestaw od nowa.':
+        'Bu dosyalar setin önceki diski yazıldıktan sonra değişti; bu yüzden parçaları bir bütün oluşturmaz: {files}. Seti yeniden hazırlayın.',
+    'Na płycie tej pojemności nie zmieszczą się nawet opis płyty, pieczęć i narzędzia.':
+        'Bu kapasitedeki bir diske disk açıklaması, mühür ve araçlar bile sığmaz.',
+    # płyty archiwalne, etap 8: przywracanie z płyty i dowód pliku (disc/restore.py)
+    'Płyta jest zaszyfrowana — podaj hasło płyty.':
+        'Disk şifreli — disk parolasını girin.',
+    'Część dowodów plików na płycie nie prowadzi do pieczęci ({count}) — te pliki przywrócę bez porównania z pieczęcią. Sprawdź płytę.':
+        'Diskteki dosya kanıtlarının bir kısmı mühre ulaşmıyor ({count}) — bu dosyalar mühürle karşılaştırılmadan geri yüklenecek. Diski denetleyin.',
+    'Płyta zawiera ścieżki niedozwolone — tych plików nie przywrócę: {files}':
+        'Diskte izin verilmeyen yollar var — bu dosyalar geri yüklenmeyecek: {files}',
+    'Archiwum {name} na płycie jest nieczytelne: {error}':
+        'Diskteki {name} arşivi okunamıyor: {error}',
+    'Ta płyta nie ma dowodów pojedynczych plików (płyta bez pieczęci albo z kopii sprzed wersji 3.0).':
+        'Bu diskte tek tek dosyalar için kanıt yok (mühürsüz disk ya da 3.0 sürümünden önceki bir yedekten).',
+    'Oświadczenie pieczęci na płycie nie zgadza się z pieczęcią płyty.':
+        'Diskteki mühür beyanı, diskin mührüyle eşleşmiyor.',
+    'Gdy nagrywano płytę, pieczęć nie miała jeszcze podpisu tygodnia — pełny dowód pobierzesz po skrócie pieczęci: {page}':
+        'Disk yazılırken mührün henüz haftalık imzası yoktu — tam kanıtı mührün özetiyle alabilirsiniz: {page}',
+    'Dowód pliku z płyty się nie sprawdza: {problems}':
+        'Diskteki dosya kanıtı doğrulanmıyor: {problems}',
+    'Tego pliku nie ma w dowodach plików tej płyty: {file}':
+        'Bu dosya bu diskin dosya kanıtları arasında yok: {file}',
+    'Ta płyta nie należy do zestawu {set} — włóż płytę z tego zestawu.':
+        'Bu disk {set} setine ait değil — o setten bir disk takın.',
+    '{file}: brak w archiwum {archive} na płycie':
+        '{file}: diskteki {archive} arşivinde yok',
+    '{file}: część {number} nieczytelna: {error}':
+        '{file}: {number}. parça okunamıyor: {error}',
+    '{file}: część {number} ma inny rozmiar niż w opisie płyty.':
+        '{file}: {number}. parçanın boyutu disk açıklamasındakinden farklı.',
+    'Treść pliku z płyty nie zgadza się z pieczęcią — plik jest uszkodzony albo podmieniony. Sprawdź płytę i napraw ją danymi naprawczymi PAR2.':
+        'Diskteki dosyanın içeriği mühürle eşleşmiyor — dosya bozuk ya da değiştirilmiş. Diski denetleyin ve PAR2 kurtarma verileriyle onarın.',
+    # płyty archiwalne, etap 8: plik z dowodów, którego nie ma na płycie (disc/restore.py)
+    'Tych plików z dowodów nie ma na płycie: {files}. Sprawdź płytę.':
+        'Dosya kanıtlarındaki bu dosyalar diskte yok: {files}. Diski denetleyin.',
+    # płyty archiwalne, etap 9: nagrywanie przez IMAPI2 (disc/burn.py, disc/image.py)
+    'Płyta: przygotowanie napędu…':
+        'Disk: sürücü hazırlanıyor…',
+    'Płyta: nagrywanie…':
+        'Disk: yazılıyor…',
+    'Płyta: zamykanie płyty…':
+        'Disk: disk kapatılıyor…',
+    'W napędzie nie ma płyty.':
+        'Sürücüde disk yok.',
+    'Napęd nie obsługuje tej płyty.':
+        'Sürücü bu diski desteklemiyor.',
+    'Płyta jest włożona odwrotnie.':
+        'Disk ters takılmış.',
+    'Płyta jeszcze się nie przygotowała — spróbuj za chwilę.':
+        'Disk henüz hazır değil — biraz sonra yeniden deneyin.',
+    'Napęd jest zajęty przez inny program.':
+        'Sürücü başka bir program tarafından kullanılıyor.',
+    'Płyta jest zabezpieczona przed zapisem.':
+        'Disk yazmaya karşı korumalı.',
+    'Napęd nie odpowiedział w wyznaczonym czasie.':
+        'Sürücü zamanında yanıt vermedi.',
+    'Tej płyty nie da się nagrać w tym napędzie.':
+        'Bu disk bu sürücüde yazılamaz.',
+    'Obraz nie zmieści się na tej płycie.':
+        'Görüntü bu diske sığmaz.',
+    'Płyta nie jest pusta.':
+        'Disk boş değil.',
+    'Windows nie nagrywa płyt z danymi w tym napędzie.':
+        'Windows bu sürücüde veri diski yazamıyor.',
+    'W napędzie nie ma płyty — włóż czystą płytę.':
+        'Sürücüde disk yok — boş bir disk takın.',
+    'Napęd zgłasza, że płyta jest uszkodzona albo nieobsługiwana.':
+        'Sürücü, diskin hasarlı ya da desteklenmediğini bildiriyor.',
+    'Płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę, jedną zamkniętą sesją.':
+        'Disk boş değil — arşiv yalnızca boş bir diske, tek bir kapalı oturumla yazılır.',
+    'To płyta wielokrotnego zapisu — archiwum na niej da się nadpisać albo skasować. Na archiwum lepsza jest płyta jednokrotnego zapisu, najlepiej M-DISC.':
+        'Bu yeniden yazılabilir bir disk — üzerindeki arşivin üzerine yazılabilir ya da silinebilir. Arşiv için tek seferlik yazılabilir bir disk daha iyidir, en iyisi M-DISC.',
+    'Płytę BD-R XL odczytają tylko napędy BDXL — starsze napędy Blu-ray już nie.':
+        'BD-R XL diski yalnızca BDXL sürücüler okuyabilir — eski Blu-ray sürücüler okuyamaz.',
+    'Napęd jest zajęty przez inny program ({owner}) — zamknij go i spróbuj ponownie.':
+        'Sürücü başka bir program tarafından kullanılıyor ({owner}) — onu kapatıp yeniden deneyin.',
+    'Na tej płycie ({name}) nie nagramy archiwum — włóż czystą płytę DVD±R albo BD-R.':
+        'Arşiv bu diske ({name}) yazılamaz — boş bir DVD±R ya da BD-R disk takın.',
+    'Obraz ({need} MB) nie zmieści się na tej płycie (wolne {free} MB).':
+        'Görüntü ({need} MB) bu diske sığmaz (boş alan {free} MB).',
+    'Obraz płyty nie przeszedł sprawdzenia — nie nagram go: {details}':
+        'Disk görüntüsü denetimi geçemedi — yazılmayacak: {details}',
+    'Napęd nie odpowiada: {error}':
+        'Sürücü yanıt vermiyor: {error}',
+    'Nie udało się otworzyć obrazu płyty: {error}':
+        'Disk görüntüsü açılamadı: {error}',
+    'Płyta {label} nie pojawiła się w napędzie — włóż ją i spróbuj ponownie.':
+        '{label} diski sürücüde görünmedi — takıp yeniden deneyin.',
+    'Nagrywanie się nie udało: {error}':
+        'Yazma başarısız oldu: {error}',
+    'Za mało miejsca na dysku na obraz płyty: potrzeba ok. {need} GB, wolne {free} GB.':
+        'Disk görüntüsü için yeterli yer yok: yaklaşık {need} GB gerekiyor, {free} GB boş.',
+    # płyty archiwalne, etap 10a: okno „Płyty archiwalne” (ui/disc_dialog.py)
+    'Płyty archiwalne…':
+        'Arşiv diskleri…',
+    'Rejestr płyt archiwalnych: co jest na której płycie, gdzie leży i kiedy ją sprawdzić':
+        'Arşiv diskleri kaydı: hangi diskte ne olduğu, nerede durduğu ve ne zaman kontrol edileceği',
+    'Płyty archiwalne':
+        'Arşiv diskleri',
+    'Etykieta':
+        'Etiket',
+    'Nagrana':
+        'Yazıldı',
+    'Nośnik':
+        'Ortam',
+    'Zawartość':
+        'İçerik',
+    'Pieczęć':
+        'Mühür',
+    'Miejsce':
+        'Konum',
+    'Następne sprawdzenie':
+        'Sonraki kontrol',
+    'pełna':
+        'tam',
+    'czeka na Bitcoin':
+        'Bitcoin bekleniyor',
+    'czeka na podpis tygodnia':
+        'haftalık imza bekleniyor',
+    'czeka na Sigelith':
+        'Sigelith bekleniyor',
+    'Zatrzymuje sprawdzanie — płyta zostaje nietknięta':
+        'Kontrolü durdurur — diske dokunulmaz',
+    'Inny folder (kopia płyty na dysku)…':
+        'Başka bir klasör (diskin sürücüdeki kopyası)…',
+    'Płyta:':
+        'Disk:',
+    'Rejestr płyt leży tylko na tym komputerze i w katalogach kopii — do Sigelith nie trafia z niego nic. Płytę sprawdzaj co dwa lata: program przeczyta każdy plik, sprawdzi sumy i pieczęć, a wynik zapisze tutaj.':
+        "Disk kaydı yalnızca bu bilgisayarda ve yedek klasörlerinde durur — ondan Sigelith'e hiçbir şey gitmez. Her diski iki yılda bir kontrol edin: program her dosyayı okur, sağlamaları ve mührü kontrol eder ve sonucu buraya kaydeder.",
+    'Płyty z rejestru — zaznacz płytę, żeby zobaczyć szczegóły':
+        'Kayıttaki diskler — ayrıntıları görmek için bir disk seçin',
+    'Szukaj pliku na płytach — część nazwy albo ścieżki':
+        'Disklerde dosya ara — adın ya da yolun bir kısmı',
+    'Pokazuje, na której płycie leży plik — według list plików w rejestrze':
+        'Bir dosyanın hangi diskte olduğunu gösterir — kayıttaki dosya listelerine göre',
+    'Sprawdź płytę…':
+        'Diski kontrol et…',
+    'Czyta każdy plik płyty i sprawdza sumy, pieczęć i dowody plików; wynik trafia do rejestru':
+        'Diskteki her dosyayı okur; sağlamaları, mührü ve dosya kanıtlarını kontrol eder; sonuç kayda yazılır',
+    'Wczytaj rejestr…':
+        'Kaydı yükle…',
+    'Dołącza rejestr z płyty (folder „catalog”) albo z katalogu kopii — np. na nowym komputerze':
+        'Kaydı bir diskten (“catalog” klasörü) ya da bir yedek klasöründen ekler — örneğin yeni bir bilgisayarda',
+    'Miejsce przechowywania…':
+        'Saklama yeri…',
+    'Zapisuje, gdzie leży zaznaczona płyta':
+        'Seçili diskin nerede durduğunu kaydeder',
+    'Zamyka okno':
+        'Pencereyi kapatır',
+    'Czas sprawdzić płyty (co dwa lata): {labels}.':
+        'Bu disklerin kontrol zamanı geldi (iki yılda bir): {labels}.',
+    'Zaznacz płytę, żeby zobaczyć szczegóły.':
+        'Ayrıntıları görmek için bir disk seçin.',
+    'W rejestrze nie ma jeszcze płyt — pojawią się tu po nagraniu albo po wczytaniu rejestru z płyty.':
+        'Kayıtta henüz disk yok — diskler yazıldıktan ya da kayıt bir diskten yüklendikten sonra burada görünür.',
+    'Płyta {label} (nr {number}), nagrana {date} UTC.':
+        'Disk {label} (no. {number}), {date} UTC tarihinde yazıldı.',
+    'Płyta {disc} z {discs} zestawu {set}.':
+        '{set} setinin {disc}. diski (toplam {discs}).',
+    'Źródło: archiwum „{name}”.':
+        'Kaynak: “{name}” arşivi.',
+    'Źródło: wersja kopii {version}.':
+        'Kaynak: {version} yedek sürümü.',
+    'SHA-256 obrazu płyty: {sha}':
+        'Disk görüntüsünün SHA-256 değeri: {sha}',
+    'Sprawdzenie {date}: {summary}':
+        'Kontrol {date}: {summary}',
+    '(część {part})':
+        '(parça {part})',
+    'Na płytach z rejestru nie ma takiego pliku.':
+        'Kayıttaki disklerde böyle bir dosya yok.',
+    'Sprawdź płytę':
+        'Diski kontrol et',
+    'Hasło płyty':
+        'Disk parolası',
+    'Płyta {label} jest zaszyfrowana. Bez hasła sprawdzę, czy pliki są nienaruszone, a z hasłem także, czy ich treść zgadza się z pieczęcią.':
+        '{label} diski şifreli. Parola olmadan dosyaların sağlam olduğunu, parolayla ayrıca içeriklerinin mühürle eşleştiğini kontrol ederim.',
+    'Sprawdzanie płyty {label}…':
+        '{label} diski kontrol ediliyor…',
+    'Wczytaj rejestr':
+        'Kaydı yükle',
+    'Wskaż płytę, jej folder „catalog” albo katalog kopii':
+        'Bir disk, onun “catalog” klasörünü ya da bir yedek klasörünü seçin',
+    'Rejestr wczytany — nowych płyt: {count}.':
+        'Kayıt yüklendi — yeni disk sayısı: {count}.',
+    'Miejsce przechowywania':
+        'Saklama yeri',
+    'Gdzie leży płyta {label}? Np. szafa w biurze, sejf u rodziców.':
+        '{label} diski nerede duruyor? Örneğin ofisteki dolap, anne babanızın evindeki kasa.',
+    'Nie ma tu rejestru płyt — wskaż płytę, jej folder „catalog” albo katalog kopii.':
+        'Burada disk kaydı yok — bir disk, onun “catalog” klasörünü ya da bir yedek klasörünü seçin.',
+    'Rejestr na tej płycie jest zaszyfrowany — podaj hasło płyty.':
+        'Bu diskteki kayıt şifreli — disk parolasını girin.',
+    'Listy plików płyt w tym katalogu kopii są zaszyfrowane — podaj hasło kopii.':
+        'Bu yedek klasöründeki disk dosya listeleri şifreli — yedek parolasını girin.',
+    'zestaw {disc}/{discs}':
+        'set {disc}/{discs}',
+    # płyty archiwalne, etap 10a: płyta spoza rejestru dopisana z niej samej
+    'Tej płyty nie ma w rejestrze. Dopisać ją na podstawie danych z płyty — razem z wcześniejszymi płytami z jej katalogu?':
+        'Bu disk kayıtta yok. Diskteki verilere göre — kataloğundaki önceki disklerle birlikte — kayda eklensin mi?',
+    'Listę plików płyty szyfrowanej odczytam dopiero z hasłem płyty.':
+        'Şifreli bir diskin dosya listesini ancak disk parolasıyla okuyabilirim.',
+    'Płyta {label} jest już w rejestrze — razem z wynikiem sprawdzenia.':
+        '{label} diski artık kayıtta — kontrol sonucuyla birlikte.',
+    'Opis płyty {label} jest niepełny — płyty nie da się dopisać do rejestru.':
+        '{label} diskinin açıklaması eksik — disk kayda eklenemez.',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — źródło, płyta, plan
+    'Nagraj płytę archiwalną':
+        'Arşiv diski yaz',
+    'Nagraj płytę…':
+        'Diski yaz…',
+    'Kreator: wersja kopii albo archiwum → płyta albo zestaw płyt, sprawdzenie i wpis do rejestru':
+        'Sihirbaz: yedek sürümü ya da arşiv → disk ya da disk seti, kontrol ve kayda ekleme',
+    'Co nagrać?':
+        'Ne yazılsın?',
+    'Krok 1 z 4 — źródło płyty':
+        'Adım 1/4 — diskin kaynağı',
+    'Wersja kopii':
+        'Yedek sürümü',
+    'Archiwum wybranych plików i folderów':
+        'Seçili dosya ve klasörlerin arşivi',
+    'Nowe archiwum…':
+        'Yeni arşiv…',
+    'Nowe archiwum':
+        'Yeni arşiv',
+    'Spis, oświadczenie i znacznik czasu Sigelith dla wybranych plików — potem nagrasz je na płytę':
+        'Seçili dosyalar için liste, beyan ve Sigelith zaman damgası — ardından bunları diske yazabilirsiniz',
+    'Wersje kopii pokażą się, gdy na stronie „Przywracanie” wskażesz folder kopii.':
+        'Yedek sürümleri, “Geri yükleme” sayfasında yedek klasörünü seçtiğinizde görünür.',
+    'Przypomnij, gdy pieczęć będzie pełna':
+        'Mühür tamamlandığında hatırlat',
+    'Foldery do nagrania — odznacz te, których nie chcesz na płycie:':
+        'Yazılacak klasörler — diskte istemediklerinizin işaretini kaldırın:',
+    'Wybierz wersję kopii albo utwórz archiwum przyciskiem „Nowe archiwum…”.':
+        'Bir yedek sürümü seçin ya da “Yeni arşiv…” ile bir arşiv oluşturun.',
+    'Wczytywanie źródła…':
+        'Kaynak yükleniyor…',
+    '(tylko pliki wprost w tym folderze)':
+        '(yalnızca doğrudan bu klasördeki dosyalar)',
+    'Źródło bez pieczęci — płyta będzie miała tylko sumy kontrolne plików.':
+        'Kaynağın mührü yok — diskte yalnızca dosyaların sağlamaları olacak.',
+    'Pieczęć pełna (podpis tygodnia i kotwica w Bitcoinie) — trafi na płytę w całości.':
+        'Mühür tam (haftalık imza ve Bitcoin çıpası) — diske eksiksiz yazılacak.',
+    'Pieczęć czeka jeszcze na podpis tygodnia (po zamknięciu tygodnia w Sigelith).':
+        "Mühür hâlâ haftalık imzayı bekliyor (hafta Sigelith'te kapandıktan sonra).",
+    'Pieczęć czeka jeszcze na zapis w Sigelith.':
+        "Mühür hâlâ Sigelith'e kaydedilmeyi bekliyor.",
+    'Możesz nagrać płytę teraz — README na płycie powie, gdzie znaleźć pełny dowód — albo poczekać, aż pieczęć będzie pełna.':
+        'Diski şimdi yazabilirsiniz — diskteki README tam kanıtın nerede bulunacağını söyler — ya da mühür tamamlanana kadar bekleyebilirsiniz.',
+    'Przypomnę, gdy pieczęć archiwum „{name}” będzie pełna — wtedy nagrasz je na płytę.':
+        '“{name}” arşivinin mührü tamamlandığında hatırlatacağım — o zaman onu diske yazabilirsiniz.',
+    'Tworzenie archiwum…':
+        'Arşiv oluşturuluyor…',
+    'Program policzy sumy wybranych plików i oznakuje ich spis czasem Sigelith — do Sigelith trafia tylko suma kontrolna spisu.':
+        "Program seçili dosyaların sağlamalarını hesaplar ve listelerine Sigelith zaman damgası vurur — Sigelith'e yalnızca listenin sağlaması gider.",
+    'Dodaj folder…':
+        'Klasör ekle…',
+    'Dodaj pliki…':
+        'Dosya ekle…',
+    'Dodaje folder z całą zawartością':
+        'Bir klasörü tüm içeriğiyle ekler',
+    'Dodaje wybrane pliki':
+        'Seçili dosyaları ekler',
+    'Usuń z listy':
+        'Listeden çıkar',
+    'Usuwa zaznaczone pozycje z listy':
+        'Seçili öğeleri listeden çıkarır',
+    'Nazwa archiwum, np. Zdjęcia 2019–2025':
+        'Arşiv adı, örn. Fotoğraflar 2019–2025',
+    'Utwórz archiwum':
+        'Arşiv oluştur',
+    'Liczy sumy plików i znakuje spis czasem Sigelith':
+        'Dosyaların sağlamalarını hesaplar ve listeye Sigelith zaman damgası vurur',
+    'Zamyka okno bez tworzenia archiwum':
+        'Arşiv oluşturmadan pencereyi kapatır',
+    'Dodaj co najmniej jeden plik albo folder.':
+        'En az bir dosya ya da klasör ekleyin.',
+    'Na czym nagrać?':
+        'Neye yazılsın?',
+    'Krok 2 z 4 — płyta, dane naprawcze i szyfrowanie':
+        'Adım 2/4 — disk, kurtarma verileri ve şifreleme',
+    'Nagraj w nagrywarce':
+        'Yazıcı sürücüde yaz',
+    'Tylko obraz ISO — nagram go później':
+        'Yalnızca ISO görüntüsü — daha sonra yazacağım',
+    'Sprawdź płytę w napędzie':
+        'Sürücüdeki diski kontrol et',
+    'Odczytuje rodzaj płyty i wolne miejsce — nic nie zapisuje':
+        'Disk türünü ve boş alanı okur — hiçbir şey yazmaz',
+    'Rodzaj płyty:':
+        'Disk türü:',
+    'Według niego program liczy miejsce, gdy w napędzie nie ma jeszcze płyty albo przygotowujesz tylko obraz':
+        'Sürücüde henüz disk yokken ya da yalnızca görüntü hazırlarken program alanı buna göre hesaplar',
+    'Płyta M-DISC':
+        'M-DISC disk',
+    'Zapisuje w rejestrze, że to płyta M-DISC — przeznaczona do przechowywania przez dziesięciolecia':
+        'Bunun bir M-DISC olduğunu kayda yazar — on yıllarca saklanmak için tasarlanmıştır',
+    'Dane naprawcze PAR2:':
+        'PAR2 kurtarma verileri:',
+    'Ile danych płyty da się odtworzyć, gdy jej część stanie się nieczytelna':
+        'Diskin bir kısmı okunamaz hâle gelirse ne kadarının yeniden oluşturulabileceği',
+    'Szyfruj płytę hasłem płyty':
+        'Diski disk parolasıyla şifrele',
+    'Pliki na płycie zaszyfrowane (age) — bez hasła nikt ich nie odczyta, także Ty':
+        'Diskteki dosyalar şifreli (age) — parola olmadan kimse, siz de dahil, onları okuyamaz',
+    'Hasło z generatora (zalecane)':
+        'Üretilmiş parola (önerilir)',
+    'Hasło płyty — kreski są jego częścią':
+        'Disk parolası — tireler parolanın parçasıdır',
+    'Nowe hasło':
+        'Yeni parola',
+    'Losuje nowe hasło':
+        'Yeni bir parola üretir',
+    'Własne hasło':
+        'Kendi parolanız',
+    'Własne hasło płyty':
+        'Kendi disk parolanız',
+    'Zapisz hasło albo po nagraniu wydrukuj kartę płyty — bez hasła nikt nie odczyta płyty. Hasło nie trafia do rejestru.':
+        'Parolayı not edin ya da yazdıktan sonra disk kartını yazdırın — parola olmadan kimse diski okuyamaz. Parola kayda girmez.',
+    'Nie znaleziono nagrywarki — możesz przygotować obraz ISO i nagrać go później.':
+        'Yazıcı sürücü bulunamadı — bir ISO görüntüsü hazırlayıp daha sonra yazabilirsiniz.',
+    '{kind}: czysta, wolne {size}.':
+        '{kind}: boş, {size} serbest.',
+    '{kind}: płyta nie jest pusta — archiwum nagrywamy tylko na czystą płytę.':
+        '{kind}: disk boş değil — arşiv yalnızca boş bir diske yazılır.',
+    'Plan płyt':
+        'Disk planı',
+    'Krok 3 z 4 — ile płyt i gdzie powstaną obrazy':
+        'Adım 3/4 — kaç disk ve görüntülerin nerede oluşacağı',
+    'Folder roboczy płyt':
+        'Disk çalışma klasörü',
+    'Zachowaj obrazy ISO po nagraniu (np. na drugi egzemplarz płyty)':
+        'Yazdıktan sonra ISO görüntülerini sakla (örn. diskin ikinci bir kopyası için)',
+    'Bez tego obraz znika po nagraniu i sprawdzeniu płyty':
+        'Aksi hâlde görüntü, disk yazılıp kontrol edildikten sonra silinir',
+    'Planowanie płyt…':
+        'Diskler planlanıyor…',
+    'Płyt: {count} ({media}). Dane: {size}, {files}.':
+        'Disk sayısı: {count} ({media}). Veri: {size}, {files}.',
+    'Pliki większe niż płyta, podzielone na części: {files}.':
+        'Bir diskten büyük, parçalara bölünen dosyalar: {files}.',
+    'Foldery z mnóstwem drobnych plików, spakowane do archiwów tar: {folders}.':
+        'Çok sayıda küçük dosya içeren, tar arşivlerine paketlenen klasörler: {folders}.',
+    'Płyta {number}: ok. {size}':
+        'Disk {number}: yaklaşık {size}',
+    'Płyty zestawu nagrywasz po kolei — program poprosi o każdą następną. Zestaw trzeba skończyć w tym oknie.':
+        'Setin disklerini sırayla yazarsınız — program her bir sonrakini ister. Set bu pencerede tamamlanmalıdır.',
+    'Wskaż folder na zawartość i obrazy płyt.':
+        'Disklerin içeriği ve görüntüleri için bir klasör seçin.',
+    'Ścieżka folderu jest za długa — wybierz folder bliżej katalogu głównego dysku.':
+        'Klasör yolu çok uzun — sürücünün köküne daha yakın bir klasör seçin.',
+    'Za mało miejsca na dysku z folderem: potrzeba ok. {need}, wolne {free}.':
+        'Klasörün bulunduğu sürücüde yeterli alan yok: yaklaşık {need} gerekli, {free} boş.',
+    'Sprawdzanie hasła kopii…':
+        'Yedek parolası kontrol ediliyor…',
+    'Poprzedni krok':
+        'Önceki adım',
+    'Następny krok':
+        'Sonraki adım',
+    'Zatrzymuje bieżący krok (samego zapisu płyty przerwać się nie da)':
+        'Geçerli adımı durdurur (diske yazmanın kendisi kesilemez)',
+    # płyty archiwalne, etap 10b: kreator nagrania (ui/disc_burn.py) — płyta po płycie, karta płyty
+    'Nagrywanie':
+        'Yazma',
+    'Krok 4 z 4 — płyta po płycie':
+        'Adım 4/4 — disk disk',
+    'Sprawdza płytę w napędzie i po Twoim potwierdzeniu nagrywa obraz':
+        'Sürücüdeki diski kontrol eder ve onayınızdan sonra görüntüyü yazar',
+    'Spróbuj ponownie':
+        'Yeniden dene',
+    'Powtarza krok, który się nie udał':
+        'Başarısız olan adımı yineler',
+    'Następna płyta':
+        'Sonraki disk',
+    'Przygotowuje kolejną płytę zestawu':
+        'Setin sonraki diskini hazırlar',
+    'Drukuj kartę płyty…':
+        'Disk kartını yazdır…',
+    'Karta z hasłem płyty — trzymaj ją osobno od płyty':
+        'Disk parolasını içeren kart — diskten ayrı saklayın',
+    'Zapisz kartę płyty (PDF)…':
+        'Disk kartını kaydet (PDF)…',
+    'Plik z hasłem płyty — tajny jak samo hasło':
+        'Disk parolasını içeren dosya — parolanın kendisi kadar gizli',
+    'Płyta {disc} z {discs} — {label}':
+        'Disk {disc}/{discs} — {label}',
+    'Program przygotowuje zawartość płyty, obraz ISO i sprawdza obraz — płyta nie jest jeszcze potrzebna.':
+        'Program diskin içeriğini ve ISO görüntüsünü hazırlayıp görüntüyü kontrol ediyor — disk henüz gerekmiyor.',
+    'Płyta {label}: zawartość, obraz ISO i sprawdzenie obrazu…':
+        'Disk {label}: içerik, ISO görüntüsü ve görüntü kontrolü…',
+    'Przygotowanie płyty {label}…':
+        '{label} diski hazırlanıyor…',
+    'Obraz płyty nie przeszedł sprawdzenia: {details}':
+        'Disk görüntüsü kontrolden geçemedi: {details}',
+    'Obraz gotowy i sprawdzony: {path} ({size}).':
+        'Görüntü hazır ve kontrol edildi: {path} ({size}).',
+    'Płyta {label} jest w rejestrze. Obraz nagrasz dowolnym programem do nagrywania płyt; potem sprawdź płytę w oknie „Płyty archiwalne”.':
+        '{label} diski kayıtta. Görüntüyü herhangi bir disk yazma programıyla yazın; ardından diski “Arşiv diskleri” penceresinde kontrol edin.',
+    'Włóż czystą płytę do napędu {drive} i kliknij „Nagraj płytę…”.':
+        '{drive} sürücüsüne boş bir disk takın ve “Diski yaz…” düğmesine tıklayın.',
+    'Wpis do rejestru się nie udał: {error}':
+        'Kayda ekleme başarısız oldu: {error}',
+    'Nagrać płytę {label} ({size}) w napędzie {drive}?':
+        '{label} diski ({size}) {drive} sürücüsünde yazılsın mı?',
+    'Zapisu nie da się przerwać ani cofnąć. Nie wyjmuj płyty i nie odłączaj nagrywarki, dopóki program nie skończy.':
+        'Yazma kesilemez ve geri alınamaz. Program bitene kadar diski çıkarmayın ve yazıcı sürücünün bağlantısını kesmeyin.',
+    'Nagrywanie płyty':
+        'Disk yazma',
+    'Nagrywanie anulowane — płyta nietknięta.':
+        'Yazma iptal edildi — diske dokunulmadı.',
+    'Trwa zapis płyty — nie wyjmuj płyty i nie odłączaj nagrywarki.':
+        'Disk yazılıyor — diski çıkarmayın ve yazıcı sürücünün bağlantısını kesmeyin.',
+    'Nagrywanie płyty {label}…':
+        '{label} diski yazılıyor…',
+    'Nagranie się nie udało. Włóż nową czystą płytę i spróbuj jeszcze raz — obraz jest gotowy.':
+        'Yazma başarısız oldu. Yeni boş bir disk takıp yeniden deneyin — görüntü hazır.',
+    'Nagraj na nowej płycie…':
+        'Yeni bir diske yaz…',
+    'Płyta {label} nagrana i wpisana do rejestru.':
+        '{label} diski yazıldı ve kayda eklendi.',
+    'Napęd wysunął płytę. Wsuń ją z powrotem i kliknij OK — sprawdzę, czy nagranie jest całe.':
+        "Sürücü diski çıkardı. Diski geri takıp Tamam'a tıklayın — kaydın eksiksiz olduğunu kontrol edeceğim.",
+    'Sprawdzanie nagranej płyty: program czyta każdy plik.':
+        'Yazılan disk kontrol ediliyor: program her dosyayı okuyor.',
+    'Sprawdzanie nagranej płyty {label}…':
+        'Yazılan {label} diski kontrol ediliyor…',
+    'Sprawdzanie przerwane — sprawdź płytę później w oknie „Płyty archiwalne”.':
+        'Kontrol yarıda kaldı — diski daha sonra “Arşiv diskleri” penceresinde kontrol edin.',
+    'Nagrana płyta nie przeszła sprawdzenia. Zniszcz ją i nagraj obraz jeszcze raz na nowej płycie — z tą samą etykietą.':
+        'Yazılan disk kontrolden geçemedi. Onu imha edin ve görüntüyü aynı etiketle yeni bir diske yeniden yazın.',
+    'Płyta {label} gotowa.':
+        '{label} diski hazır.',
+    'Przygotuj płytę {disc} z {discs}':
+        'Disk {disc}/{discs} hazırla',
+    'Gotowe — płyt w rejestrze: {count}.':
+        'Tamam — kayıttaki disk sayısı: {count}.',
+    'Wydrukuj kartę płyty z hasłem i przechowuj ją osobno od płyty.':
+        'Parolalı disk kartını yazdırın ve diskten ayrı saklayın.',
+    'Karta płyty':
+        'Disk kartı',
+    'Karta płyty {label} z hasłem nie została wydrukowana ani zapisana. Bez hasła nikt nie odczyta płyty. Przejść dalej mimo to?':
+        '{label} diskinin parolalı kartı ne yazdırıldı ne de kaydedildi. Parola olmadan kimse diski okuyamaz. Yine de devam edilsin mi?',
+    'Karta płyty {label} wysłana do drukarki.':
+        '{label} diskinin kartı yazıcıya gönderildi.',
+    'Plik PDF z kartą zawiera hasło płyty — jest tak samo tajny jak hasło. Nie zapisuj go w chmurze, w telefonie ani obok płyty. Zapisać mimo to?':
+        'Kartı içeren PDF dosyası disk parolasını içerir — parola kadar gizlidir. Onu bulutta, telefonda ya da diskin yanında saklamayın. Yine de kaydedilsin mi?',
+    'Karta płyty {label} zapisana: {path}':
+        '{label} diskinin kartı kaydedildi: {path}',
+    'Trwa zapis płyty — okno zamkniesz po jego zakończeniu.':
+        'Disk yazılıyor — pencereyi yazma bitince kapatabilirsiniz.',
+    'Zestaw nie jest skończony — gotowe płyty: {done} z {count}. Brakujących płyt nie da się później dograć do tego zestawu. Zamknąć?':
+        'Set tamamlanmadı — hazır disk: {done}/{count}. Eksik diskler bu sete daha sonra eklenemez. Kapatılsın mı?',
+    # płyty archiwalne, etap 10c: przywracanie z płyty (ui/disc_restore.py)
+    'Przywróć z płyty…':
+        'Diskten geri yükle…',
+    'Przywróć z płyty':
+        'Diskten geri yükle',
+    'Pliki z płyty z powrotem na dysk — także pliki podzielone między płyty zestawu':
+        'Diskteki dosyalar sürücüye geri — bir setin disklerine bölünmüş dosyalar da',
+    'Zaznacz pliki do przywrócenia i wskaż, dokąd je zapisać.':
+        'Geri yüklenecek dosyaları işaretleyin ve nereye kaydedileceğini seçin.',
+    'Na płycie':
+        'Diskte',
+    'Zaznacz wszystko':
+        'Tümünü seç',
+    'Zaznacza wszystkie pliki z płyty':
+        'Diskteki tüm dosyaları işaretler',
+    'Odznacz wszystko':
+        'Tüm seçimi kaldır',
+    'Odznacza wszystkie pliki':
+        'Tüm dosyaların işaretini kaldırır',
+    'Zatrzymuje przywracanie — pliki zapisane do tej pory zostają':
+        'Geri yüklemeyi durdurur — şimdiye kadar kaydedilen dosyalar kalır',
+    'Przywróć zaznaczone':
+        'Seçilenleri geri yükle',
+    'Zapisuje zaznaczone pliki w katalogu docelowym; każdy plik sprawdzony sumą z płyty':
+        'Seçili dosyaları hedef klasöre kaydeder; her dosya diskteki sağlamayla kontrol edilir',
+    'Wczytaj następną płytę…':
+        'Sonraki diski yükle…',
+    'Następna płyta zestawu z częściami plików':
+        'Dosya parçalarını içeren, setin sonraki diski',
+    'Inna płyta…':
+        'Başka bir disk…',
+    'Otwiera inną płytę albo folder z kopią płyty':
+        'Başka bir diski ya da bir disk kopyası içeren klasörü açar',
+    'Zapisz dowód pliku…':
+        'Dosya kanıtını kaydet…',
+    'Dowód zaznaczonego pliku (.sigelith-proof) z pieczęci na płycie — do sprawdzenia bez programu':
+        'Diskteki mühürden seçili dosyanın kanıtı (.sigelith-proof) — program olmadan doğrulanabilir',
+    'Sprawdź zestaw…':
+        'Seti kontrol et…',
+    'Czyta części plików podzielonych z kolejnych płyt zestawu i porównuje całość z pieczęcią — nic nie zapisuje':
+        'Setin disklerinden bölünmüş dosyaların parçalarını sırayla okur ve bütünü mühürle karşılaştırır — hiçbir şey yazmaz',
+    'Wczytywanie płyty…':
+        'Disk yükleniyor…',
+    'Płyta {label}: {count} {files}.':
+        'Disk {label}: {count} {files}.',
+    'Zaznacz pliki do przywrócenia.':
+        'Geri yüklenecek dosyaları işaretleyin.',
+    'Przywracanie z płyty {label}…':
+        '{label} diskinden geri yükleniyor…',
+    'Pliki podzielone czekają na płytę {disc} z {discs} zestawu {set}.':
+        'Bölünmüş dosyalar {set} setinin {disc}/{discs} diskini bekliyor.',
+    'To płyta {label}, leży: {location}.':
+        'Bu, {label} diski; bulunduğu yer: {location}.',
+    'To płyta {label}.':
+        'Bu, {label} diski.',
+    'Włóż ją i kliknij „Wczytaj następną płytę…”.':
+        'Takın ve “Sonraki diski yükle…” düğmesine tıklayın.',
+    'Dowód pliku zapisany: {path}':
+        'Dosya kanıtı kaydedildi: {path}',
+    'Sprawdzanie zestawu: płyta {label}…':
+        'Set kontrol ediliyor: disk {label}…',
+    'Sprawdzanie zestawu potrzebuje płyty {disc} z {discs}.':
+        'Set kontrolü için {disc}/{discs} diski gerekiyor.',
+    'Włóż ją i wskaż w następnym oknie.':
+        'Takın ve bir sonraki pencerede seçin.',
+    'Pliki podzielone zestawu zgodne z pieczęcią: {count}.':
+        'Setin mühürle eşleşen bölünmüş dosyaları: {count}.',
+    'Niezgodne albo nieczytelne: {files}':
+        'Eşleşmeyen ya da okunamayan: {files}',
+    'Bez sumy całości do porównania (płyta szyfrowana bez pieczęci): {files}':
+        'Karşılaştırılacak tam dosya sağlaması yok (mühürsüz şifreli disk): {files}',
+    'Pliki podzielone nie są złożone — brakuje płyty {disc}. Zamknięcie usunie ich części zapisane do tej pory. Zamknąć?':
+        'Bölünmüş dosyalar birleştirilmedi — {disc} diski eksik. Kapatmak şimdiye kadar kaydedilen parçaları siler. Kapatılsın mı?',
+    'w archiwum {name}':
+        '{name} arşivinde',
+    'części na płytach {discs}':
+        'parçalar {discs} disklerinde',
+    # płyty archiwalne, etap 10d: przypomnienia o wersjach i płytach, blokada wersji na czas nagrywania
+    'Program przypomni o nagraniu, gdy pieczęć będzie pełna':
+        'Mühür tamamlandığında program diski yazmanızı hatırlatır',
+    'Przypomnę po kopii, przy której pieczęć wersji {version} będzie już pełna — wtedy nagrasz ją na płytę.':
+        '{version} sürümünün mührü tamamlandığı yedeklemeden sonra hatırlatacağım — o zaman onu diske yazabilirsiniz.',
+    'Wersja kopii {version} ma już pełną pieczęć — można ją nagrać na płytę.':
+        '{version} yedek sürümünün mührü artık tam — diske yazılabilir.',
+    # płyty archiwalne, etap 12: zaznaczanie wszystkich folderów w kreatorze nagrania
+    'Zaznacza wszystkie foldery':
+        'Tüm klasörleri işaretler',
+    'Odznacza wszystkie foldery':
+        'Tüm klasörlerin işaretini kaldırır',
+    # płyty archiwalne, etap 12: instalacja próbna — pieczęć czekająca na podpis tygodnia, uzupełnianie oznakowanej wersji, spis sprzed 3.0, miejsce w folderze roboczym
+    'Potwierdzenie Sigelith na płycie nie ma jeszcze podpisu tygodnia — pełny dowód czasu pokaże strona podana w README płyty.':
+        'Diskteki Sigelith onayında henüz haftalık imza yok — tam zaman kanıtını diskin README dosyasında belirtilen sayfa gösterir.',
+    'Wersja {name} ma pieczęć Sigelith. Uzupełnienie bez znakowania czasem podmieniłoby w niej zmienione pliki i pieczęć przestałaby się zgadzać z treścią. Włącz „Znakuj wersję czasem Sigelith” — pieczęć powstanie wtedy od nowa — albo zrób nową wersję.':
+        '{name} sürümünün Sigelith mührü var. Zaman damgası olmadan tamamlamak içindeki değişmiş dosyaları değiştirir ve mühür artık içerikle eşleşmez. “Sürüme Sigelith zaman damgası ver” seçeneğini açın — mühür o zaman yeniden oluşturulur — ya da yeni bir sürüm yapın.',
+    'Folder na zawartość i obrazy płyt:':
+        'Disklerin içeriği ve görüntüleri için klasör:',
+    'Potrzebne miejsce w tym folderze: ok. {size}.':
+        'Bu klasörde gereken alan: yaklaşık {size}.',
+    'Pieczęć tej wersji powstała przed wersją 3.0 programu. Żeby płytę dało się sprawdzić, trafi na nią pełny spis wersji — nazwy i sumy wszystkich jej plików ({count}), także tych, których na płycie nie ma.':
+        'Bu sürümün mührü programın 3.0 sürümünden önce oluşturuldu. Diskin doğrulanabilmesi için üzerine sürümün tam listesi yazılacak — diskte olmayanlar da dahil tüm dosyalarının ({count}) adları ve sağlama toplamları.',
+    # kopie: szyfrowania nie zmieniamy dla istniejącej kopii; przywracanie, przeglądanie i płyty rozpoznają zapis po treści (błąd do 3.0.0)
+    'Kopia tych folderów w {path} jest bez szyfrowania. Szyfrowania nie da się włączyć dla istniejącej kopii: pliki zapisane wcześniej zostałyby jawne. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia zaszyfrowana.':
+        '{path} içindeki bu klasörlerin yedeği şifreli değil. Mevcut bir yedek için şifreleme açılamaz: daha önce kaydedilen dosyalar şifresiz kalırdı. Yeni ve boş bir yedek klasörü seçin; orada tam bir şifreli yedek oluşturulur.',
+    'Kopia tych folderów w {path} jest zaszyfrowana. Szyfrowania nie da się wyłączyć dla istniejącej kopii. Wskaż nowy, pusty folder kopii, a powstanie w nim pełna kopia bez szyfrowania.':
+        '{path} içindeki bu klasörlerin yedeği şifreli. Mevcut bir yedek için şifreleme kapatılamaz. Yeni ve boş bir yedek klasörü seçin; orada tam bir şifresiz yedek oluşturulur.',
+    'Ten plik jest zaszyfrowany, a nie podano hasła do kopii. Wpisz hasło i przywróć jeszcze raz.':
+        'Bu dosya şifreli, ancak yedek parolası girilmedi. Parolayı girin ve yeniden geri yükleyin.',
+    'Plik {key} jest w kopii zaszyfrowany: podaj hasło do kopii.':
+        '{key} dosyası yedekte şifreli: yedek parolasını girin.',
+    # szablony: zapamiętane hasło zostaje przy zastępowaniu szablonu; zapamiętujemy tylko poprawnie powtórzone
+    'Zaznaczono „Zapamiętaj hasło w Menedżerze poświadczeń Windows”, ale pole „Hasło do kopii” jest puste. Wpisz hasło w obu polach albo odznacz tę opcję.':
+        '“Parolayı Windows Kimlik Bilgileri Yöneticisi’nde hatırla” seçili, ancak “Yedek parolası” alanı boş. Parolayı iki alana da girin ya da bu seçeneğin işaretini kaldırın.',
+    # formy neutralne zamiast męskich w zwrotach do użytkownika (tłumaczenia bez zmian)
+    'Wskaż główny folder kopii (ten wybrany jako cel kopii), a nie pojedynczy folder z datą. Program sam odczyta spis treści kopii.':
+        'Tek bir tarihli klasörü değil, yedeğin ana klasörünü (hedef olarak seçtiğiniz klasörü) seçin. Program yedeğin içindekiler listesini kendisi okur.',
+    'Bez tego kopia planowa ruszy dopiero po otwarciu programu.':
+        'Bu olmadan zamanlanmış yedekleme ancak programı kendiniz açtığınızda başlar.',
+    'Kopie zapasowe folderów na dysk zewnętrzny, z historią wersji i szyfrowaniem. Wszystko dzieje się na Twoim komputerze, bez konta i bez telemetrii. Z internetem program łączy się tylko wtedy, gdy włączysz kopię poza domem albo znaczniki czasu Sigelith.':
+        'Klasörlerinizi sürüm geçmişi ve şifrelemeyle harici bir sürücüye yedekler. Her şey bilgisayarınızda olur; hesap ve telemetri yoktur. Program internete yalnızca tesis dışı yedeği ya da Sigelith zaman damgalarını kendiniz açtığınızda bağlanır.',
+    'Samodzielnie wskażesz, co ma trafić do kopii.':
+        'Yedeğe neyin gireceğini siz seçersiniz.',
+    'Kopię uruchamiasz samodzielnie — przyciskiem w programie albo z menu ikony przy zegarze.':
+        'Yedeklemeyi kendiniz başlatırsınız — programdaki düğmeyle ya da saatin yanındaki simgenin menüsünden.',
+    # hasło szablonu przy przywracaniu; przypomnienia o pieczęci w tle; naprawa uszkodzonych plików
+    'Kopia jest zaszyfrowana. Program użyje hasła zapamiętanego dla szablonu „{name}”, chyba że wpiszesz inne.':
+        'Yedek şifreli. Başka bir parola girmezseniz program “{name}” şablonu için hatırlanan parolayı kullanır.',
+    'Pieczęć czeka jeszcze na kotwicę w Bitcoinie (zwykle kilka godzin).':
+        'Mühür hâlâ Bitcoin çıpasını bekliyor (genellikle birkaç saat).',
+    'Uszkodzone pliki w kopii: {count}. Jeśli ich oryginały są na komputerze, następna kopia zapisze je od nowa.':
+        'Yedekteki hasarlı dosyalar: {count}. Orijinalleri bilgisayardaysa sonraki yedek onları yeniden yazar.',
+    'Pliki uszkodzone w kopii zapisane od nowa: {count}.':
+        'Yedeğe yeniden yazılan hasarlı dosyalar: {count}.',
+    'Pliki uszkodzone w kopii, które zostaną zapisane od nowa: {count}.':
+        'Yedekte hasarlı olan ve yeniden yazılacak dosyalar: {count}.',
+    # „Zakończ program” w menu przy zegarze; „Zakończ” kończy kreator płyt (Finish)
+    'Zakończ program':
+        'Çıkış',
+    'Zakończ':
+        'Bitir',
+    # 3.1.0: przyciski „?” (podręcznik na sigelith.org), „Zapisz folder…”, „Usuń z rejestru…”
+    'Strona podręcznika o tym oknie — otwiera się w przeglądarce':
+        'Bu pencereyle ilgili kılavuz sayfası — tarayıcıda açılır',
+    'Pomoc':
+        'Yardım',
+    'Zapisz folder…':
+        'Klasörü kaydet…',
+    'Odtwarza zaznaczony folder z tej wersji, razem z podfolderami, w wybranym miejscu':
+        'Seçili klasörü bu sürümden, alt klasörleriyle birlikte seçtiğiniz konuma geri yükler',
+    'Gdzie zapisać folder?':
+        'Klasör nereye kaydedilsin?',
+    'Usuń z rejestru…':
+        'Kayıttan kaldır…',
+    'Gdy płyta zginęła albo zniszczała, albo gdy obrazu ISO nigdy nie nagrano — program przestanie o niej przypominać':
+        'Disk kaybolduğunda ya da bozulduğunda veya ISO görüntüsü hiç yazılmadığında — program onu hatırlatmayı bırakır',
+    'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
+        '{label} diski kayıttan kaldırılsın mı? Program bu diski hatırlatmayı bırakır. Elinizdeyse diskin kendisini hiçbir şekilde etkilemez.',
 }

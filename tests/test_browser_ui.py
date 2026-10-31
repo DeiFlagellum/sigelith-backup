@@ -172,3 +172,28 @@ def test_restore_screen_leads_to_the_browser(qapp, tmp_path, source, monkeypatch
         assert window.browser.tree.topLevelItem(0).text(0) == "Dane"
     finally:
         window.close()
+
+
+def test_selected_folder_is_saved_with_one_password_question(qapp, page, tmp_path, source, monkeypatch):
+    """„Zapisz folder…” (3.1.0): przy folderze — zamiast „Zapisz jako…”; hasło tylko raz."""
+    destination = tmp_path / "kopia"
+    _backup(source, destination, PASSWORD)
+    page.open_backup(str(destination))
+    assert not page.save_folder_btn.isEnabled(), "nic nie zaznaczono"
+    page.tree.setCurrentItem(_open_tree(page, "Dane", "notatka.txt"))
+    assert page.save_btn.isEnabled() and not page.save_folder_btn.isEnabled()
+    page.tree.setCurrentItem(_open_tree(page, "Dane"))
+    assert page.save_folder_btn.isEnabled() and not page.save_btn.isEnabled()
+    asked = []
+    monkeypatch.setattr(QInputDialog, "getText", lambda *args, **kwargs: asked.append(1) or (PASSWORD, True))
+    target = tmp_path / "zapisane"
+    target.mkdir()
+    monkeypatch.setattr(QFileDialog, "getExistingDirectory", lambda *args, **kwargs: str(target))
+    page._save_folder()
+    _wait(qapp, page)
+    assert (target / "Dane" / "Umowy" / "najem.txt").read_text(encoding="utf-8") == "wersja 1"
+    assert (target / "Dane" / "notatka.txt").read_text(encoding="utf-8") == "notatka"
+    assert str(target / "Dane") in page.details.text()
+    page._save_folder()  # hasło już znane, a istniejący folder zostaje nietknięty
+    _wait(qapp, page)
+    assert (target / "Dane (2)" / "notatka.txt").is_file() and len(asked) == 1

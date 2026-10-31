@@ -1,0 +1,124 @@
+Tools on this disc — where they come from
+==========================================
+
+par2cmdline-turbo 1.5.0 — creates, verifies and repairs PAR2 recovery data
+
+  Project:  https://github.com/animetosho/par2cmdline-turbo
+  Release:  https://github.com/animetosho/par2cmdline-turbo/releases/tag/v1.5.0
+            (published 2026-08-20); the Windows and macOS programs used unmodified
+  License:  GNU General Public License, version 2 or (at your option) any later
+            version — full text in par2/COPYING, authors in par2/AUTHORS.
+            Contains ParPar components by Anime Tosho (public domain / CC0).
+  Source:   src/par2cmdline-turbo-1.5.0-tag.tar.gz — the complete repository at tag
+            v1.5.0 (commit 3e60f6fcfed52bf257e79c46deae616cb6135d59), including the
+            Visual Studio projects (par2cmdline.sln, *.vcxproj) and the CI scripts
+            (.github/workflows/build-release.yml) used to build the programs below;
+            src/par2cmdline-turbo-1.5.0.tar.xz — the release source package with a
+            ready ./configure script (Linux, macOS: ./configure && make).
+  Linux:    par2/linux-x64/par2 and par2/linux-arm64/par2 are built by Sigelith Backup from
+            src/par2cmdline-turbo-1.5.0.tar.xz with src/build-par2-linux.sh (how to run it
+            is written inside): Docker image alpine:3.24.3
+            (sha256:be2656061b536c1883c4034790e21d0a09c5aaaf51968b89368a3c0371ea2c9a),
+            gcc 15.2.0-r5, binutils 2.45.1-r1, musl 1.2.6-r3; "make check" passed. The build
+            is reproducible: the same script gives the same bytes. The programs are
+            statically linked with:
+            - musl libc 1.2.6 — MIT license, text in par2/MUSL-COPYRIGHT; source in
+              src/musl-1.2.6.tar.gz with the Alpine Linux patches and build recipe in
+              src/musl-1.2.6-alpine/ (aports, branch 3.24-stable, commit
+              8f79d39391b46d6dbf1800fb68b8212a21d5ee2e);
+            - the GCC runtime libraries libstdc++ and libgcc 15.2.0 — GPL-3.0 with the GCC
+              Runtime Library Exception (https://gcc.gnu.org).
+            The release's own Linux programs are statically linked with glibc (LGPL) and are
+            therefore not used.
+
+  par2/windows-x64/par2.exe     Windows 10/11, x64        par2cmdline-turbo-1.5.0-win-x64.zip
+  par2/windows-arm64/par2.exe   Windows 10/11, ARM64      par2cmdline-turbo-1.5.0-win-arm64.zip
+  par2/linux-x64/par2           Linux, x86-64             built from the source above (see Linux)
+  par2/linux-arm64/par2         Linux, ARM64              built from the source above (see Linux)
+  par2/macos/par2               macOS, Intel and Apple    par2cmdline-turbo-1.5.0-macos-universal.zip
+
+  SHA-256 of the release files, as published with the release:
+    873a6f25822415f432224cc6f734407ca2732004184e002960fc68ed1e99c5d7  par2cmdline-turbo-1.5.0-win-x64.zip
+    bb73312747b706dcedd13b8d4de7acd20e17367ebb0b26ebc3ea7d55ea744735  par2cmdline-turbo-1.5.0-win-arm64.zip
+    dcd32f194a4f7144e9a2c58069476cc954c90625b266d57fa012218673b8bd34  par2cmdline-turbo-1.5.0-macos-universal.zip
+    035584144d3ac3b08fb5d7d4b844f60cf97404b6469f6aed7d9b9430a25bef0e  par2cmdline-turbo-1.5.0.tar.xz
+
+  SHA-256 of the files in this folder:
+    38ae0b5158c496c5fe60dfdfdc05ea18516a2efa9c3ea0dc2cd477df498937a3  src/par2cmdline-turbo-1.5.0-tag.tar.gz
+    035584144d3ac3b08fb5d7d4b844f60cf97404b6469f6aed7d9b9430a25bef0e  src/par2cmdline-turbo-1.5.0.tar.xz
+    36ce11d92c895a552485ba8cb1ad4b92ca62a00333f1aa6308daafbc371e69e9  par2/windows-x64/par2.exe
+    71609dc8906c9bdcee1a084e919920c09ca2aec641f2a9f12c2b45fe1c643edf  par2/windows-arm64/par2.exe
+    61764ee6a3479c32a95332bc7649bda94921a075f153fe4691ea70cfbdf21ec6  par2/linux-x64/par2
+    cae5fd864fdc3193ca021ed27c482f197dfdb693bf391bde860bc5a4e0d232fd  par2/linux-arm64/par2
+    b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b  par2/MUSL-COPYRIGHT
+    5666fb425b70da364789882d9b73333dfc6d305edff02e2794b8b9061665432b  src/build-par2-linux.sh
+    d585fd3b613c66151fc3249e8ed44f77020cb5e6c1e635a616d3f9f82460512a  src/musl-1.2.6.tar.gz
+    22c5adb3f3b68ab84e5ff7d20df68447063d1ecb5c7b39afd5a04a1dfd444a35  src/musl-1.2.6-alpine/APKBUILD
+    2a65e03b94217063d72fe998e5fb2e25cd01716078a3ba1b0ab574ab205111e6  src/musl-1.2.6-alpine/handle-aux-at_base.patch
+    b2067680c66af9eb9f4fdc1fa5d9337a9fd62bdab2c437b416aa97d79eb884ee  src/musl-1.2.6-alpine/0001-add-stub-for-pthread_mutexattr_setprioceiling.patch
+    92c8e965798ed516c15cb2a4e7c4ac45ec1eb68b6abff16c73adff2a3bae1b14  src/musl-1.2.6-alpine/fix-loongarch64-zero-len-extcontext.patch
+    1d0be2e72b9d5bd16546b923aa8af861d271322f01644716a81823bec4065c99  src/musl-1.2.6-alpine/CVE-2026-6042.patch
+    1ee29f64f9ca8e8ad7c349779d661ff6b52126a27575d3586981357a52c406fb  src/musl-1.2.6-alpine/CVE-2026-40200.patch
+    0cf0090ab433e8f9ed08ae03a0c93aff557c1d3e347260f62a61a10281f5333b  src/musl-1.2.6-alpine/CVE-2026-107891.patch
+    299a7d75a09de3e2e11e7fb4acc3182e4a14e868093d2f30938fce9bfcff13da  src/musl-1.2.6-alpine/__stack_chk_fail_local.c
+    18ec149082276420fbd8b843cdcb7aa15e065a4b97fa2205a638ec562a5658af  par2/macos/par2
+
+
+age 1.3.2 — file encryption (only on encrypted discs)
+
+  Project:  https://github.com/FiloSottile/age   Format: https://c2sp.org/age
+  Release:  https://github.com/FiloSottile/age/releases/tag/v1.3.2
+            (published 2026-08-29), the age program used unmodified
+  License:  BSD 3-Clause — text in age/LICENSE. The programs are built with Go 1.27.0
+            (CGO_ENABLED=0, no C library) and contain the Go standard library and
+            the modules listed in age/THIRD-PARTY.txt, with their license texts.
+  Source:   src/age-v1.3.2-source.tar.gz — the release source package, including
+            all modules the program is built from (vendor/) and the manuals (doc/).
+            Build: go build ./cmd/age (Go 1.27 or later).
+
+  age/windows-x64/age.exe   Windows 10/11, x64 (ARM64 runs it in emulation)   age-v1.3.2-windows-amd64.zip
+  age/linux-x64/age         Linux, x86-64                                     age-v1.3.2-linux-amd64.tar.gz
+  age/linux-arm64/age       Linux, ARM64                                      age-v1.3.2-linux-arm64.tar.gz
+  age/macos-arm64/age       macOS, Apple silicon                              age-v1.3.2-darwin-arm64.tar.gz
+  age/macos-x64/age         macOS, Intel                                      age-v1.3.2-darwin-amd64.tar.gz
+
+  SHA-256 of the release files, as published with the release:
+    f48d8f8f9ebe903ab5027ed067652f2cc1db94bc206976430133b905dcd8e8c7  age-v1.3.2-windows-amd64.zip
+    cbe24006683f8eb669266162894b9a522a1af52f2665fbc63a4bb032ed26ac10  age-v1.3.2-linux-amd64.tar.gz
+    6b8dc4333c53a5a57c9e5834e3a48f92605d7154014cd07269ff3327db5d37f4  age-v1.3.2-linux-arm64.tar.gz
+    e2020b073c44f692685a24d6abc378817eb81ffaaf49fd0531ef8565f767f2f5  age-v1.3.2-darwin-arm64.tar.gz
+    1d1e4bc66e1427edad7739ae7616157de0e79db8b6d2a1497d7d9925fb06a539  age-v1.3.2-darwin-amd64.tar.gz
+    c160d6f907992561413a28818f7d7585b35977cdbc449f3e96c4f8c99d22d21e  age-v1.3.2-source.tar.gz
+
+  SHA-256 of the files in this folder:
+    c160d6f907992561413a28818f7d7585b35977cdbc449f3e96c4f8c99d22d21e  src/age-v1.3.2-source.tar.gz
+    afbdb4e07a359499db587ae632815809b1fc1670a92d5449af112ce9a67833a2  age/LICENSE
+    f689146f480dc8c151bd51d801c74188833436e274ff19ce46e9fb01ea78f8e1  age/THIRD-PARTY.txt
+    2821a4ed191da07372acd302e5f6feae7a7985e285e1417765ebe74025af45f0  age/windows-x64/age.exe
+    eb7dd1b518f0a307c99cd97782623c5321da049154b04acd2d98d21aa7bc9b2c  age/linux-x64/age
+    41b072352f4561018949623c674d16ef704019b9108a9bbdbd21292efebfc94f  age/linux-arm64/age
+    4012dfc2725883beafb710894af4f599b7a94f8c8e0f51f02cc96ab8df33915e  age/macos-arm64/age
+    0c2fbcffab91d0af398162a8ed792e096916c8c47c3c400e303904431103f492  age/macos-x64/age
+
+
+Format specifications — to read the data even without these programs
+
+  PAR2:     Parity Volume Set Specification 2.0 (Revision 2.0, May 11th, 2003) by Michael Nahas,
+            Peter Clements, Paul Nettle and Ryan Gallagher — par2/PAR2-SPECIFICATION-2.0.html,
+            an unmodified copy of the document published by the Parchive project:
+            https://parchive.github.io/doc/Parity%20Volume%20Set%20Specification%20v2.0.html
+            (repository https://github.com/Parchive/parchive.github.io, commit
+            d546f53d34dbb3074971741d2b2e3bde6b617f56).
+  License:  GNU Free Documentation License, version 1.2 or any later version, with no
+            Invariant Sections — the license text is part of the document (appendix C).
+  age:      age file format specification, version 1.1.0 (https://c2sp.org/age, also
+            https://age-encryption.org/v1), Community Cryptography Specification Project
+            (C2SP) — age/AGE-SPECIFICATION-v1.1.0.md (only on encrypted discs), an unmodified
+            copy of age.md at tag age/v1.1.0 (commit 037e546d164a89fd7577df2c18df80bb54bd246e)
+            of https://github.com/C2SP/C2SP.
+  License:  Creative Commons Attribution 4.0 International (CC BY 4.0),
+            https://creativecommons.org/licenses/by/4.0/
+
+  SHA-256 of the files in this folder:
+    445dd84e80e4dd46a0158a56231f33ceda6ca761a6331d3a0c19b39db4cf0629  par2/PAR2-SPECIFICATION-2.0.html
+    573966238133f2a3f9243c15875c4cb69015d370a67549097accbdd87283fece  age/AGE-SPECIFICATION-v1.1.0.md

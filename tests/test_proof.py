@@ -19,7 +19,7 @@ import pytest
 from Cryptodome.PublicKey import ECC
 from Cryptodome.Signature import eddsa
 
-from cleanvault import engine, proof
+from cleanvault import cosign, engine, proof
 from cleanvault.engine import BackupConfig, Reporter
 
 #: Publiczne dane z https://beattime.live/api/proof/root/latest (tydzień 2026-W38).
@@ -28,16 +28,58 @@ REAL_ROOT = "731921cf38dd24474ddd4719489c969999334761ddaa4c60c2534cab674b5c3e"
 REAL_SIGNATURE = "4LPISwR0HVVr0aPS0hUDZAXODdapISPKCI4PQ8dvXj9dsaDpl5b9yKFwr92mOng0Z6AV+hJsKzJ/L18b8dqyAw=="
 
 
+def _raw_b64(key) -> str:
+    return base64.b64encode(key.public_key().export_key(format="raw")).decode()
+
+
+def _sign(key, message: str) -> bytes:
+    return eddsa.new(key, "rfc8032").sign(message.encode("ascii"))
+
+
+def _split(n: int) -> int:
+    k = 1
+    while k * 2 < n:
+        k *= 2
+    return k
+
+
+def _mth(leaves: list[bytes]) -> bytes:
+    """Korzeń drzewa globalnego (RFC 9162) wprost z definicji."""
+    if len(leaves) == 1:
+        return leaves[0]
+    k = _split(len(leaves))
+    return hashlib.sha256(b"\x01" + _mth(leaves[:k]) + _mth(leaves[k:])).digest()
+
+
+def _audit_path(m: int, leaves: list[bytes]) -> list[bytes]:
+    if len(leaves) == 1:
+        return []
+    k = _split(len(leaves))
+    if m < k:
+        return [*_audit_path(m, leaves[:k]), _mth(leaves[k:])]
+    return [*_audit_path(m - k, leaves[k:]), _mth(leaves[:k])]
+
+
 class FakeBeatTime:
-    """Serwer z tym samym kształtem odpowiedzi co apps/tsa/views.py:_payload."""
+    """Serwer z tym samym kształtem odpowiedzi co apps/tsa/views.py:_payload.
+
+    Odpowiada też na GET /api/proof/cosign (views_cosign.py) dwoma strażnikami z własnymi
+    kluczami; ``cosign_mode``: ``ok``, ``broken`` (podpis pierwszego strażnika zepsuty),
+    ``pending`` (strażnicy jeszcze nie podpisali), ``offline`` (503).
+    """
+
+    #: czas wpisu w drzewie globalnym — format kwitu i strażników (mikrosekundy, „Z”)
+    ENTRY_UTC = "2026-09-27T12:17:00.000000Z"
 
     def __init__(self) -> None:
         self.key = ECC.generate(curve="ed25519")
-        self.public_b64 = base64.b64encode(self.key.public_key().export_key(format="raw")).decode()
+        self.public_b64 = _raw_b64(self.key)
         self.digests: list[str] = []
         self.closed = False
         self.root = ""
         self.signature = ""
+        self.cosigner_keys = [(name, ECC.generate(curve="ed25519")) for name in ("aws-eu-central-1", "konveria")]
+        self.cosign_mode = "ok"
         fake = self
 
         class Handler(BaseHTTPRequestHandler):
@@ -61,9 +103,16 @@ class FakeBeatTime:
                 self._json(201 if created else 200, {**fake.payload(digest), "created": created})
 
             def do_GET(self):
-                query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
-                digest = query.get("digest", [""])[0]
-                if digest not in fake.digests:
+                address = urllib.parse.urlsplit(self.path)
+                digest = urllib.parse.parse_qs(address.query).get("digest", [""])[0]
+                if address.path.rstrip("/") == "/api/proof/cosign":
+                    if fake.cosign_mode == "offline":
+                        self._json(503, {"error": "maintenance"})
+                    elif digest not in fake.digests:
+                        self._json(404, {"error": "this hash has no timestamp yet"})
+                    else:
+                        self._json(200, fake.cosign_response(digest))
+                elif digest not in fake.digests:
                     self._json(200, {"found": False, "digest": digest})
                 else:
                     self._json(200, fake.payload(digest))
@@ -107,9 +156,47 @@ class FakeBeatTime:
             level = nxt
         return path
 
+    @property
+    def cosigners(self) -> tuple[cosign.Cosigner, ...]:
+        """Strażnicy atrapy — do przypięcia w programie zamiast prawdziwych (fixture ``beattime``)."""
+        return tuple(cosign.Cosigner(name, _raw_b64(key), "test") for name, key in self.cosigner_keys)
+
+    def receipt(self, digest):
+        """Kwit ``sigelith-receipt-v1`` podpisany kluczem dziennika atrapy."""
+        body = {"v": "sigelith-receipt-v1", "seq": self.digests.index(digest) + 1, "digest": digest,
+                "utc": self.ENTRY_UTC, "chain_hash": hashlib.sha256(digest.encode()).hexdigest(),
+                "key": self.public_b64}
+        signature = _sign(self.key, "sigelith-receipt-v1|" + cosign.jcs(body))
+        return {**body, "sig": base64.b64encode(signature).decode()}
+
+    def cosign_response(self, digest):
+        """GET /api/proof/cosign: każdy strażnik podpisał drzewo ze wszystkimi wpisami."""
+        leaves = [cosign.leaf_hash(n + 1, d, self.ENTRY_UTC) for n, d in enumerate(self.digests)]
+        index = self.digests.index(digest)
+        confirmations = []
+        for number, (name, key) in enumerate(self.cosigner_keys):
+            if self.cosign_mode == "pending":
+                break
+            body = {"cosigner": name, "key": _raw_b64(key), "last_chain_hash": "c" * 64, "last_seq": len(leaves),
+                    "log": cosign.LOG_HOST, "root": _mth(leaves).hex(),
+                    "since": {"size": index, "time": "2026-09-27T12:16:30.000000Z"}, "size": len(leaves),
+                    "time": "2026-09-27T12:17:30.000000Z", "v": "sigelith-cosign-v1"}
+            signature = bytearray(_sign(key, "sigelith-cosign-v1|" + cosign.jcs(body)))
+            if self.cosign_mode == "broken" and number == 0:
+                signature[5] ^= 1
+            confirmations.append({
+                "cosigner": name, "operator": "test", "leaf_index": index, "tree_size": len(leaves),
+                "audit_path": [step.hex() for step in _audit_path(index, leaves)],
+                "seen_after": body["since"]["time"], "seen_by": body["time"],
+                "cosignature": {**body, "sig": base64.b64encode(bytes(signature)).decode()},
+            })
+        return {"digest": digest, "seq": index + 1, "utc": self.ENTRY_UTC, "cosigners": 2,
+                "live": [name for name, _key in self.cosigner_keys], "confirmations": confirmations}
+
     def payload(self, digest):
         body = {"found": True, "digest": digest, "beat": "@512.34", "utc": "2026-09-27T12:17:00Z",
-                "seq": self.digests.index(digest) + 1, "week": "2026-W39", "week_closed": self.closed}
+                "seq": self.digests.index(digest) + 1, "week": "2026-W39", "week_closed": self.closed,
+                "receipt": self.receipt(digest)}
         if self.closed:
             body.update(week_root=self.root, root_signature=self.signature, public_key=self.public_b64,
                         inclusion_proof=self.proof_for(digest), ots_status="pending")
@@ -121,6 +208,7 @@ def beattime(monkeypatch):
     fake = FakeBeatTime()
     monkeypatch.setattr(proof, "BASE_URL", fake.url)
     monkeypatch.setattr(proof, "PINNED_KEYS", ({"public_key": fake.public_b64, "active_from": "2026-09-21"},))
+    monkeypatch.setattr(cosign, "COSIGNERS", fake.cosigners)
     yield fake
     fake.server.shutdown()
 

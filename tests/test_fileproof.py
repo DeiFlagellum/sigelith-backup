@@ -196,5 +196,8 @@ def test_certificate_pdf_is_written(tmp_path, beattime):
     doc = fileproof.build(tmp_path, "Dokumenty/umowa.pdf")
     html = proof_pdf.certificate_html(doc, "umowa.pdf.sigelith-proof")
     assert "umowa.pdf" in html and doc["file"]["sha256"] in html and "faktura" not in html
+    # co dowodzi stempel — „istniał już w chwili stempla”, bez „najpóźniej” (zasada z 11.10.2026)
+    assert "istniał już" in html and "already existed at the" in html
+    assert "najpóźniej" not in html and "no later than" not in html.split("<span", 1)[0]
     target = proof_pdf.write_certificate(doc, tmp_path / "dowod.pdf", "umowa.pdf.sigelith-proof")
     assert target.read_bytes().startswith(b"%PDF") and target.stat().st_size > 5000

@@ -8,6 +8,7 @@ wszystko od nowa.
 from __future__ import annotations
 
 import os
+import time
 from pathlib import Path
 
 import pytest
@@ -314,6 +315,24 @@ def test_excludes_are_respected(tree, tmp_path):
     assert len(keys) == 3
 
 
+@pytest.mark.parametrize("structure", ["mirror", "dated"])
+def test_a_name_with_a_broken_character_does_not_stop_the_backup(tree, tmp_path, structure):
+    """Plik o nazwie z niesparowanym znakiem zastępczym wywracał cały przebieg kopii
+    (msgpack nie zapisze takiej nazwy w spisie). Teraz kopia idzie dalej, a ten plik jest
+    wymieniony w ostrzeżeniu planu i w notatkach wyniku — znak pokazany jako ``\\udc80``."""
+    (tree / "zly\udc80.txt").write_text("zly", encoding="utf-8")
+    dst = tmp_path / "kopia"
+
+    plan, result = run(make_config(tree, dst, structure=structure))
+
+    assert result.ok, result.errors
+    assert {p.key for p in plan.to_copy} == {"zrodlo/a.txt", "zrodlo/b.bin", "zrodlo/pod/c.txt"}
+    assert plan.rejected == ["zrodlo/zly\\udc80.txt"]
+    assert any("zly\\udc80.txt" in warning for warning in plan.warnings)
+    assert any("zly\\udc80.txt" in note for note in result.notes)
+    assert len(Manifest.load(dst).entries) == 3
+
+
 def test_dated_structure_creates_versions_and_shares_data(tree, tmp_path):
     """Niezmienione pliki trafiają do nowej wersji twardym dowiązaniem,
     więc historia nie kosztuje podwójnego miejsca."""
@@ -352,6 +371,27 @@ def test_retention_removes_oldest_versions(tree, tmp_path, monkeypatch):
 
     versions = sorted(p.name for p in dst.iterdir() if p.is_dir())
     assert versions == ["2026-01-02_@416", "2026-01-03_@416"]
+
+
+def test_retention_spares_a_version_being_recorded_on_a_disc(tree, tmp_path, monkeypatch):
+    """Kreator płyt wstrzymuje wersję (disc/hold.py) — kopia z harmonogramu jej nie usunie;
+    blokada wygasa sama, więc po awarii programu wersja nie zostaje na zawsze."""
+    from cleanvault.disc import hold
+
+    dst = tmp_path / "kopia"
+    config = make_config(tree, dst, structure="dated", retention=1)
+    stamps = iter(["2026-01-01_@416", "2026-01-02_@416", "2026-01-03_@416"])
+    monkeypatch.setattr(engine.beat, "stamp", lambda *a: next(stamps))
+    run(config)
+    hold.hold(dst, "2026-01-01_@416")
+    assert hold.held(dst) == {"2026-01-01_@416"}
+    for i in range(2):
+        (tree / "a.txt").write_text(f"wersja {i}", encoding="utf-8")
+        run(config)
+    assert sorted(p.name for p in dst.iterdir() if p.is_dir()) == ["2026-01-01_@416", "2026-01-03_@416"]
+    assert hold.held(dst, now=time.time() + hold.SECONDS + 1) == set()  # po dobie blokada nie działa
+    hold.release(dst, "2026-01-01_@416")
+    assert hold.held(dst) == set() and not (dst / hold.NAME).exists()
 
 
 def test_removed_source_file_is_kept_by_default(tree, tmp_path):
@@ -853,6 +893,72 @@ def test_resume_of_unknown_version_is_rejected(big_tree, tmp_path):
         engine.plan_backup(config, Reporter())
 
 
+def _run_with(config, keyring):
+    plan = engine.plan_backup(config, Reporter())
+    return plan, engine.run_backup(plan, keyring, Reporter())
+
+
+@pytest.mark.parametrize("first, second", [(False, True), (True, False)])
+def test_encryption_cannot_change_for_an_existing_backup(tree, tmp_path, keyring, first, second):
+    # Pliki bez zmian trafiały do nowej wersji pod nazwą z bieżącego ustawienia: jawne z „.cvlt” nie
+    # dawały się przywrócić, a zaszyfrowane bez niej wracały jako szyfrogram (do 3.0.0 włącznie).
+    dst = tmp_path / "kopia"
+    _run_with(make_config(tree, dst, structure="dated", encrypt=first), keyring if first else None)
+    with pytest.raises(EngineError, match="Wskaż nowy, pusty folder kopii"):
+        engine.plan_backup(make_config(tree, dst, structure="dated", encrypt=second), Reporter())
+    other = tmp_path / "inne"
+    other.mkdir()
+    (other / "x.txt").write_text("inne foldery mogą mieć własne szyfrowanie", encoding="utf-8")
+    engine.plan_backup(make_config(other, dst, structure="dated", encrypt=second), Reporter())
+
+
+def test_a_file_named_like_a_container_is_not_taken_for_encryption(tmp_path):
+    src = tmp_path / "zrodlo"
+    src.mkdir()
+    (src / "raport.cvlt").write_text("zwykły plik o takiej nazwie", encoding="utf-8")
+    dst = tmp_path / "kopia"
+    run(make_config(src, dst, structure="dated"))
+    engine.plan_backup(make_config(src, dst, structure="dated"), Reporter())  # bez odmowy
+
+
+@pytest.mark.parametrize("first, second", [(False, True), (True, False)])
+def test_restore_reads_files_by_content_in_backups_from_3_0(tree, tmp_path, keyring, monkeypatch, first, second):
+    # stan z 3.0.0: szyfrowanie zmienione dla istniejącej kopii, nazwy plików nie pasują do treści
+    monkeypatch.setattr(engine, "_check_encryption_unchanged", lambda *args: None)
+    stamps = iter(["2026-01-01_@416", "2026-01-02_@416"])
+    monkeypatch.setattr(engine.beat, "stamp", lambda *a: next(stamps))
+    dst = tmp_path / "kopia"
+    _run_with(make_config(tree, dst, structure="dated", encrypt=first), keyring if first else None)
+    (tree / "a.txt").write_text("zmieniony", encoding="utf-8")
+    _run_with(make_config(tree, dst, structure="dated", encrypt=second), keyring if second else None)
+    out = tmp_path / "przywrocone"
+    result = engine.run_restore(engine.plan_restore(dst, out), keyring, Reporter())
+    assert result.ok, result.errors
+    for path in (p for p in tree.rglob("*") if p.is_file()):
+        assert (out / tree.name / path.relative_to(tree)).read_bytes() == path.read_bytes()
+    if first and not second:  # bez hasła: błąd zamiast szyfrogramu zapisanego jako plik
+        bare = tmp_path / "bez-hasla"
+        result = engine.run_restore(engine.plan_restore(dst, bare), None, Reporter())
+        assert not result.ok and "zaszyfrowany" in result.errors[0]
+        assert not any(p.read_bytes().startswith(crypto.MAGIC) for p in bare.rglob("*") if p.is_file())
+
+
+def test_a_sealed_version_is_topped_up_only_with_a_new_seal(big_tree, tmp_path):
+    # Uzupełnienie bez znacznika czasu podmieniało pliki oznakowanej wersji, a stara pieczęć zostawała —
+    # audyt widział „podmianę”, płyty nie dało się zrobić (instalacja próbna 3.1.0).
+    from cleanvault import proof
+
+    dest = tmp_path / "cel"
+    first = engine.plan_backup(make_config(big_tree, dest, structure="dated"), Reporter())
+    engine.run_backup(first, None, Reporter())
+    proof.seal_version(dest / first.version, [("plik", 1, "0" * 64)], proof.BeatTimeClient("http://127.0.0.1:9"))
+    topped = make_config(big_tree, dest, structure="dated", target_version=first.version)
+    with pytest.raises(EngineError, match="ma pieczęć Sigelith"):
+        engine.plan_backup(topped, Reporter())
+    assert engine.plan_backup(make_config(big_tree, dest, structure="dated", target_version=first.version,
+                                          timestamp=True), Reporter()).resuming
+
+
 # ------------------------------ źródło żyjące w trakcie kopii (dogrywka)
 
 
@@ -920,7 +1026,9 @@ def test_catchup_saves_files_created_during_backup(tree, tmp_path, monkeypatch):
         out = real_write(src, target, reporter)
         if not created:
             created.append("tak")
-            (src.parent / "powstal_w_trakcie.txt").write_text("nowe dane", encoding="utf-8")
+            # zawsze w głównym folderze źródła: przy kopii równoległej pierwszy skopiowany
+            # plik bywa w „pod/”, a wtedy nowy plik lądował obok niego, nie tam, gdzie go szukamy
+            (tree / "powstal_w_trakcie.txt").write_text("nowe dane", encoding="utf-8")
         return out
 
     monkeypatch.setattr(engine, "_write_stored", copy_then_create)

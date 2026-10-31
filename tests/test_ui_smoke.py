@@ -7,7 +7,11 @@ a logika włączania/wyłączania kontrolek zachowuje się zgodnie z opisem.
 
 from __future__ import annotations
 
+import json
 import os
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 
@@ -15,6 +19,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 pytest.importorskip("PySide6")
 
+from PySide6.QtCore import QRect, Qt
 from PySide6.QtWidgets import QApplication, QPushButton, QWidget
 
 from cleanvault import __publisher__, i18n
@@ -98,6 +103,40 @@ def test_restore_and_template_buttons_use_the_wrapping_row(window):
     assert isinstance(_layout_holding(window.restore_btn), FlowLayout)
     run = next(b for b in window.findChildren(QPushButton) if b.text().strip() == "Uruchom kopię")
     assert isinstance(_layout_holding(run), FlowLayout)
+    assert isinstance(_layout_holding(window.browser.open_btn), FlowLayout)
+
+
+def test_wrapping_row_starts_on_the_right_in_right_to_left_languages(qapp):
+    """Po arabsku zwykły rząd (QHBoxLayout) stawia pierwszy przycisk z prawej — zawijany też."""
+    host = QWidget()
+    flow = FlowLayout(host, spacing=10)
+    first, second = QPushButton("1"), QPushButton("2")
+    for btn in (first, second):
+        btn.setFixedSize(100, 30)
+        flow.addWidget(btn)
+    flow.setGeometry(QRect(0, 0, 500, 30))
+    assert (first.x(), second.x()) == (0, 110)
+    host.setLayoutDirection(Qt.LayoutDirection.RightToLeft)
+    flow.setGeometry(QRect(0, 0, 500, 30))
+    assert (first.x(), second.x()) == (400, 290)
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="szerokość tekstu mierzona czcionkami Windows")
+def test_every_page_fits_the_smallest_window():
+    """Najmniejsze okno (1060 px) bez poziomego przewijania, w każdym języku, z retencją „kalendarz”.
+
+    Do 2026-10-29 stronę „Kopia zapasowa” poszerzały wiersz „Zachowuj:” z trzema polami kalendarza
+    i wiersz „Dogrywka zmian…” razem z „Równoległymi operacjami” (po rosyjsku o 183 px — pasek był
+    nawet przy domyślnych 1180 px), a stronę „Przeglądanie” — rząd pięciu przycisków po hiszpańsku,
+    francusku i rosyjsku. Pomiar w osobnym procesie, bo ``offscreen`` mierzy tekst innymi czcionkami
+    (tests/page_widths.py).
+    """
+    env = {key: value for key, value in os.environ.items() if key != "QT_QPA_PLATFORM"}
+    run = subprocess.run([sys.executable, str(Path(__file__).with_name("page_widths.py"))], env=env,
+                         capture_output=True, text=True, encoding="utf-8", timeout=300)
+    assert run.returncode == 0, run.stderr
+    too_wide = json.loads(run.stdout.strip().splitlines()[-1])
+    assert not too_wide, too_wide
 
 
 def test_run_button_disabled_without_paths(window):

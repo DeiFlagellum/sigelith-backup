@@ -106,12 +106,22 @@ def version_folder(root: Path, version: str) -> Path:
 
 
 def _stored(folder: Path, key: str) -> tuple[Path, str] | None:
+    """Zapisany plik klucza w folderze wersji: zwykły, kontener CVLT albo przepis.
+
+    W kopii szyfrowanej z plikami ``X`` i ``X.cvlt`` obok siebie ``X.cvlt`` na dysku to kontener
+    pliku ``X``, a plik ``X.cvlt`` leży jako ``X.cvlt.cvlt``. Zwykły plik o nazwie klucza, który
+    okazuje się kontenerem (po nagłówku, jak w browse), ustępuje więc innej postaci zapisu, jeśli
+    taka istnieje — inaczej audyt i płyta brały cudzy kontener za plik i widziały „zmieniony”.
+    """
     base = folder / key.replace("/", os.sep)
+    found = []
     for suffix, kind in _STORED_FORMS:
         candidate = Path(str(base) + suffix)
         if Path(long_path(candidate)).is_file():
-            return candidate, kind
-    return None
+            found.append((candidate, kind))
+    if len(found) > 1 and found[0][1] == "plain" and crypto.is_encrypted_file(found[0][0]):
+        return found[1]
+    return found[0] if found else None
 
 
 def _content_digest(path: Path, kind: str, keyring: PasswordKeyring | None,

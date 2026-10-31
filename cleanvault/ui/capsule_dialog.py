@@ -44,7 +44,7 @@ class CapsuleDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 22, 24, 18)
         layout.setSpacing(12)
-        layout.addWidget(page_title(tr("Kapsuły czasu"), str(self.root / CAPSULES_DIR)))
+        layout.addWidget(page_title(tr("Kapsuły czasu"), str(self.root / CAPSULES_DIR), manual="time-capsule"))
         layout.addWidget(Hint(
             tr("Kapsuła pieczętuje wybrany folder do chwili, którą wskażesz. Otwierają ją dowolne dwie z trzech "
                "części: runda sieci drand z tej chwili, udział serwera kluczy Sigelith (wydawany dopiero po tej "
