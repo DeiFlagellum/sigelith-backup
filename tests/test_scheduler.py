@@ -117,9 +117,23 @@ def test_overdue_reminder():
     fresh = daily(last_success=now - 3600)
     stale = daily(last_success=now - 8 * 86400)
     never_ran = daily(created=now - 10 * 86400)
-    manual = Template(name="Ręczna", last_success=0, created=now - 30 * 86400)
+    manual = Template(name="Ręczna", last_success=0, created=now - 20 * 86400)
     late = scheduler.overdue_templates([fresh, stale, never_ran, manual], now)
     assert [t.id for t in late] == [stale.id, never_ran.id]
+
+
+def test_manual_templates_are_reminded_later():
+    """Szablon ręczny (np. kopia na dysk wynoszony z domu) też potrafi przepaść na miesiące.
+
+    Program przypomina o nim dopiero po 30 dniach bez udanej kopii, bo jego rytm jest rzadszy.
+    """
+    now = local(2026, 9, 30, 12)
+    recent = Template(name="Poza domem", last_success=now - 29 * 86400)
+    forgotten = Template(name="Poza domem", last_success=now - 31 * 86400)
+    never_ran = Template(name="Nowa", created=now - 31 * 86400)
+    assert recent.schedule == scheduler.MANUAL
+    late = scheduler.overdue_templates([recent, forgotten, never_ran], now)
+    assert [t.id for t in late] == [forgotten.id, never_ran.id]
 
 
 def test_destination_available_checks_the_drive(tmp_path):

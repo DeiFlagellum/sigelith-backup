@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import getpass
 import time
+import weakref
 
 from PySide6.QtCore import QObject, QTimer, Signal
 from PySide6.QtGui import QAction, QIcon
@@ -105,9 +106,20 @@ class SingleInstance(QObject):
         return True
 
     def _on_connection(self) -> None:
+        # Slot gniazda zna instancję tylko przez słabą referencję. Lambda z ``self`` trzymała
+        # porzuconą instancję przy życiu, dopóki gniazdo nie zniknęło. Usunięcie gniazda
+        # (``deleteLater`` po rozłączeniu) zwalniało ją wtedy w środku destruktora gniazda,
+        # a serwer, dziecko instancji, usuwał to samo gniazdo drugi raz i proces padał.
+        owner = weakref.ref(self)
         while self._server is not None and self._server.hasPendingConnections():
             socket = self._server.nextPendingConnection()
-            socket.readyRead.connect(lambda s=socket: self._read(s))
+
+            def on_ready_read(s=socket, owner=owner) -> None:
+                instance = owner()
+                if instance is not None:
+                    instance._read(s)
+
+            socket.readyRead.connect(on_ready_read)
             socket.disconnected.connect(socket.deleteLater)
             if socket.bytesAvailable():
                 self._read(socket)
@@ -244,6 +256,16 @@ class SchedulerService(QObject):
 
     def has_schedules(self) -> bool:
         return any(t.schedule != scheduler.MANUAL for t in self.store.templates().values())
+
+    def retry_connected(self, template_id: str) -> None:
+        """Podłączenie nośnika przepadło, bo trwała inna operacja: przy następnym
+        sprawdzeniu nośnik ma się liczyć jako świeżo podłączony.
+
+        „Po podłączeniu dysku” reaguje tylko na przejście z „niedostępny” do „dostępny”,
+        a :meth:`check` zapisuje dostępność także szablonu, który nie ruszył. Bez tego
+        drugi i kolejny szablon na tym samym dysku czekałyby do następnego podłączenia.
+        """
+        self._seen.pop(template_id, None)
 
     def check(self, now: float | None = None) -> list[scheduler.Due]:
         moment = time.time() if now is None else now

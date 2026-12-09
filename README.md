@@ -5,7 +5,7 @@ Windows. Browse any version like a folder, restore just what you need, and recov
 your files even without this program. No account, no ads, no telemetry. Interface in
 11 languages — the same as Sigelith Desktop and sigelith.org.
 
-![version](https://img.shields.io/badge/version-3.1.0-ff5c39) ![license](https://img.shields.io/badge/license-GPL--3.0--or--later-blue) ![python](https://img.shields.io/badge/python-3.11%2B-blue) ![platform](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4)
+![version](https://img.shields.io/badge/version-3.1.1-ff5c39) ![license](https://img.shields.io/badge/license-GPL--3.0--or--later-blue) ![python](https://img.shields.io/badge/python-3.11%2B-blue) ![platform](https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4)
 
 **Polski:** [README.pl.md](README.pl.md) · **Website:** <https://sigelith.org/backup/>
 

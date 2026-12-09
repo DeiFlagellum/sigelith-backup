@@ -228,6 +228,8 @@ class MainWindow(QMainWindow):
         self._remembered_restore: tuple[str, str, str] | None = None
         #: krok do wykonania po zakończeniu bieżącego wątku roboczego
         self._after_worker: Callable[[], None] | None = None
+        #: ten krok, gdy wątek już się zakończył, a krok czeka w kolejce zdarzeń okna
+        self._follow_up: Callable[[], None] | None = None
         self._closing = False
         self._dest_timer = QTimer(self)
         self._dest_timer.setSingleShot(True)
@@ -1028,6 +1030,10 @@ class MainWindow(QMainWindow):
         folderów jest niedokończona (albo jej stanu nie znamy), użytkownik
         dostaje wybór, zanim cokolwiek zostanie zapisane.
         """
+        if self._operation_in_progress():
+            # odmowa nie może zmienić trybu (z oknami czy bez) operacji, która już trwa
+            QMessageBox.information(self, tr("Operacja w toku"), tr("Poczekaj na zakończenie bieżącej operacji."))
+            return
         self._unattended = unattended
         if config.structure != "dated" or config.target_version:
             self._start_backup_job(config, keyring, panel, on_success, description)
@@ -2121,6 +2127,51 @@ class MainWindow(QMainWindow):
             return
         self._run_template_now(self.store.get_template(self.selected_template_id))
 
+    def _ask_template_password(self, template: Template) -> str:
+        """Hasło do kopii z szablonu; pusty napis, gdy użytkownik zrezygnował.
+
+        Pierwsza zaszyfrowana kopia w danym miejscu ustala hasło, a hasła nie da się odzyskać.
+        Formularz kopii ma pole „Powtórz hasło”, a lista szablonów pytała tylko raz, więc
+        literówka stawała się hasłem kopii. Gdy w miejscu docelowym są już zaszyfrowane
+        wersje tych folderów, wystarczy jedno pytanie: silnik porówna hasło z zapisanymi
+        plikami (``engine._check_password_matches``).
+        """
+        password, accepted = QInputDialog.getText(
+            self,
+            tr("Hasło do kopii"),
+            tr("Podaj hasło dla szablonu „{name}”:").format(name=template.name),
+            QLineEdit.EchoMode.Password,
+        )
+        if not accepted or not password:
+            return ""
+        if self._has_encrypted_versions(template):
+            return password
+        repeated, accepted = QInputDialog.getText(
+            self, tr("Hasło do kopii"), tr("Powtórz hasło"), QLineEdit.EchoMode.Password
+        )
+        if not accepted:
+            return ""
+        if repeated != password:
+            QMessageBox.warning(self, tr("Hasło do kopii"), tr("Hasła w obu polach różnią się."))
+            return ""
+        return password
+
+    @staticmethod
+    def _has_encrypted_versions(template: Template) -> bool:
+        """Czy w miejscu docelowym są już zaszyfrowane wersje folderów tego szablonu.
+
+        Czyta tylko podsumowanie spisu treści, jak podgląd celu w formularzu. W razie
+        wątpliwości odpowiada „nie”: drugie pytanie o hasło nic nie psuje.
+        """
+        try:
+            info = engine.inspect_destination(template.destination)
+        except Exception as exc:  # noqa: BLE001 - nieczytelny cel nie może zablokować kopii
+            log.warning("Nie udało się sprawdzić wersji w %s: %s", template.destination, exc)
+            return False
+        labels = set(engine.source_labels(template.sources))
+        versions = list(info.runs) + ([info.mirror] if info.mirror is not None else [])
+        return any(version.encrypted and labels & set(version.labels) for version in versions)
+
     def _run_template_now(self, template: Template, unattended: bool = False, live: bool = False) -> None:
         """Uruchamia kopię z szablonu — z ekranu szablonów, z zasobnika albo z harmonogramu.
 
@@ -2142,13 +2193,8 @@ class MainWindow(QMainWindow):
                 )
                 return
             if not password:
-                password, accepted = QInputDialog.getText(
-                    self,
-                    tr("Hasło do kopii"),
-                    tr("Podaj hasło dla szablonu „{name}”:").format(name=template.name),
-                    QLineEdit.EchoMode.Password,
-                )
-                if not accepted or not password:
+                password = self._ask_template_password(template)
+                if not password:
                     return
             keyring = self._make_keyring(password)
 
@@ -2669,7 +2715,7 @@ class MainWindow(QMainWindow):
         return crypto.PasswordKeyring(password)
 
     def _run_job(self, job, panel: OperationPanel, on_success, description: str, total_bytes: int | None) -> None:
-        if self.worker is not None and self.worker.isRunning():
+        if self._operation_in_progress():
             QMessageBox.information(self, tr("Operacja w toku"), tr("Poczekaj na zakończenie bieżącej operacji."))
             return
 
@@ -2736,6 +2782,18 @@ class MainWindow(QMainWindow):
             ),
         )
 
+    def _operation_in_progress(self) -> bool:
+        """Czy trwa operacja albo jej ciąg dalszy (inspekcja, kopia, kopia poza domem).
+
+        Sam ``worker.isRunning()`` tu nie wystarcza. Kopia startuje w dwóch krokach: wątek
+        sprawdza folder docelowy, a właściwą kopię uruchamia okno, gdy odbierze jego wynik.
+        Sprawdzenie nieistniejącego folderu kończy się po ułamku milisekundy, więc następny
+        termin z tego samego sprawdzenia harmonogramu widział program jako wolny. Zastępował
+        wtedy ``self.worker``, a wynik poprzedniego wątku przepadał razem z kopią.
+        ``self.worker`` zeruje dopiero :meth:`_on_worker_finished`, w wątku okna.
+        """
+        return self.worker is not None or self._after_worker is not None or self._follow_up is not None
+
     def _on_worker_finished(self) -> None:
         worker, self.worker = self.worker, None
         if worker is not None:
@@ -2745,9 +2803,16 @@ class MainWindow(QMainWindow):
         self._refresh_history()
         follow_up, self._after_worker = self._after_worker, None
         if follow_up is not None and not self._closing:
-            QTimer.singleShot(0, follow_up)
+            # do chwili uruchomienia następny krok też liczy się jako trwająca operacja
+            self._follow_up = follow_up
+            QTimer.singleShot(0, self._run_follow_up)
         elif follow_up is None:
             self._unattended = False
+
+    def _run_follow_up(self) -> None:
+        follow_up, self._follow_up = self._follow_up, None
+        if follow_up is not None:
+            follow_up()
 
     def _cancel_operation(self) -> None:
         if self.worker is not None and self.worker.isRunning():
@@ -2874,7 +2939,7 @@ class MainWindow(QMainWindow):
 
     def _check_seal_reminders(self) -> None:
         """Przypomnienia o pełnej pieczęci bez czekania na kopię ze znakowaniem czasem (disc/reminders.py)."""
-        if self._closing or self._quitting or (self.worker is not None and self.worker.isRunning()):
+        if self._closing or self._quitting or self._operation_in_progress():
             return  # kopia sprawdza je sama, a równoległy zapis tych samych plików mógłby zgubić prośbę
         if self._seal_worker is not None and self._seal_worker.isRunning():
             return
@@ -2921,8 +2986,13 @@ class MainWindow(QMainWindow):
         template = self.store.get_template(template_id)
         if template is None:
             return
-        if self.worker is not None and self.worker.isRunning():
+        if self._operation_in_progress():
             log.info("Termin kopii „%s” — trwa inna operacja, sprawdzę ponownie.", template.name)
+            service = getattr(self, "scheduler_service", None)
+            if reason == "connected" and service is not None:
+                # Termin codzienny wraca sam, bo warunek trwa. Podłączenie dysku to jedna
+                # chwila, więc harmonogram musi zgłosić je ponownie przy następnym sprawdzeniu.
+                service.retry_connected(template.id)
             return
         template.last_attempt = time.time()
         self.store.put_template(template)
@@ -2935,7 +3005,7 @@ class MainWindow(QMainWindow):
         template = self.store.get_template(template_id)
         if template is None:
             return
-        if self.worker is not None and self.worker.isRunning():
+        if self._operation_in_progress():
             self._notify(tr("Trwa operacja"), tr("Poczekaj na zakończenie bieżącej operacji."))
             return
         # Z zasobnika bez okna: zachowujemy się jak kopia planowa, ale wynik i tak

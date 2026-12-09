@@ -8,12 +8,14 @@ pułapki, które od razu kończą test niepowodzeniem.
 
 from __future__ import annotations
 
+import gc
 import logging
 import os
 import subprocess
 import sys
 import time
 import uuid
+import weakref
 from pathlib import Path
 
 import pytest
@@ -81,11 +83,9 @@ def _wait_for_worker(qapp, window, timeout=60.0):
     deadline = time.monotonic() + timeout
     while time.monotonic() < deadline:
         qapp.processEvents()
-        if window.worker is None and window._after_worker is None:
-            # dokończenie łańcucha (inspekcja → kopia) idzie przez QTimer.singleShot(0)
-            qapp.processEvents()
-            if window.worker is None:
-                return
+        # obejmuje też krok łańcucha (inspekcja → kopia) czekający na QTimer.singleShot(0)
+        if not window._operation_in_progress():
+            return
         time.sleep(0.02)
     pytest.fail("operacja nie zakończyła się w czasie")
 
@@ -163,6 +163,100 @@ def test_busy_program_postpones_the_slot(window, tmp_path, no_dialogs):
     finally:
         window.worker = None
     assert window.store.get_template(template.id).last_attempt == 0.0, "termin nie może przepaść"
+
+
+def test_connected_disk_waits_for_the_running_backup(qapp, window, tmp_path, no_dialogs):
+    """Kilka szablonów „po podłączeniu dysku” na jednym nośniku: drugi rusza po pierwszym,
+    a nie dopiero po ponownym podłączeniu dysku."""
+    template = _scheduled_template(tmp_path)
+    template.schedule = scheduler.ON_CONNECT
+    window.store.put_template(template)
+    service = window.scheduler_service
+    service.stop()  # sprawdzamy ręcznie, bez zegara
+
+    class Busy:
+        def isRunning(self):
+            return True
+
+    window.worker = Busy()
+    try:
+        service.check()  # dysk się pojawił, ale trwa inna kopia
+    finally:
+        window.worker = None
+    assert window.store.get_template(template.id).last_attempt == 0.0, "termin nie może przepaść"
+
+    service.check()  # dysk nadal podłączony, poprzednia kopia już się skończyła
+    _wait_for_worker(qapp, window)
+    saved = window.store.get_template(template.id)
+    assert saved.last_attempt > 0, "kopia po podłączeniu dysku nie ruszyła po zwolnieniu programu"
+    assert saved.last_success > 0, saved.last_result
+
+
+def test_overdue_templates_from_one_check_run_one_after_another(qapp, window, tmp_path, no_dialogs):
+    """Kilka zaległych kopii z jednego sprawdzenia harmonogramu (np. zaraz po starcie
+    programu): każda rusza po poprzedniej i żadna nie przepada.
+
+    Kopia startuje w dwóch krokach: wątek sprawdza folder docelowy, a właściwą kopię
+    uruchamia okno, gdy odbierze jego wynik. Przy nieistniejącym folderze wątek kończył
+    się, zanim harmonogram zgłosił następny termin z tej samej listy. Program uznawał się
+    wtedy za wolny, następny szablon zastępował bieżącą operację, a terminy przepadały bez
+    kopii i bez komunikatu (9.12.2026: cztery z sześciu szablonów).
+    """
+    ids = []
+    for index in range(3):
+        source = tmp_path / f"zrodlo{index}"
+        source.mkdir()
+        (source / "plik.txt").write_text(f"treść {index}", encoding="utf-8")
+        template = Template(
+            name=f"Codzienna {index}",
+            sources=[str(source)],
+            destination=str(tmp_path / f"kopia{index}"),
+            schedule=scheduler.DAILY,
+            schedule_time="20:00",
+            catchup_passes=0,
+        )
+        window.store.put_template(template)
+        ids.append(template.id)
+    service = window.scheduler_service
+    service.stop()  # sprawdzamy ręcznie, bez zegara
+
+    def main_thread_is_slower(*_args):
+        # W programie między terminami z jednej listy mijają milisekundy (zapis dziennika na
+        # dysk), a sprawdzenie nieistniejącego folderu kończy się szybciej. Test czeka na
+        # wątek wprost, więc wynik nie zależy od szybkości komputera.
+        if window.worker is not None:
+            window.worker.wait(5000)
+
+    service.due.connect(main_thread_is_slower)
+    for _ in range(len(ids) + 1):
+        service.check()
+        _wait_for_worker(qapp, window)
+
+    for template_id in ids:
+        saved = window.store.get_template(template_id)
+        assert saved.last_success > 0, f"„{saved.name}”: termin przepadł bez kopii"
+        assert Path(saved.destination).is_dir()
+
+
+def test_scheduler_service_reports_a_connected_disk_again_on_request(qapp, tmp_path):
+    store = StateStore(tmp_path / "state.msgpack")
+    template = _scheduled_template(tmp_path)
+    template.schedule = scheduler.ON_CONNECT
+    store.put_template(template)
+    service = SchedulerService(store)
+    fired = []
+    service.due.connect(lambda tid, reason: fired.append((tid, reason)))
+    now = time.time()
+
+    service.check(now=now)
+    assert fired == [(template.id, "connected")]
+    fired.clear()
+    service.check(now=now + 30)
+    assert fired == [], "dysk podłączony bez przerwy nie jest zgłaszany co sprawdzenie"
+
+    service.retry_connected(template.id)
+    service.check(now=now + 60)
+    assert fired == [(template.id, "connected")]
 
 
 def test_closing_hides_to_tray_when_backups_are_scheduled(window, tmp_path):
@@ -256,6 +350,63 @@ def test_second_instance_forwards_to_the_first(qapp):
     assert output.strip() == "forwarded", errors
     assert received == ["show"]
     assert "nie potwierdził" not in errors, "wiadomość dotarła bez potwierdzenia"
+
+
+HOLDING_CLIENT = """
+import sys
+from PySide6.QtCore import QCoreApplication
+from PySide6.QtNetwork import QLocalSocket
+app = QCoreApplication([])
+socket = QLocalSocket()
+socket.connectToServer(sys.argv[1])
+if not socket.waitForConnected(5000):
+    sys.exit("brak połączenia")
+socket.write(b"show")
+socket.waitForBytesWritten(2000)
+sys.stdin.read()  # połączenie trwa, dopóki test nie zamknie wejścia
+"""
+
+
+def test_dropped_instance_is_released_while_a_client_is_still_connected(qapp):
+    """Gniazdo połączenia nie może trzymać przy życiu porzuconego egzemplarza.
+
+    Slot gniazda trzymał kiedyś silną referencję do instancji. Porzucona instancja żyła
+    wtedy, dopóki gniazdo nie zniknęło, a usunięcie gniazda po rozłączeniu zwalniało ją
+    w środku jego destruktora: serwer usuwał to samo gniazdo drugi raz i proces testów
+    padał przy pierwszym ``processEvents`` kilka testów dalej. Klient w osobnym procesie
+    trzyma tu połączenie otwarte, więc wynik nie zależy od tego, kiedy dotrze rozłączenie.
+    """
+    name = f"SigelithBackup-test-{uuid.uuid4().hex[:8]}"
+    first = SingleInstance(name)
+    assert first.become_primary()
+    received = []
+    first.message_received.connect(received.append)
+    client = subprocess.Popen(
+        [sys.executable, "-c", HOLDING_CLIENT, name],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        cwd=str(Path(__file__).resolve().parents[1]),
+    )
+    try:
+        deadline = time.monotonic() + 30
+        while not received and client.poll() is None and time.monotonic() < deadline:
+            qapp.processEvents()
+            time.sleep(0.01)
+        assert received == ["show"], "klient nie przekazał wiadomości"
+
+        instance = weakref.ref(first)
+        del first
+        gc.collect()
+        assert instance() is None, "gniazdo trzyma przy życiu porzucony egzemplarz"
+        qapp.processEvents()
+    finally:
+        try:
+            client.communicate(input="", timeout=10)
+        except subprocess.TimeoutExpired:
+            client.kill()
+            client.communicate()
 
 
 def test_no_primary_means_nothing_to_forward(qapp):
@@ -526,6 +677,51 @@ def test_template_remembers_only_a_correctly_repeated_password(window, tmp_path,
     window.password_confirm.setText("nowe-hasło-2026")
     window._save_as_template()
     assert remembered == {template.id: "nowe-hasło-2026"}
+
+
+def test_first_encrypted_backup_from_the_list_asks_for_the_password_twice(qapp, window, tmp_path, monkeypatch):
+    """Pierwsza zaszyfrowana kopia ustala hasło, którego nie da się odzyskać.
+
+    Lista szablonów pytała o nie raz, więc literówka stawała się hasłem kopii. Teraz przy
+    pierwszej kopii w danym miejscu hasło trzeba powtórzyć. Przy następnych wystarczy jedno
+    pytanie, bo silnik porównuje hasło z plikami zapisanymi wcześniej.
+    """
+    template = _scheduled_template(tmp_path, encrypt=True, remember_password=False)
+    window.store.put_template(template)
+    answers: list[str] = []
+    labels: list[str] = []
+
+    def get_text(_parent, _title, label, *_args, **_kwargs):
+        labels.append(label)
+        return answers.pop(0), True
+
+    warnings = []
+    monkeypatch.setattr(QInputDialog, "getText", get_text)
+    monkeypatch.setattr(QMessageBox, "warning", lambda _parent, _title, text: warnings.append(text))
+    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: None)
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: pytest.fail("nieoczekiwane pytanie"))
+    monkeypatch.setattr(QMessageBox, "exec", lambda *a, **k: pytest.fail("nieoczekiwane okno"))
+    monkeypatch.setattr(window, "_ask_continuation", lambda *a: False)
+
+    answers[:] = ["hasło-kopii-2026", "hasło-kopii-2062"]
+    window._run_template_now(template)
+    assert labels[1:] == [tr("Powtórz hasło")]
+    assert warnings == [tr("Hasła w obu polach różnią się.")]
+    assert window.worker is None, "kopia z literówką w haśle nie może ruszyć"
+
+    labels.clear()
+    answers[:] = ["hasło-kopii-2026", "hasło-kopii-2026"]
+    window._run_template_now(template)
+    _wait_for_worker(qapp, window)
+    assert len(labels) == 2
+    assert window.store.get_template(template.id).last_success > 0
+
+    labels.clear()
+    answers[:] = ["hasło-kopii-2026"]
+    window._run_template_now(window.store.get_template(template.id))
+    _wait_for_worker(qapp, window)
+    assert len(labels) == 1, "przy kolejnej kopii hasło sprawdza silnik, drugie pytanie jest zbędne"
+    assert window.store.history(1)[0]["ok"]
 
 
 def test_restore_from_template_uses_the_remembered_password_without_showing_it(

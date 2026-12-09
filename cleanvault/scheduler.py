@@ -45,6 +45,9 @@ ON_CONNECT_MIN_GAP = 12 * 3600
 LIVE_CONNECT_GAP = 10 * 60
 #: Po tylu dniach bez udanej kopii program przypomina o zaległości.
 OVERDUE_AFTER = 7 * 24 * 3600
+#: To samo dla szablonów uruchamianych ręcznie. Ich rytm jest rzadszy (np. dysk
+#: wynoszony z domu), ale bez przypomnienia taka kopia potrafi przepaść na miesiące.
+MANUAL_OVERDUE_AFTER = 30 * 24 * 3600
 
 
 @dataclass(frozen=True)
@@ -140,12 +143,11 @@ def due_templates(
 
 
 def overdue_templates(templates: Iterable[Template], now: float) -> list[Template]:
-    """Szablony z harmonogramem, które od dawna nie dały udanej kopii."""
+    """Szablony, które od dawna nie dały udanej kopii; ręczne po dłuższym czasie."""
     late = []
     for template in templates:
-        if template.schedule == MANUAL:
-            continue
+        limit = MANUAL_OVERDUE_AFTER if template.schedule == MANUAL else OVERDUE_AFTER
         reference = template.last_success or template.created
-        if now - reference > OVERDUE_AFTER:
+        if now - reference > limit:
             late.append(template)
     return late

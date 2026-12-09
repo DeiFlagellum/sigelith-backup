@@ -1,6 +1,6 @@
 [project]
 name = "cleanvault"
-version = "3.1.0"
+version = "3.1.1"
 description = "Sigelith Backup — lokalne kopie zapasowe z szyfrowaniem AES-256-GCM"
 license = "GPL-3.0-or-later"
 requires-python = ">=3.11"
