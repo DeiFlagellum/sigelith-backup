@@ -1,6 +1,6 @@
 """Sigelith Backup — lokalne kopie zapasowe z szyfrowaniem AES-256-GCM."""
 
-__version__ = "3.1.1"
+__version__ = "3.1.2"
 __app_name__ = "Sigelith Backup"
 #: Wydawca — ta sama nazwa co „PublisherDisplayName” w Partner Center. Nazwa własna, nie tłumaczy się.
 __publisher__ = "Adam Koch"

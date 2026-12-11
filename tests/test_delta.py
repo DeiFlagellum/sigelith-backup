@@ -11,6 +11,7 @@ import os
 import random
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 import pytest
@@ -193,6 +194,47 @@ def test_other_password_is_refused_by_the_chunk_store(tmp_path, source):
     other = PasswordKeyring("zupełnie inne hasło", KdfParams(crypto.KDF_PBKDF2_SHA256, b"t" * 16, 1000))
     with pytest.raises(chunks.ChunkError):
         chunks.ChunkStore(destination, other)
+
+
+@pytest.mark.parametrize("key", [None, keyring()], ids=["jawne", "szyfrowane"])
+def test_parallel_files_with_the_same_chunk_write_it_once(tmp_path, key):
+    """Identyczne pliki w różnych folderach idą równolegle (kopia D -> G z 9.12.2026: trzy
+    pliki .ai po 639 MB). Ten sam nowy fragment zapisuje jeden wątek, a pozostałe czekają
+    i od razu mogą go przeczytać przy sprawdzaniu po zapisie. Wcześniej drugi zapis podmieniał
+    plik czytany przez inny wątek: „Odmowa dostępu” i plik wypadał z kopii."""
+    store = chunks.ChunkStore(tmp_path, key, create=True)
+    threads, rounds = 3, 150
+    pieces = [os.urandom(64 * 1024) for _ in range(rounds)]
+    barrier = threading.Barrier(threads, timeout=60)
+    written = [0] * rounds
+    errors: list[str] = []
+    lock = threading.Lock()
+
+    def worker() -> None:
+        for n, data in enumerate(pieces):
+            cid = store.chunk_id(data)
+            barrier.wait()  # wszystkie wątki naraz biorą się za ten sam nowy fragment
+            try:
+                count = store.put(cid, data)
+                same = store.get(cid) == data
+            except Exception as exc:  # noqa: BLE001 - zbieramy każdy błąd wątku
+                with lock:
+                    errors.append(f"{type(exc).__name__}: {exc}")
+                continue
+            with lock:
+                written[n] += count
+                if not same:
+                    errors.append(f"fragment {n}: inna treść")
+
+    workers = [threading.Thread(target=worker) for _ in range(threads)]
+    for thread in workers:
+        thread.start()
+    for thread in workers:
+        thread.join()
+    assert errors == []
+    stored = [store.path_for(store.chunk_id(p)).stat().st_size for p in pieces]
+    assert written == stored, "każdy fragment zapisany dokładnie raz, przez jeden wątek"
+    assert not list(tmp_path.rglob("*.tmp")), "bez porzuconych plików tymczasowych"
 
 
 def test_resume_reuses_chunks_written_before_the_stop(tmp_path, source, monkeypatch):

@@ -58,6 +58,8 @@ MAX_CHUNK = 8 * 1024 * 1024
 #: Plik czytamy zwykłym odczytem w oknach tej wielkości — mapowanie całego pliku
 #: w pamięć (mmap) wywracało proces, gdy inny program zmieniał plik w trakcie.
 WINDOW = 64 * 1024 * 1024
+#: Zamki zapisu fragmentów: fragment trafia do zamka według początku identyfikatora.
+WRITE_LOCKS = 64
 _CONFIG = "config.json"
 _LISTS = "versions"
 _ID_CONTEXT = b"cleanvault chunk id"
@@ -157,6 +159,7 @@ class ChunkStore:
         self._create = create
         self._known: set[str] = set()
         self._lock = threading.Lock()
+        self._write_locks = [threading.Lock() for _ in range(WRITE_LOCKS)]
         self._id_key: bytes | None = self._load_id_key() if keyring is not None else None
 
     @property
@@ -245,15 +248,24 @@ class ChunkStore:
         ``repair``: plik, który sprawdzenie kopii znalazło uszkodzony — fragment o tym samym
         identyfikatorze może być właśnie tym uszkodzonym, więc najpierw go czytamy i nadpisujemy
         zły. Fragment jest wspólny, więc naprawa obejmuje każdą wersję, która z niego korzysta.
+
+        Ten sam fragment zapisuje naraz tylko jeden wątek. Identyczne pliki w różnych folderach
+        i wspólne bloki (np. zera w obrazach dysków) idą równolegle, a drugi zapis podmieniałby
+        plik, który inny wątek właśnie czyta przy sprawdzaniu po zapisie. Windows odmawia wtedy
+        podmiany albo odczytu i plik wypada z kopii (kopia z 9.12.2026). Drugi wątek czeka
+        na zamek i zastaje fragment już zapisany.
         """
         if self.has(cid) and (not repair or self._intact(cid)):
             return 0
-        payload = crypto.encrypt_bytes(data, self.keyring) if self.keyring is not None else data
-        target = self.path_for(cid)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        _write_atomic(target, payload)
-        with self._lock:
-            self._known.add(cid)
+        with self._write_locks[int(cid[:4], 16) % WRITE_LOCKS]:
+            if self.has(cid) and (not repair or self._intact(cid)):
+                return 0  # zapisał go inny wątek, gdy czekaliśmy na zamek
+            payload = crypto.encrypt_bytes(data, self.keyring) if self.keyring is not None else data
+            target = self.path_for(cid)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            _write_atomic(target, payload)
+            with self._lock:
+                self._known.add(cid)
         return len(payload)
 
     def _intact(self, cid: str) -> bool:

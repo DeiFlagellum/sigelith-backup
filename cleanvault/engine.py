@@ -37,7 +37,7 @@ from pathlib import Path
 from . import beat, chunks, crypto, evidence, locks, proof, rescue, sigelith
 from .crypto import ENCRYPTED_SUFFIX, OperationCancelled, PasswordKeyring
 from .i18n import isolate, plural, tr
-from .log import get_logger
+from .log import get_logger, memory_state
 from .parallel import DirectoryCache, resolve_workers, unordered_map
 from .paths import (
     DAMAGED_NAME,
@@ -1864,7 +1864,18 @@ def _run_backup_pass(
                     locked_items.append(item)
                 return
             log.error("Błąd przy pliku %s: %s", item.source, error, exc_info=error)
-            result.errors.append(f"{item.key}: {error}")  # klucz pliku i treść wyjątku
+            if isinstance(error, MemoryError):
+                memory = memory_state()
+                if memory is None:
+                    log.error("Brak pamięci przy pliku %s. Stanu pamięci nie udało się odczytać.", item.key)
+                else:
+                    log.error(
+                        "Brak pamięci przy pliku %s. Stan pamięci: program %.1f GB (szczyt %.1f GB); "
+                        "pamięć zadeklarowana systemu: wolne %.1f z %.1f GB; RAM: wolne %.1f z %.1f GB",
+                        item.key, *memory,
+                    )
+            # klucz pliku i treść wyjątku; MemoryError nie ma treści, wtedy jego nazwa
+            result.errors.append(f"{item.key}: {str(error) or type(error).__name__}")
             result.skipped += 1
             return
         if entry is None:

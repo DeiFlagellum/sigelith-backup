@@ -7,7 +7,10 @@ wszystko od nowa.
 
 from __future__ import annotations
 
+import logging
 import os
+import re
+import sys
 import time
 from pathlib import Path
 
@@ -483,6 +486,29 @@ def test_verify_after_write_detects_bad_write(tree, tmp_path, monkeypatch):
         if not (path.parent == dst and path.name in rescue.RESCUE_FILES)
     ]
     assert not leftovers
+
+
+def test_memory_error_is_named_and_logs_the_memory_state(tree, tmp_path, monkeypatch, caplog):
+    """``MemoryError`` nie ma treści: na liście błędów wychodziło samo „zrodlo/pod/c.txt: ”, a w dzienniku
+    nic, co pozwoliłoby ustalić przyczynę (kopia z 9.12.2026, plik 58 KB). Teraz jest nazwa
+    wyjątku, a dziennik dostaje stan pamięci programu i systemu."""
+    real_write = engine._write_stored
+
+    def short_of_memory(src, target, reporter):
+        if Path(src).name == "c.txt":
+            raise MemoryError
+        return real_write(src, target, reporter)
+
+    monkeypatch.setattr(engine, "_write_stored", short_of_memory)
+    with caplog.at_level(logging.ERROR, logger="cleanvault.engine"):
+        _, result = run(make_config(tree, tmp_path / "kopia", catchup_passes=0))
+
+    assert not result.ok
+    assert result.errors == ["zrodlo/pod/c.txt: MemoryError"]
+    assert "Brak pamięci przy pliku zrodlo/pod/c.txt." in caplog.text
+    if sys.platform == "win32":
+        assert re.search(r"Stan pamięci: program \d+\.\d GB \(szczyt \d+\.\d GB\); pamięć zadeklarowana "
+                         r"systemu: wolne \d+\.\d z \d+\.\d GB; RAM: wolne \d+\.\d z \d+\.\d GB", caplog.text), caplog.text
 
 
 def test_catchup_retries_files_that_failed(tree, tmp_path, monkeypatch):
