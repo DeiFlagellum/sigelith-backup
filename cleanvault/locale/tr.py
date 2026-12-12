@@ -554,8 +554,6 @@ TEXTS: dict[str, str] = {
         'Yedek sürümünün yeni adı: {name}.',
     'Wersja, licencja i użyta kryptografia':
         'Sürüm, lisans ve kullanılan kriptografi',
-    'Wersje z datą (zalecane)':
-        'Tarihli sürümler (önerilir)',
     'Weryfikacja kopii':
         'Yedek doğrulama',
     'Weryfikacja nie powiodła się: nieprawidłowe hasło lub uszkodzony plik.':
@@ -852,10 +850,6 @@ TEXTS: dict[str, str] = {
         'Dil, tema, varsayılan dışlamalar ve ortam bilgileri.',
     'Katalog docelowy leży wewnątrz źródła — wybierz inny.':
         'Hedef klasör kaynağın içinde — başka bir klasör seçin.',
-    'Każdy przebieg tworzy folder z datą. Pliki niezmienione są podpinane dowiązaniem, więc historia kosztuje tyle, ile realnie się zmieniło.':
-        'Her çalıştırma tarihli bir klasör oluşturur. Değişmeyen dosyalar bağlantıyla eklenir; böylece geçmiş yalnızca gerçekten değişen kadar yer kaplar.',
-    'Każdy przebieg utworzy folder z datą. Pierwszy zajmie tyle, ile dane; kolejne — tyle, ile realnie się zmieniło.':
-        'Her çalıştırma tarihli bir klasör oluşturacak. İlki veriler kadar yer kaplar; sonrakiler yalnızca gerçekten değişen kadar.',
     'Kopia powstanie w: {path}':
         'Yedek şurada oluşturulacak: {path}',
     'Kopia trafi do: {path}':
@@ -904,8 +898,6 @@ TEXTS: dict[str, str] = {
         'Dosya sistemi: {filesystem}, küme {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
         'Bu klasör bir kaynak klasörün içinde — başka bir klasör seçin.',
-    'Ten nośnik nie obsługuje twardych dowiązań, więc każda wersja z datą zajmie tyle miejsca co pełna kopia. Przy tym nośniku rozważ „jedną aktualną kopię”.':
-        'Bu sürücü sabit bağlantıları desteklemiyor, bu yüzden her tarihli sürüm tam bir yedek kadar yer kaplayacak. Bu sürücü için “Tek güncel kopya” seçeneğini düşünün.',
     'To dysk systemowy — kopia nie przetrwa jego awarii. Jeśli masz drugi dysk albo pendrive, wybierz jego.':
         'Bu sistem sürücüsü — sürücü arızalanırsa yedek de onunla birlikte kaybolur. İkinci bir diskiniz ya da USB belleğiniz varsa onu seçin.',
     'To się wydarzy':
@@ -2639,4 +2631,74 @@ TEXTS: dict[str, str] = {
         'Disk kaybolduğunda ya da bozulduğunda veya ISO görüntüsü hiç yazılmadığında — program onu hatırlatmayı bırakır',
     'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
         '{label} diski kayıttan kaldırılsın mı? Program bu diski hatırlatmayı bırakır. Elinizdeyse diskin kendisini hiçbir şekilde etkilemez.',
+    'Zapisuję od nowa pliki, których brakuje w kopii: {count}…':
+        'Yedekte eksik olan dosyalar yeniden yazılıyor: {count}…',
+    'Pominięte pliki dostępne tylko online (bez pobierania z chmury): {count}.':
+        'Yalnızca çevrimiçi dosyalar atlandı (buluttan hiçbir şey indirilmedi): {count}.',
+    'Pomijaj pliki dostępne tylko online (OneDrive i inne chmury)':
+        'Yalnızca çevrimiçi dosyaları atla (OneDrive ve diğer bulutlar)',
+    'Plik „tylko online” leży w chmurze, a na dysku jest sam jego wpis. Odczyt\ntakiego pliku pobiera go z chmury, więc kopia potrafi ściągnąć całe konto.\nZ tą opcją kopia niczego nie pobiera: plik bez zmian zostaje w kopii,\na nowy albo zmieniony jest pomijany i wykazany w wyniku.':
+        '“Yalnızca çevrimiçi” bir dosya bulutta durur, diskte yalnızca kaydı vardır. Böyle bir\ndosyayı okumak onu buluttan indirir; yedekleme bütün bir hesabı indirebilir.\nBu seçenekle yedekleme hiçbir şey indirmez: değişmemiş dosya yedekte kalır,\nyeni veya değişmiş dosya atlanır ve sonuçta gösterilir.',
+    'Aktualne pliki leżą w jednym folderze, a poprzednie wersje zmienionych i skasowanych plików osobno, przez {days} dni. Kolejne kopie trwają tyle, ile jest zmian.':
+        'Güncel dosyalar tek bir klasörde durur; değişen ve silinen dosyaların önceki sürümleri ayrı olarak {days} gün saklanır. Sonraki yedeklemeler yalnızca değişiklikler kadar sürer.',
+    'Aktualne pliki leżą zawsze w jednym folderze, tak jak w źródle.\nZanim program nadpisze zmieniony plik, przenosi jego poprzednią wersję\ndo folderu „Sigelith History”. Kolejna kopia trwa tyle, ile jest zmian.':
+        'Güncel dosyalar her zaman kaynaktaki gibi tek bir klasörde durur.\nProgram değişen bir dosyanın üzerine yazmadan önce önceki sürümünü\n“Sigelith History” klasörüne taşır. Sonraki yedekleme yalnızca değişiklikler kadar sürer.',
+    'Jeden aktualny folder i osobno poprzednie wersje zmienionych plików. Kolejne kopie są najszybsze.':
+        'Tek bir güncel klasör ve ayrı olarak değişen dosyaların önceki sürümleri. Sonraki yedeklemeler en hızlı olanlardır.',
+    'Kopia szablonu „{name}” przejdzie z wersji z datą na lustro z historią zmian. Dane nie są kopiowane od nowa:\n\n• pliki najnowszej wersji staną się lustrem w katalogu kopii,\n• starsze foldery z datą trafią do folderu „{folder}” i znikną po {days} dniach,\n• pliki skasowane w źródle będą przechodzić do historii zamiast zostawać w kopii.\n\nDysk z kopią musi być podłączony. Czy kontynuować?':
+        '“{name}” şablonunun yedeği tarihli sürümlerden değişiklik geçmişli aynaya geçecek. Veriler yeniden kopyalanmaz:\n\n• en yeni sürümün dosyaları yedek klasöründe ayna olur,\n• daha eski tarihli klasörler “{folder}” klasörüne taşınır ve {days} gün sonra silinir,\n• kaynakta silinen dosyalar yedekte kalmak yerine geçmişe taşınır.\n\nYedeğin bulunduğu disk bağlı olmalıdır. Devam edilsin mi?',
+    'Lustro z historią zmian (zalecane)':
+        'Değişiklik geçmişli ayna (önerilir)',
+    'Lustro z historią zmian: program odtworzy pliki w postaci sprzed wybranej kopii.\nPliki dodane później pominie, a zmienione i skasowane weźmie z historii.':
+        'Değişiklik geçmişli ayna: program dosyaları seçilen yedeklemeden önceki hâlleriyle geri yükler.\nSonradan eklenen dosyaları atlar, değişen ve silinen dosyaları geçmişten alır.',
+    'Plik skasowany w źródle znika z lustra, ale nie z kopii: przechodzi do historii\ni zostaje w niej przez okres ustawiony wyżej.':
+        'Kaynakta silinen bir dosya aynadan kaybolur ama yedekten kaybolmaz: geçmişe taşınır\nve yukarıda ayarlanan süre boyunca orada kalır.',
+    'Pliki pozostałych źródeł trafią do lustra przy najbliższej kopii.':
+        'Diğer kaynakların dosyaları bir sonraki yedeklemede aynaya girecek.',
+    'Po tylu dniach poprzednia wersja zmienionego albo skasowanego pliku znika z historii.\n0 = bez końca.':
+        'Bu kadar gün sonra, değişen veya silinen bir dosyanın önceki sürümü geçmişten silinir.\n0 = süresiz.',
+    'Podpinanie do lustra plików z folderów wersji z datą: {count}…':
+        'Tarihli sürüm klasörlerindeki dosyalar aynaya bağlanıyor: {count}…',
+    'Program będzie utrzymywał jeden folder zgodny ze źródłem. Poprzednie wersje zmienionych i skasowanych plików zachowa przez {days} dni w folderze „{folder}”.':
+        'Program kaynakla eşit tek bir klasör tutacak. Değişen ve silinen dosyaların önceki sürümlerini “{folder}” klasöründe {days} gün saklayacak.',
+    'Przenoszenie do historii plików skasowanych w źródle: {count}…':
+        'Kaynakta silinen dosyalar geçmişe taşınıyor: {count}…',
+    'Przestawia szablon i jego kopię z wersji z datą na lustro z historią zmian.\nDanych nie kopiuje od nowa.':
+        'Şablonu ve yedeğini tarihli sürümlerden değişiklik geçmişli aynaya geçirir.\nVerileri yeniden kopyalamaz.',
+    'Stan kopii:':
+        'Yedeğin durumu:',
+    'Ten szablon nie używa wersji z datą, więc nie ma czego zmieniać.':
+        'Bu şablon tarihli sürümleri kullanmıyor, bu yüzden değiştirilecek bir şey yok.',
+    'Układ kopii zmieniony. Źródła przeniesione do lustra: {mirrored}. Foldery z datą przeniesione do historii: {archived}.':
+        'Yedek düzeni değiştirildi. Aynaya taşınan kaynaklar: {mirrored}. Geçmişe taşınan tarihli klasörler: {archived}.',
+    'Usunięto historię zmian starszą niż {days} dni (foldery: {count}).':
+        '{days} günden eski değişiklik geçmişi silindi (klasör: {count}).',
+    'W tym katalogu nie ma spisu treści kopii, więc nie da się odtworzyć stanu sprzed wybranej kopii. Wybierz stan aktualny.':
+        'Bu klasörde yedeğin içindekiler listesi yok, bu yüzden seçilen yedeklemeden önceki durum geri yüklenemez. Güncel durumu seçin.',
+    'Wersje z datą':
+        'Tarihli sürümler',
+    'Zachowuj poprzednie wersje plików przez:':
+        'Dosyaların önceki sürümlerini şu süreyle sakla:',
+    'Zmiana układu kopii':
+        'Yedek düzenini değiştirme',
+    'Zmieniam układ kopii na lustro z historią zmian…':
+        'Yedek düzeni değişiklik geçmişli aynaya çevriliyor…',
+    'Zmień układ na lustro z historią…':
+        'Geçmişli aynaya geç…',
+    'aktualny (z ostatniej kopii)':
+        'güncel (son yedeklemeden)',
+    'bez końca':
+        'süresiz',
+    'lustro (aktualny stan)':
+        'ayna (güncel durum)',
+    'lustro z historią zmian':
+        'değişiklik geçmişli ayna',
+    'poprzednie wersje plików sprzed {when}':
+        'dosyaların {when} öncesindeki sürümleri',
+    'sprzed kopii z {when}':
+        '{when} tarihli yedeklemeden önce',
+    'zmiana układu kopii':
+        'yedek düzenini değiştirme',
+    'zostaną przeniesione do historii':
+        'geçmişe taşınacaklar',
 }

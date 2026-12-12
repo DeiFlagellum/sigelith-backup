@@ -104,6 +104,29 @@ def test_second_upload_sends_only_changes(source, client):
     assert len(offsite.list_snapshots(client)) == 2
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="atrybuty plików „na żądanie” są tylko w Windows")
+def test_upload_does_not_read_online_only_files_when_asked_not_to(source, client):
+    """Zmieniony plik tylko online zostaje w migawce w poprzedniej postaci, nowy do niej nie trafia."""
+    import ctypes
+
+    first = offsite.upload(roots_of(source), [], client, keyring(), skip_online=True)
+    assert first.ok and first.files == 3 and first.online_skipped == 0
+    original_size = (source / "list.txt").stat().st_size
+    (source / "list.txt").write_text("Zmieniona treść listu", encoding="utf-8")
+    (source / "nowy.txt").write_text("nowy plik w chmurze", encoding="utf-8")
+    for name in ("list.txt", "nowy.txt"):
+        assert ctypes.windll.kernel32.SetFileAttributesW(str(source / name), 0x1000)
+
+    second = offsite.upload(roots_of(source), [], client, keyring(), now=first_time_plus(60), skip_online=True)
+
+    assert second.ok and second.files == 0 and second.online_skipped == 2
+    store = offsite.RemoteStore(client, keyring())
+    snapshot = offsite.load_snapshot(client, store, second.stamp)
+    label = source.name
+    assert f"{label}/nowy.txt" not in snapshot.files
+    assert snapshot.files[f"{label}/list.txt"].size == original_size
+
+
 def first_time_plus(seconds: float) -> float:
     import time
 

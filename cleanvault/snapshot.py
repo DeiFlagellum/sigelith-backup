@@ -238,7 +238,10 @@ def iter_tree(root: Path, excludes: list[str], cancel: CancelFn | None = None) -
                             continue
                         if not entry.is_file(follow_symlinks=False):
                             continue
-                        yield rel, entry_path, entry.stat(follow_symlinks=False)
+                        st = entry.stat(follow_symlinks=False)
+                        if is_special_file(st):
+                            continue
+                        yield rel, entry_path, st
                     except OSError as exc:
                         log.warning("Pomijam %s: %s", entry_path, exc)
         except PermissionError as exc:
@@ -275,16 +278,54 @@ def printable_name(name: str) -> str:
     return name.encode("utf-8", "backslashreplace").decode("utf-8")
 
 
-def _scan_directory(
-    root: Path, rel_dir: str, patterns: list[str], cancel: CancelFn | None, rejected: list[str] | None = None
-) -> tuple[list[tuple[str, int, float]], list[str]]:
-    """Jeden katalog: pliki ``(ścieżka względna, rozmiar, mtime)`` i podkatalogi do odwiedzenia.
+#: Atrybuty pliku, którego treści nie ma na dysku: leży w chmurze (OneDrive, iCloud,
+#: Dropbox i inne usługi „plików na żądanie”) albo w archiwum, a sam odczyt ją pobiera.
+#: FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS, FILE_ATTRIBUTE_RECALL_ON_OPEN, FILE_ATTRIBUTE_OFFLINE.
+ONLINE_ONLY_ATTRIBUTES = 0x00400000 | 0x00040000 | 0x00001000
 
-    Pliki i foldery o nazwach, których spis wersji nie zapisze, trafiają do ``rejected``.
+
+def is_online_only(st: os.stat_result) -> bool:
+    """Czy odczyt pliku pobrałby jego treść z chmury (plik „tylko online”). Poza Windows: nie."""
+    return bool(getattr(st, "st_file_attributes", 0) & ONLINE_ONLY_ATTRIBUTES)
+
+
+#: Punkty ponownej analizy (reparse points) bez treści do skopiowania: gniazdo
+#: komunikacyjne AF_UNIX (np. ``AppData\Local\Dart\perf``), skrót aplikacji ze Sklepu
+#: Windows (App Execution Alias w ``AppData\Local\Microsoft\WindowsApps``) oraz kolejka
+#: FIFO, urządzenie znakowe i blokowe z WSL. ``DirEntry.is_file`` widzi je jak zwykłe pliki,
+#: a odczyt kończy się błędem „Invalid argument” (Errno 22). Kopia i tak by ich nie
+#: odtworzyła: tworzy je na nowo program, do którego należą. Pliki z chmury (OneDrive),
+#: deduplikacja i kompresja WOF mają inne znaczniki i są kopiowane jak dotąd.
+SPECIAL_REPARSE_TAGS = frozenset({
+    0x80000023,  # IO_REPARSE_TAG_AF_UNIX
+    0x8000001B,  # IO_REPARSE_TAG_APPEXECLINK
+    0x80000024,  # IO_REPARSE_TAG_LX_FIFO
+    0x80000025,  # IO_REPARSE_TAG_LX_CHR
+    0x80000026,  # IO_REPARSE_TAG_LX_BLK
+})
+
+
+def is_special_file(st: os.stat_result) -> bool:
+    """Czy to plik specjalny bez treści (gniazdo, skrót aplikacji), którego nie da się odczytać."""
+    return getattr(st, "st_reparse_tag", 0) in SPECIAL_REPARSE_TAGS
+
+
+def _scan_directory(
+    root: Path,
+    rel_dir: str,
+    patterns: list[str],
+    cancel: CancelFn | None,
+    rejected: list[str] | None = None,
+    special: list[str] | None = None,
+) -> tuple[list[tuple[str, int, float, bool]], list[str]]:
+    """Jeden katalog: pliki ``(ścieżka względna, rozmiar, mtime, tylko online)`` i podkatalogi.
+
+    Pliki i foldery o nazwach, których spis wersji nie zapisze, trafiają do ``rejected``,
+    pliki specjalne bez treści (:func:`is_special_file`) do ``special``.
     """
     folder = root / rel_dir if rel_dir else root
     matcher = exclude_matcher(tuple(patterns))
-    files: list[tuple[str, int, float]] = []
+    files: list[tuple[str, int, float, bool]] = []
     subdirs: list[str] = []
     try:
         with os.scandir(long_path(folder)) as entries:
@@ -307,7 +348,11 @@ def _scan_directory(
                     if not entry.is_file(follow_symlinks=False):
                         continue
                     st = entry.stat(follow_symlinks=False)
-                    files.append((rel, st.st_size, st.st_mtime))
+                    if is_special_file(st):
+                        if special is not None:
+                            special.append(rel)
+                        continue
+                    files.append((rel, st.st_size, st.st_mtime, is_online_only(st)))
                 except OSError as exc:
                     log.warning("Pomijam %s: %s", folder / entry.name, exc)
     except PermissionError as exc:
@@ -318,8 +363,13 @@ def _scan_directory(
 
 
 def _walk_source(
-    root: Path, patterns: list[str], cancel: CancelFn | None, workers: int, rejected: list[str] | None = None
-) -> Iterator[tuple[str, int, float]]:
+    root: Path,
+    patterns: list[str],
+    cancel: CancelFn | None,
+    workers: int,
+    rejected: list[str] | None = None,
+    special: list[str] | None = None,
+) -> Iterator[tuple[str, int, float, bool]]:
     """Przechodzi drzewo źródła; przy ``workers > 1`` czyta wiele katalogów naraz.
 
     Tryb wielowątkowy pomaga, gdy czeka się na samo listowanie katalogów
@@ -330,7 +380,7 @@ def _walk_source(
     if workers <= 1:
         pending = [""]
         while pending:
-            files, subdirs = _scan_directory(root, pending.pop(), patterns, cancel, rejected)
+            files, subdirs = _scan_directory(root, pending.pop(), patterns, cancel, rejected, special)
             yield from files
             pending.extend(subdirs)
         return
@@ -344,7 +394,7 @@ def _walk_source(
             if rel is None:
                 return
             try:
-                files, subdirs = _scan_directory(root, rel, patterns, cancel, rejected)
+                files, subdirs = _scan_directory(root, rel, patterns, cancel, rejected, special)
                 results.put((files, subdirs, None))
             except BaseException as exc:  # noqa: BLE001 - przekazujemy do wątku głównego
                 results.put(([], [], exc))
@@ -379,11 +429,18 @@ def scan_sources(
     cancel: CancelFn | None = None,
     workers: int = SCAN_WORKERS,
     rejected: list[str] | None = None,
+    online: set[str] | None = None,
 ) -> dict[str, FileMeta]:
     """Skanuje wszystkie katalogi źródłowe.
 
     ``rejected`` — tu trafiają klucze plików i folderów pominiętych, bo ich nazwy
     zawierają uszkodzony znak (:func:`storable_name`).
+
+    ``online``: tu trafiają klucze plików dostępnych tylko online (:func:`is_online_only`).
+    Są w wyniku jak każdy inny plik: skan czyta tylko listy katalogów, a to niczego nie pobiera.
+
+    Pliki specjalne bez treści (gniazda AF_UNIX, skróty aplikacji, :func:`is_special_file`)
+    nie trafiają do wyniku; dziennik podaje ich liczbę. Nie są błędem kopii.
 
     Klucz wyniku to ``<etykieta źródła>/<ścieżka względna>``. Etykieta jest
     zawsze obecna, dzięki czemu kilka źródeł nie miesza się w celu, a układ
@@ -404,14 +461,22 @@ def scan_sources(
             continue
         count = 0
         skipped: list[str] = []
-        for rel, size, mtime in _walk_source(root.path, patterns, cancel, threads, skipped):
+        special: list[str] = []
+        for rel, size, mtime, cloud in _walk_source(root.path, patterns, cancel, threads, skipped, special):
             result[f"{root.label}/{rel}"] = FileMeta(size=size, mtime=mtime)
+            if cloud and online is not None:
+                online.add(f"{root.label}/{rel}")
             count += 1
             if progress is not None and count % 2000 == 0:
                 progress(root.label, count)
         if rejected is not None:
             rejected.extend(f"{root.label}/{rel}" for rel in sorted(skipped))
         log.info("Źródło %s: %d plików.", root.path, count)
+        if special:
+            log.info(
+                "Źródło %s: pominięto %d plików specjalnych bez treści (gniazda, skróty aplikacji), np. %s.",
+                root.path, len(special), min(special),
+            )
     return dict(sorted(result.items()))
 
 
@@ -689,6 +754,12 @@ class Manifest:
             if entry.stored.startswith(prefix):
                 entry.stored = replacement + entry.stored[len(prefix) :]
                 changed += 1
+        if "/" in new:
+            # Folder wersji przeniesiony w głąb katalogu kopii (do historii lustra) przestaje
+            # być wersją: zostają po nim tylko przepisane ścieżki plików.
+            self.versions = [version for version in self.versions if version != old]
+            self.runs.pop(old, None)
+            return changed
         self.versions = [new if version == old else version for version in self.versions]
         run = self.runs.pop(old, None)
         if run is not None:

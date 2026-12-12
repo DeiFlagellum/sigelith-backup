@@ -554,8 +554,6 @@ TEXTS: dict[str, str] = {
         'La version de la sauvegarde s’appelle désormais {name}.',
     'Wersja, licencja i użyta kryptografia':
         'Version, licence et cryptographie utilisée',
-    'Wersje z datą (zalecane)':
-        'Versions datées (recommandé)',
     'Weryfikacja kopii':
         'Vérification de la sauvegarde',
     'Weryfikacja nie powiodła się: nieprawidłowe hasło lub uszkodzony plik.':
@@ -852,10 +850,6 @@ TEXTS: dict[str, str] = {
         'Langue, thème, exclusions par défaut et informations sur l’environnement.',
     'Katalog docelowy leży wewnątrz źródła — wybierz inny.':
         'Le dossier de destination se trouve dans la source — choisissez-en un autre.',
-    'Każdy przebieg tworzy folder z datą. Pliki niezmienione są podpinane dowiązaniem, więc historia kosztuje tyle, ile realnie się zmieniło.':
-        'Chaque exécution crée un dossier daté. Les fichiers inchangés y sont rattachés par un lien\xa0: l’historique ne coûte donc que ce qui a réellement changé.',
-    'Każdy przebieg utworzy folder z datą. Pierwszy zajmie tyle, ile dane; kolejne — tyle, ile realnie się zmieniło.':
-        'Chaque exécution créera un dossier daté. La première occupera autant d’espace que les données\xa0; les suivantes, seulement ce qui a réellement changé.',
     'Kopia powstanie w: {path}':
         'La sauvegarde sera créée dans\xa0: {path}',
     'Kopia trafi do: {path}':
@@ -904,8 +898,6 @@ TEXTS: dict[str, str] = {
         'Système de fichiers\xa0: {filesystem}, cluster de {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
         'Ce dossier se trouve dans un dossier source — choisissez-en un autre.',
-    'Ten nośnik nie obsługuje twardych dowiązań, więc każda wersja z datą zajmie tyle miejsca co pełna kopia. Przy tym nośniku rozważ „jedną aktualną kopię”.':
-        'Ce support ne prend pas en charge les liens physiques\xa0: chaque version datée occupera donc autant d’espace qu’une copie complète. Avec ce support, envisagez «\xa0une seule copie à jour\xa0».',
     'To dysk systemowy — kopia nie przetrwa jego awarii. Jeśli masz drugi dysk albo pendrive, wybierz jego.':
         'C’est le disque système — la sauvegarde ne survivra pas à sa panne. Si vous avez un second disque ou une clé USB, choisissez plutôt ce support.',
     'To się wydarzy':
@@ -2639,4 +2631,74 @@ TEXTS: dict[str, str] = {
         'Lorsqu’un disque a été perdu ou s’est dégradé, ou lorsqu’une image ISO n’a jamais été gravée — le programme ne le rappellera plus',
     'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
         'Retirer le disque {label} du registre\xa0? Le programme ne rappellera plus ce disque. Cela ne change rien au disque lui-même, si vous l’avez.',
+    'Zapisuję od nowa pliki, których brakuje w kopii: {count}…':
+        'Réécriture des fichiers absents de la sauvegarde\xa0: {count}…',
+    'Pominięte pliki dostępne tylko online (bez pobierania z chmury): {count}.':
+        'Fichiers disponibles uniquement en ligne ignorés (rien n’est téléchargé du cloud)\xa0: {count}.',
+    'Pomijaj pliki dostępne tylko online (OneDrive i inne chmury)':
+        'Ignorer les fichiers disponibles uniquement en ligne (OneDrive et autres clouds)',
+    'Plik „tylko online” leży w chmurze, a na dysku jest sam jego wpis. Odczyt\ntakiego pliku pobiera go z chmury, więc kopia potrafi ściągnąć całe konto.\nZ tą opcją kopia niczego nie pobiera: plik bez zmian zostaje w kopii,\na nowy albo zmieniony jest pomijany i wykazany w wyniku.':
+        'Un fichier «\xa0en ligne uniquement\xa0» se trouve dans le cloud\xa0; le disque ne contient que son entrée. Lire\nun tel fichier le télécharge, une sauvegarde peut donc rapatrier un compte entier.\nAvec cette option, la sauvegarde ne télécharge rien\xa0: un fichier inchangé reste dans la sauvegarde,\nun fichier nouveau ou modifié est ignoré et signalé dans le résultat.',
+    'Aktualne pliki leżą w jednym folderze, a poprzednie wersje zmienionych i skasowanych plików osobno, przez {days} dni. Kolejne kopie trwają tyle, ile jest zmian.':
+        'Les fichiers actuels se trouvent dans un seul dossier, et les versions précédentes des fichiers modifiés ou supprimés sont conservées à part pendant {days} jours. Les sauvegardes suivantes ne durent que le temps des modifications.',
+    'Aktualne pliki leżą zawsze w jednym folderze, tak jak w źródle.\nZanim program nadpisze zmieniony plik, przenosi jego poprzednią wersję\ndo folderu „Sigelith History”. Kolejna kopia trwa tyle, ile jest zmian.':
+        'Les fichiers actuels se trouvent toujours dans un seul dossier, comme dans la source.\nAvant d’écraser un fichier modifié, le programme déplace sa version précédente\ndans le dossier «\xa0Sigelith History\xa0». La sauvegarde suivante ne dure que le temps des modifications.',
+    'Jeden aktualny folder i osobno poprzednie wersje zmienionych plików. Kolejne kopie są najszybsze.':
+        'Un seul dossier à jour et, à part, les versions précédentes des fichiers modifiés. Les sauvegardes suivantes sont les plus rapides.',
+    'Kopia szablonu „{name}” przejdzie z wersji z datą na lustro z historią zmian. Dane nie są kopiowane od nowa:\n\n• pliki najnowszej wersji staną się lustrem w katalogu kopii,\n• starsze foldery z datą trafią do folderu „{folder}” i znikną po {days} dniach,\n• pliki skasowane w źródle będą przechodzić do historii zamiast zostawać w kopii.\n\nDysk z kopią musi być podłączony. Czy kontynuować?':
+        'La sauvegarde du modèle «\xa0{name}\xa0» passera des versions datées au miroir avec historique des modifications. Aucune donnée n’est recopiée\xa0:\n\n• les fichiers de la version la plus récente deviennent le miroir dans le dossier de sauvegarde,\n• les dossiers datés plus anciens vont dans le dossier «\xa0{folder}\xa0» et disparaissent au bout de {days} jours,\n• les fichiers supprimés de la source iront dans l’historique au lieu de rester dans la sauvegarde.\n\nLe disque de sauvegarde doit être connecté. Continuer\xa0?',
+    'Lustro z historią zmian (zalecane)':
+        'Miroir avec historique des modifications (recommandé)',
+    'Lustro z historią zmian: program odtworzy pliki w postaci sprzed wybranej kopii.\nPliki dodane później pominie, a zmienione i skasowane weźmie z historii.':
+        'Miroir avec historique des modifications\xa0: le programme restaure les fichiers tels qu’ils étaient avant la sauvegarde choisie.\nIl ignore les fichiers ajoutés ensuite et reprend dans l’historique ceux qui ont été modifiés ou supprimés.',
+    'Plik skasowany w źródle znika z lustra, ale nie z kopii: przechodzi do historii\ni zostaje w niej przez okres ustawiony wyżej.':
+        'Un fichier supprimé de la source disparaît du miroir, mais pas de la sauvegarde\xa0: il passe dans l’historique\net y reste pendant la durée réglée ci-dessus.',
+    'Pliki pozostałych źródeł trafią do lustra przy najbliższej kopii.':
+        'Les fichiers des autres sources rejoindront le miroir à la prochaine sauvegarde.',
+    'Po tylu dniach poprzednia wersja zmienionego albo skasowanego pliku znika z historii.\n0 = bez końca.':
+        'Au bout de ce nombre de jours, la version précédente d’un fichier modifié ou supprimé disparaît de l’historique.\n0 = sans limite.',
+    'Podpinanie do lustra plików z folderów wersji z datą: {count}…':
+        'Rattachement au miroir des fichiers des dossiers de versions datées\xa0: {count}…',
+    'Program będzie utrzymywał jeden folder zgodny ze źródłem. Poprzednie wersje zmienionych i skasowanych plików zachowa przez {days} dni w folderze „{folder}”.':
+        'Le programme tiendra un seul dossier en phase avec la source. Il conservera les versions précédentes des fichiers modifiés ou supprimés pendant {days} jours dans le dossier «\xa0{folder}\xa0».',
+    'Przenoszenie do historii plików skasowanych w źródle: {count}…':
+        'Déplacement vers l’historique des fichiers supprimés de la source\xa0: {count}…',
+    'Przestawia szablon i jego kopię z wersji z datą na lustro z historią zmian.\nDanych nie kopiuje od nowa.':
+        'Fait passer le modèle et sa sauvegarde des versions datées au miroir avec historique des modifications.\nAucune donnée n’est recopiée.',
+    'Stan kopii:':
+        'État de la sauvegarde\xa0:',
+    'Ten szablon nie używa wersji z datą, więc nie ma czego zmieniać.':
+        'Ce modèle n’utilise pas de versions datées, il n’y a donc rien à changer.',
+    'Układ kopii zmieniony. Źródła przeniesione do lustra: {mirrored}. Foldery z datą przeniesione do historii: {archived}.':
+        'Mode de sauvegarde modifié. Sources déplacées vers le miroir\xa0: {mirrored}. Dossiers datés déplacés vers l’historique\xa0: {archived}.',
+    'Usunięto historię zmian starszą niż {days} dni (foldery: {count}).':
+        'Historique des modifications de plus de {days} jours supprimé (dossiers\xa0: {count}).',
+    'W tym katalogu nie ma spisu treści kopii, więc nie da się odtworzyć stanu sprzed wybranej kopii. Wybierz stan aktualny.':
+        'Ce dossier ne contient pas de table des matières de sauvegarde\xa0; l’état antérieur à la sauvegarde choisie ne peut donc pas être restauré. Choisissez l’état actuel.',
+    'Wersje z datą':
+        'Versions datées',
+    'Zachowuj poprzednie wersje plików przez:':
+        'Conserver les versions précédentes des fichiers pendant\xa0:',
+    'Zmiana układu kopii':
+        'Changement du mode de sauvegarde',
+    'Zmieniam układ kopii na lustro z historią zmian…':
+        'Passage de la sauvegarde au miroir avec historique des modifications…',
+    'Zmień układ na lustro z historią…':
+        'Passer au miroir avec historique…',
+    'aktualny (z ostatniej kopii)':
+        'actuel (dernière sauvegarde)',
+    'bez końca':
+        'sans limite',
+    'lustro (aktualny stan)':
+        'miroir (état actuel)',
+    'lustro z historią zmian':
+        'miroir avec historique des modifications',
+    'poprzednie wersje plików sprzed {when}':
+        'versions précédentes des fichiers (avant {when})',
+    'sprzed kopii z {when}':
+        'avant la sauvegarde du {when}',
+    'zmiana układu kopii':
+        'changement du mode de sauvegarde',
+    'zostaną przeniesione do historii':
+        'ils seront déplacés vers l’historique',
 }

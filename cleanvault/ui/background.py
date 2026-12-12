@@ -223,6 +223,9 @@ class SchedulerService(QObject):
         self.store = store
         self._seen: dict[str, bool] = {}
         self._reminded: dict[str, float] = {}
+        #: Terminy już zapisane w dzienniku. Termin czekający na koniec innej kopii wraca
+        #: co 30 s i bez tego w dobę zapełniał dziennik, wypychając z niego wyniki kopii.
+        self._announced: set[tuple[str, str]] = set()
         #: „na bieżąco”: zgłoszone zmiany i decyzja, kiedy dograć; obserwator folderów
         self.live_tracker = live.ChangeTracker()
         self.live_watcher = live.LiveWatcher(self.live_tracker)
@@ -276,8 +279,10 @@ class SchedulerService(QObject):
                 self._seen[template.id] = scheduler.destination_available(template.destination)
         found += self._live_due(templates, moment, {item.template_id for item in found})
         for item in found:
-            log.info("Termin kopii: %s (%s)", item.template_id, item.reason)
+            if (item.template_id, item.reason) not in self._announced:
+                log.info("Termin kopii: %s (%s)", item.template_id, item.reason)
             self.due.emit(item.template_id, item.reason)
+        self._announced = {(item.template_id, item.reason) for item in found}
         for template in scheduler.overdue_templates(templates, moment):
             # jedno przypomnienie na dobę — nie przy każdym tyknięciu zegara
             if moment - self._reminded.get(template.id, 0.0) > 86400:

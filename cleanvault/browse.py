@@ -17,11 +17,12 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import beat, chunks, crypto
+from . import history as change_history
 from .crypto import ENCRYPTED_SUFFIX, PasswordKeyring
 from .engine import _VERSION_NAME, inspect_destination
 from .evidence import EVIDENCE_DIR
 from .i18n import tr
-from .paths import CAPSULES_DIR, DISCS_DIR, long_path
+from .paths import CAPSULES_DIR, DISCS_DIR, HISTORY_DIR, long_path
 from .rescue import RESCUE_FILES
 from .snapshot import Manifest
 
@@ -55,16 +56,35 @@ class Item:
 
 
 def versions(root: str | os.PathLike[str]) -> list[Version]:
-    """Wersje w katalogu kopii, najnowsze najpierw; kopia lustrzana na końcu."""
+    """Wersje w katalogu kopii, najnowsze najpierw; kopia lustrzana na końcu.
+
+    Lustro z historią zmian jest odwrotnie: lustro to stan najnowszy, więc stoi pierwsze,
+    a po nim foldery historii od najświeższego. Folder historii pokazuje pliki w postaci
+    sprzed przebiegu, który je zmienił.
+    """
     info = inspect_destination(root)
-    result = [
+    dated = [
         Version(run.name, beat.describe(run.name), run.complete if run.known else None) for run in info.runs
     ]
     base = Path(root)
+    mirror = info.mirror
+    past = [
+        Version(
+            f"{HISTORY_DIR}/{name}",
+            beat.describe(name) if change_history.is_snapshot(root, name)
+            else tr("poprzednie wersje plików sprzed {when}").format(when=beat.describe(name)),
+            None,
+        )
+        for name in reversed(change_history.folders(root))
+    ]
+    with_history = bool(past) or (mirror is not None and mirror.structure == "history")
+    current = []
     if _mirror_folders(base):
-        mirror = info.mirror
-        result.append(Version("", tr("kopia lustrzana"), mirror.complete if mirror else None))
-    return result
+        label = tr("lustro (aktualny stan)") if with_history else tr("kopia lustrzana")
+        current = [Version("", label, mirror.complete if mirror else None)]
+    if with_history:
+        return [*current, *past, *dated]
+    return [*dated, *current]
 
 
 def _is_program_file(name: str) -> bool:
@@ -77,7 +97,8 @@ def _mirror_folders(root: Path) -> list[str]:
             return [
                 e.name for e in entries
                 if e.is_dir() and not _VERSION_NAME.match(e.name) and not _is_program_file(e.name)
-                and e.name not in (EVIDENCE_DIR, CAPSULES_DIR, DISCS_DIR)  # dowody, kapsuły, rejestr płyt
+                # dowody, kapsuły, rejestr płyt, historia zmian
+                and e.name not in (EVIDENCE_DIR, CAPSULES_DIR, DISCS_DIR, HISTORY_DIR)
             ]
     except OSError:
         return []
@@ -106,8 +127,11 @@ def list_folder(root: str | os.PathLike[str], version: str, rel: str = "") -> li
         if _is_program_file(entry.name) or entry.name.endswith((".part", ".tmp")):
             continue
         if at_top and not version and (_VERSION_NAME.match(entry.name)
-                                       or entry.name in (EVIDENCE_DIR, CAPSULES_DIR, DISCS_DIR)):
-            continue  # w kopii lustrzanej katalogi wersji, dowody, kapsuły i rejestr płyt to nie są dane
+                                       or entry.name in (EVIDENCE_DIR, CAPSULES_DIR, DISCS_DIR, HISTORY_DIR)):
+            # w kopii lustrzanej katalogi wersji, dowody, kapsuły, rejestr płyt i historia to nie są dane
+            continue
+        if at_top and version.startswith(HISTORY_DIR + "/") and entry.name.endswith(change_history.CHANGES_SUFFIX):
+            continue  # opis zmian przebiegu
         key = f"{rel}/{entry.name}" if rel else entry.name
         path = Path(folder) / entry.name
         try:

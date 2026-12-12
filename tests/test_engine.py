@@ -60,6 +60,21 @@ def run(config) -> tuple[engine.BackupPlan, engine.OperationResult]:
     return plan, result
 
 
+@pytest.mark.parametrize("structure", ["mirror", "dated", "history"])
+def test_af_unix_socket_in_source_is_not_an_error(tree, tmp_path, af_unix_socket, structure):
+    """Regresja (11.12.2026): 1648 gniazd w ``AppData\\Local\\Dart\\perf`` dawało co dzień
+    „Zakończono z błędami” w kopii profilu, bo odczyt gniazda kończy się Errno 22."""
+    af_unix_socket(tree / "pod", "10028")
+    dst = tmp_path / "kopia"
+
+    _plan, result = run(make_config(tree, dst, structure=structure))
+
+    assert result.ok, result.errors
+    assert not result.errors
+    assert result.files_done == 3
+    assert not any(key.endswith("10028") for key in Manifest.load(dst).entries)
+
+
 # --------------------------------------------------------- regresja z 1.x
 
 
@@ -1074,3 +1089,310 @@ def test_catchup_can_be_switched_off(tree, tmp_path):
     dst = tmp_path / "kopia"
     _, result = run(make_config(tree, dst, catchup_passes=0))
     assert result.ok and result.files_done == 3
+
+
+# ------------------------------------- mniej pytań do nośnika z kopią (3.2)
+
+
+def _count_questions(monkeypatch) -> list[str]:
+    """Liczy pytania do nośnika z kopią o pojedynczy plik: „czy leży w kopii” i „czy jest w tej wersji”."""
+    asked: list[str] = []
+    real_exists, real_adoptable = engine._stored_exists, engine._adoptable
+
+    def exists(destination, entry):
+        asked.append("kopia")
+        return real_exists(destination, entry)
+
+    def adoptable(*args, **kwargs):
+        asked.append("wersja")
+        return real_adoptable(*args, **kwargs)
+
+    monkeypatch.setattr(engine, "_stored_exists", exists)
+    monkeypatch.setattr(engine, "_adoptable", adoptable)
+    return asked
+
+
+def test_a_new_dated_version_costs_one_link_per_unchanged_file(tree, tmp_path, monkeypatch):
+    """Kolejna wersja z datą przy niezmienionym źródle: nośnik dostaje samo dowiązanie.
+
+    Do 3.1.2 każdy niezmieniony plik kosztował nośnik z kopią cztery operacje: pytanie,
+    czy leży w kopii, pytanie przed dowiązaniem, dowiązanie i pytanie w przebiegu
+    uzupełniającym. Przy dwóch milionach plików i dysku talerzowym to były godziny.
+    """
+    dst = tmp_path / "kopia"
+    config = make_config(tree, dst, structure="dated", catchup_passes=1)
+    stamps = iter(["2026-01-01_@416", "2026-01-02_@416"])
+    monkeypatch.setattr(engine.beat, "stamp", lambda *a: next(stamps))
+    run(config)
+
+    asked = _count_questions(monkeypatch)
+    plan, result = run(config)
+
+    assert result.ok and not plan.to_copy and len(plan.unchanged) == 3
+    assert asked == []
+    old, new = dst / "2026-01-01_@416" / "zrodlo", dst / "2026-01-02_@416" / "zrodlo"
+    for name in ("a.txt", "b.bin", "pod/c.txt"):
+        assert os.path.samefile(old / name, new / name)
+    assert Manifest.load(dst).runs["2026-01-02_@416"].complete
+
+
+def test_a_mirror_asks_the_copy_once_not_again_in_the_catchup_pass(tree, tmp_path, monkeypatch):
+    """Lustro nie ma dowiązań, więc o plik w kopii pyta plan. Przebieg uzupełniający już nie."""
+    dst = tmp_path / "kopia"
+    config = make_config(tree, dst, catchup_passes=1)
+    run(config)
+
+    asked = _count_questions(monkeypatch)
+    plan, result = run(config)
+
+    assert result.ok and not plan.to_copy
+    assert asked == ["kopia"] * 3
+
+
+def test_a_first_copy_is_not_looked_up_again_in_the_catchup_pass(tree, tmp_path, monkeypatch):
+    """Pliki zapisane przed chwilą przebieg uzupełniający zna ze spisu, nie z nośnika."""
+    dst = tmp_path / "kopia"
+    asked = _count_questions(monkeypatch)
+
+    _, result = run(make_config(tree, dst, structure="dated", catchup_passes=1))
+
+    assert result.ok and result.files_done == 3
+    assert asked == []
+
+
+@pytest.mark.parametrize("hardlinks", [True, False], ids=["dowiazania", "bez-dowiazan"])
+def test_a_file_gone_from_the_copy_is_written_again_into_the_new_version(tree, tmp_path, monkeypatch, hardlinks):
+    """Plan nie pyta już nośnika o plik ze starszej wersji: brak wychodzi przy dowiązaniu.
+
+    Plik skasowany z kopii (ręcznie, przez naprawę dysku) musi mimo to wrócić do niej przy
+    najbliższym przebiegu, tak jak wracał, gdy plan pytał nośnik o każdy plik.
+    """
+    dst = tmp_path / "kopia"
+    config = make_config(tree, dst, structure="dated", catchup_passes=1)
+    stamps = iter(["2026-01-01_@416", "2026-01-02_@416"])
+    monkeypatch.setattr(engine.beat, "stamp", lambda *a: next(stamps))
+    run(config)
+    (dst / "2026-01-01_@416" / "zrodlo" / "a.txt").unlink()
+    if not hardlinks:
+        def no_links(*_args, **_kwargs):
+            raise OSError("system plików nie wspiera twardych dowiązań")
+
+        monkeypatch.setattr(engine.os, "link", no_links)
+
+    _, result = run(config)
+
+    assert result.ok, result.errors
+    assert result.files_done == 1
+    new = dst / "2026-01-02_@416" / "zrodlo"
+    assert (new / "a.txt").read_text(encoding="utf-8") == "alfa"
+    assert (new / "b.bin").read_bytes() == (tree / "b.bin").read_bytes()
+    manifest = Manifest.load(dst)
+    assert manifest.entries["zrodlo/a.txt"].stored == "2026-01-02_@416/zrodlo/a.txt"
+    assert manifest.runs["2026-01-02_@416"].complete
+    for entry in manifest.entries.values():
+        assert (dst / entry.stored).exists(), f"brak pliku {entry.stored} wskazywanego przez spis"
+
+
+def test_a_whole_version_gone_from_the_copy_is_planned_as_a_fresh_copy(tree, tmp_path, monkeypatch):
+    """Skasowany cały folder starszej wersji: plan z góry pokazuje, że wszystko trzeba zapisać od nowa."""
+    import shutil
+
+    dst = tmp_path / "kopia"
+    config = make_config(tree, dst, structure="dated", catchup_passes=1)
+    stamps = iter(["2026-01-01_@416", "2026-01-02_@416"])
+    monkeypatch.setattr(engine.beat, "stamp", lambda *a: next(stamps))
+    run(config)
+    shutil.rmtree(dst / "2026-01-01_@416")
+
+    plan, result = run(config)
+
+    assert sorted(item.reason for item in plan.to_copy) == ["brak w kopii"] * 3
+    assert plan.total_bytes == sum(p.stat().st_size for p in tree.rglob("*") if p.is_file())
+    assert result.ok and result.files_done == 3
+    assert Manifest.load(dst).runs["2026-01-02_@416"].complete
+
+
+def test_a_file_gone_from_the_copy_and_unreadable_leaves_no_entry_behind(tree, tmp_path, monkeypatch):
+    """Spis nie może wskazywać pliku, którego nie ma w kopii i którego nie udało się zapisać od nowa."""
+    dst = tmp_path / "kopia"
+    config = make_config(tree, dst, structure="dated", catchup_passes=0)
+    stamps = iter(["2026-01-01_@416", "2026-01-02_@416"])
+    monkeypatch.setattr(engine.beat, "stamp", lambda *a: next(stamps))
+    run(config)
+    (dst / "2026-01-01_@416" / "zrodlo" / "a.txt").unlink()
+    real_write = engine._write_stored
+
+    def unreadable(src, target, reporter):
+        if Path(src).name == "a.txt":
+            raise OSError("nie da się odczytać")
+        return real_write(src, target, reporter)
+
+    monkeypatch.setattr(engine, "_write_stored", unreadable)
+    _, result = run(config)
+
+    assert not result.ok
+    assert [error.partition(":")[0] for error in result.errors] == ["zrodlo/a.txt"]
+    manifest = Manifest.load(dst)
+    assert "zrodlo/a.txt" not in manifest.entries
+    assert not manifest.runs["2026-01-02_@416"].complete
+    for entry in manifest.entries.values():
+        assert (dst / entry.stored).exists(), f"brak pliku {entry.stored} wskazywanego przez spis"
+
+
+def test_linking_replaces_a_stray_file_and_keeps_a_matching_one(tmp_path):
+    """Dowiązanie idzie pierwsze; dopiero gdy pod nową nazwą coś leży, rozstrzyga porównanie."""
+    dst = tmp_path / "kopia"
+    old = dst / "v1" / "zrodlo"
+    new = dst / "v2" / "zrodlo"
+    old.mkdir(parents=True)
+    new.mkdir(parents=True)
+    config = make_config(tmp_path, dst, structure="dated")
+    entries = {}
+    for name in ("obcy.txt", "zgodny.txt"):
+        (old / name).write_text("treść z kopii", encoding="utf-8")
+        st = (old / name).stat()
+        entries[name] = engine.ManifestEntry(st.st_size, st.st_mtime, "", f"v1/zrodlo/{name}", st.st_size)
+    (new / "obcy.txt").write_text("pozostałość po przerwanym zapisie", encoding="utf-8")
+    (new / "zgodny.txt").write_text("treść z kopii", encoding="utf-8")
+    os.utime(new / "zgodny.txt", (entries["zgodny.txt"].mtime, entries["zgodny.txt"].mtime))
+
+    for name, entry in entries.items():
+        linked = engine._link_into_version(dst, f"zrodlo/{name}", entry, "v2/", config, Reporter())
+        assert linked.stored == f"v2/zrodlo/{name}"
+
+    assert os.path.samefile(old / "obcy.txt", new / "obcy.txt")
+    assert not os.path.samefile(old / "zgodny.txt", new / "zgodny.txt")
+    assert (new / "zgodny.txt").read_text(encoding="utf-8") == "treść z kopii"
+
+
+def test_linking_reports_a_file_gone_from_the_copy(tmp_path):
+    dst = tmp_path / "kopia"
+    (dst / "v1" / "zrodlo").mkdir(parents=True)
+    config = make_config(tmp_path, dst, structure="dated")
+    entry = engine.ManifestEntry(5, time.time(), "", "v1/zrodlo/a.txt", 5)
+
+    with pytest.raises(engine.StoredMissing):
+        engine._link_into_version(dst, "zrodlo/a.txt", entry, "v2/", config, Reporter())
+
+
+# --------------------------------------- pliki dostępne tylko online (3.2)
+
+windows_only = pytest.mark.skipif(sys.platform != "win32", reason="atrybuty plików „na żądanie” są tylko w Windows")
+
+
+def make_online_only(path: Path) -> None:
+    """Nadaje plikowi atrybut „offline”: Windows zgłasza tak plik, którego treści nie ma na dysku.
+
+    Prawdziwy plik z chmury ma zwykle FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS, którego program
+    nie może nadać sam; FILE_ATTRIBUTE_OFFLINE da się ustawić i skaner traktuje go tak samo.
+    """
+    import ctypes
+
+    assert ctypes.windll.kernel32.SetFileAttributesW(str(path), 0x1000)
+
+
+def _reads(monkeypatch) -> list[str]:
+    """Nazwy plików źródłowych, których treść przebieg przeczytał (zapis albo suma kontrolna)."""
+    read: list[str] = []
+    real_write, real_hash = engine._write_stored, engine.hash_file
+
+    def write(src, target, reporter):
+        read.append(Path(src).name)
+        return real_write(src, target, reporter)
+
+    def digest(path, cancel=None):
+        read.append(Path(path).name)
+        return real_hash(path, cancel=cancel)
+
+    monkeypatch.setattr(engine, "_write_stored", write)
+    monkeypatch.setattr(engine, "hash_file", digest)
+    return read
+
+
+@windows_only
+@pytest.mark.parametrize("structure", ["mirror", "dated"])
+def test_a_new_online_only_file_is_not_read_and_is_reported(tree, tmp_path, monkeypatch, structure):
+    dst = tmp_path / "kopia"
+    make_online_only(tree / "b.bin")
+    read = _reads(monkeypatch)
+
+    plan, result = run(make_config(tree, dst, structure=structure, skip_online=True, catchup_passes=1))
+
+    assert result.ok, result.errors
+    assert "b.bin" not in read
+    assert plan.online_skipped == ["zrodlo/b.bin"]
+    assert result.files_done == 2
+    assert "zrodlo/b.bin" not in Manifest.load(dst).entries
+    note = engine.online_note(1)
+    assert note in result.notes and note in plan.warnings
+    assert result.notes.count(note) == 1, "przebieg uzupełniający nie powtarza uwagi"
+
+
+@windows_only
+def test_an_unchanged_online_only_file_stays_in_the_new_version_unread(tree, tmp_path, monkeypatch):
+    """Plik skopiowany, zanim trafił do chmury, zostaje w kopii: dowiązanie nie czyta źródła."""
+    dst = tmp_path / "kopia"
+    stamps = iter(["2026-01-01_@416", "2026-01-02_@416"])
+    monkeypatch.setattr(engine.beat, "stamp", lambda *a: next(stamps))
+    config = make_config(tree, dst, structure="dated", skip_online=True, thorough=True)
+    content = (tree / "b.bin").read_bytes()
+    run(config)
+    make_online_only(tree / "b.bin")
+    read = _reads(monkeypatch)
+
+    plan, result = run(config)
+
+    assert result.ok and "b.bin" not in read
+    assert plan.online_skipped == [] and not result.notes
+    assert (dst / "2026-01-02_@416" / "zrodlo" / "b.bin").read_bytes() == content
+
+
+@windows_only
+def test_a_changed_online_only_file_keeps_its_older_copy(tree, tmp_path, monkeypatch):
+    dst = tmp_path / "kopia"
+    config = make_config(tree, dst, skip_online=True)
+    content = (tree / "b.bin").read_bytes()
+    run(config)
+    (tree / "b.bin").write_bytes(b"nowa tresc w chmurze")
+    make_online_only(tree / "b.bin")
+    read = _reads(monkeypatch)
+
+    plan, result = run(config)
+
+    assert result.ok and "b.bin" not in read
+    assert plan.online_skipped == ["zrodlo/b.bin"]
+    assert (dst / "zrodlo" / "b.bin").read_bytes() == content
+    assert Manifest.load(dst).entries["zrodlo/b.bin"].size == len(content)
+
+
+@windows_only
+def test_an_online_only_file_gone_from_the_copy_is_not_downloaded_to_restore_it(tree, tmp_path, monkeypatch):
+    dst = tmp_path / "kopia"
+    stamps = iter(["2026-01-01_@416", "2026-01-02_@416"])
+    monkeypatch.setattr(engine.beat, "stamp", lambda *a: next(stamps))
+    config = make_config(tree, dst, structure="dated", skip_online=True, catchup_passes=0)
+    run(config)
+    make_online_only(tree / "b.bin")
+    (dst / "2026-01-01_@416" / "zrodlo" / "b.bin").unlink()
+    read = _reads(monkeypatch)
+
+    plan, result = run(config)
+
+    assert result.ok and "b.bin" not in read
+    assert plan.online_skipped == ["zrodlo/b.bin"]
+    manifest = Manifest.load(dst)
+    assert "zrodlo/b.bin" not in manifest.entries
+    for entry in manifest.entries.values():
+        assert (dst / entry.stored).exists()
+
+
+@windows_only
+def test_without_the_option_online_only_files_are_copied_as_before(tree, tmp_path):
+    dst = tmp_path / "kopia"
+    make_online_only(tree / "b.bin")
+
+    plan, result = run(make_config(tree, dst))
+
+    assert result.ok and result.files_done == 3
+    assert plan.online_skipped == [] and not plan.online
+    assert (dst / "zrodlo" / "b.bin").read_bytes() == (tree / "b.bin").read_bytes()

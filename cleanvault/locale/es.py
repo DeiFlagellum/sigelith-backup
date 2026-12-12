@@ -554,8 +554,6 @@ TEXTS: dict[str, str] = {
         'La versión de la copia se llama ahora {name}.',
     'Wersja, licencja i użyta kryptografia':
         'Versión, licencia y criptografía utilizada',
-    'Wersje z datą (zalecane)':
-        'Versiones fechadas (recomendado)',
     'Weryfikacja kopii':
         'Comprobación de la copia',
     'Weryfikacja nie powiodła się: nieprawidłowe hasło lub uszkodzony plik.':
@@ -852,10 +850,6 @@ TEXTS: dict[str, str] = {
         'Idioma, tema, exclusiones predeterminadas e información del entorno.',
     'Katalog docelowy leży wewnątrz źródła — wybierz inny.':
         'La carpeta de destino está dentro del origen: elige otra.',
-    'Każdy przebieg tworzy folder z datą. Pliki niezmienione są podpinane dowiązaniem, więc historia kosztuje tyle, ile realnie się zmieniło.':
-        'Cada ejecución crea una carpeta fechada. Los archivos sin cambios se enlazan, así que el historial solo ocupa lo que realmente ha cambiado.',
-    'Każdy przebieg utworzy folder z datą. Pierwszy zajmie tyle, ile dane; kolejne — tyle, ile realnie się zmieniło.':
-        'Cada ejecución creará una carpeta fechada. La primera ocupará lo mismo que los datos; las siguientes, solo lo que realmente haya cambiado.',
     'Kopia powstanie w: {path}':
         'La copia se creará en: {path}',
     'Kopia trafi do: {path}':
@@ -904,8 +898,6 @@ TEXTS: dict[str, str] = {
         'Sistema de archivos: {filesystem}, clúster {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
         'Esta carpeta está dentro de una carpeta de origen: elige otra.',
-    'Ten nośnik nie obsługuje twardych dowiązań, więc każda wersja z datą zajmie tyle miejsca co pełna kopia. Przy tym nośniku rozważ „jedną aktualną kopię”.':
-        'Esta unidad no admite vínculos físicos, así que cada versión fechada ocupará tanto como una copia completa. Con esta unidad, considera «Una sola copia actualizada».',
     'To dysk systemowy — kopia nie przetrwa jego awarii. Jeśli masz drugi dysk albo pendrive, wybierz jego.':
         'Es el disco del sistema: si se avería, la copia se perderá con él. Si tienes otro disco o una memoria USB, elígelo.',
     'To się wydarzy':
@@ -2639,4 +2631,74 @@ TEXTS: dict[str, str] = {
         'Cuando un disco se ha perdido o se ha estropeado, o cuando una imagen ISO nunca se llegó a grabar — el programa dejará de recordártelo',
     'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
         '¿Quitar el disco {label} del registro? El programa dejará de recordarte ese disco. Al disco en sí, si lo tienes, no le pasa nada.',
+    'Zapisuję od nowa pliki, których brakuje w kopii: {count}…':
+        'Guardando de nuevo los archivos que faltan en la copia: {count}…',
+    'Pominięte pliki dostępne tylko online (bez pobierania z chmury): {count}.':
+        'Archivos solo en línea omitidos (sin descargar nada de la nube): {count}.',
+    'Pomijaj pliki dostępne tylko online (OneDrive i inne chmury)':
+        'Omitir archivos disponibles solo en línea (OneDrive y otras nubes)',
+    'Plik „tylko online” leży w chmurze, a na dysku jest sam jego wpis. Odczyt\ntakiego pliku pobiera go z chmury, więc kopia potrafi ściągnąć całe konto.\nZ tą opcją kopia niczego nie pobiera: plik bez zmian zostaje w kopii,\na nowy albo zmieniony jest pomijany i wykazany w wyniku.':
+        'Un archivo «solo en línea» está en la nube y en el disco solo hay su entrada. Leer\nun archivo así lo descarga, por lo que una copia puede bajar una cuenta entera.\nCon esta opción la copia no descarga nada: un archivo sin cambios se queda en la copia,\ny uno nuevo o modificado se omite y aparece en el resultado.',
+    'Aktualne pliki leżą w jednym folderze, a poprzednie wersje zmienionych i skasowanych plików osobno, przez {days} dni. Kolejne kopie trwają tyle, ile jest zmian.':
+        'Los archivos actuales están en una sola carpeta y las versiones anteriores de los archivos modificados y borrados aparte, durante {days} días. Las copias siguientes duran lo que tarden los cambios.',
+    'Aktualne pliki leżą zawsze w jednym folderze, tak jak w źródle.\nZanim program nadpisze zmieniony plik, przenosi jego poprzednią wersję\ndo folderu „Sigelith History”. Kolejna kopia trwa tyle, ile jest zmian.':
+        'Los archivos actuales están siempre en una sola carpeta, igual que en el origen.\nAntes de sobrescribir un archivo modificado, el programa mueve su versión anterior\na la carpeta «Sigelith History». La copia siguiente dura lo que tarden los cambios.',
+    'Jeden aktualny folder i osobno poprzednie wersje zmienionych plików. Kolejne kopie są najszybsze.':
+        'Una sola carpeta actualizada y, aparte, las versiones anteriores de los archivos modificados. Las copias siguientes son las más rápidas.',
+    'Kopia szablonu „{name}” przejdzie z wersji z datą na lustro z historią zmian. Dane nie są kopiowane od nowa:\n\n• pliki najnowszej wersji staną się lustrem w katalogu kopii,\n• starsze foldery z datą trafią do folderu „{folder}” i znikną po {days} dniach,\n• pliki skasowane w źródle będą przechodzić do historii zamiast zostawać w kopii.\n\nDysk z kopią musi być podłączony. Czy kontynuować?':
+        'La copia de la plantilla «{name}» pasará de versiones fechadas a espejo con historial de cambios. Los datos no se copian de nuevo:\n\n• los archivos de la versión más reciente pasan a ser el espejo en la carpeta de la copia,\n• las carpetas fechadas más antiguas van a la carpeta «{folder}» y desaparecen a los {days} días,\n• los archivos borrados en el origen pasarán al historial en lugar de quedarse en la copia.\n\nEl disco de la copia tiene que estar conectado. ¿Continuar?',
+    'Lustro z historią zmian (zalecane)':
+        'Espejo con historial de cambios (recomendado)',
+    'Lustro z historią zmian: program odtworzy pliki w postaci sprzed wybranej kopii.\nPliki dodane później pominie, a zmienione i skasowane weźmie z historii.':
+        'Espejo con historial de cambios: el programa restaura los archivos tal como estaban antes de la copia elegida.\nOmite los archivos añadidos después y toma del historial los modificados y los borrados.',
+    'Plik skasowany w źródle znika z lustra, ale nie z kopii: przechodzi do historii\ni zostaje w niej przez okres ustawiony wyżej.':
+        'Un archivo borrado en el origen desaparece del espejo, pero no de la copia: pasa al historial\ny se queda allí durante el periodo indicado arriba.',
+    'Pliki pozostałych źródeł trafią do lustra przy najbliższej kopii.':
+        'Los archivos de los demás orígenes llegarán al espejo en la próxima copia.',
+    'Po tylu dniach poprzednia wersja zmienionego albo skasowanego pliku znika z historii.\n0 = bez końca.':
+        'Pasados estos días, la versión anterior de un archivo modificado o borrado desaparece del historial.\n0 = sin límite.',
+    'Podpinanie do lustra plików z folderów wersji z datą: {count}…':
+        'Enlazando al espejo los archivos de las carpetas de versiones fechadas: {count}…',
+    'Program będzie utrzymywał jeden folder zgodny ze źródłem. Poprzednie wersje zmienionych i skasowanych plików zachowa przez {days} dni w folderze „{folder}”.':
+        'El programa mantendrá una sola carpeta igual que el origen. Guardará las versiones anteriores de los archivos modificados y borrados durante {days} días en la carpeta «{folder}».',
+    'Przenoszenie do historii plików skasowanych w źródle: {count}…':
+        'Moviendo al historial los archivos borrados en el origen: {count}…',
+    'Przestawia szablon i jego kopię z wersji z datą na lustro z historią zmian.\nDanych nie kopiuje od nowa.':
+        'Cambia la plantilla y su copia de versiones fechadas a espejo con historial de cambios.\nNo vuelve a copiar los datos.',
+    'Stan kopii:':
+        'Estado de la copia:',
+    'Ten szablon nie używa wersji z datą, więc nie ma czego zmieniać.':
+        'Esta plantilla no usa versiones fechadas, así que no hay nada que cambiar.',
+    'Układ kopii zmieniony. Źródła przeniesione do lustra: {mirrored}. Foldery z datą przeniesione do historii: {archived}.':
+        'Disposición de la copia cambiada. Orígenes movidos al espejo: {mirrored}. Carpetas fechadas movidas al historial: {archived}.',
+    'Usunięto historię zmian starszą niż {days} dni (foldery: {count}).':
+        'Se eliminó el historial de cambios con más de {days} días (carpetas: {count}).',
+    'W tym katalogu nie ma spisu treści kopii, więc nie da się odtworzyć stanu sprzed wybranej kopii. Wybierz stan aktualny.':
+        'Esta carpeta no tiene índice de la copia, así que no se puede restaurar el estado anterior a la copia elegida. Elige el estado actual.',
+    'Wersje z datą':
+        'Versiones fechadas',
+    'Zachowuj poprzednie wersje plików przez:':
+        'Conservar las versiones anteriores de los archivos durante:',
+    'Zmiana układu kopii':
+        'Cambio de disposición de la copia',
+    'Zmieniam układ kopii na lustro z historią zmian…':
+        'Cambiando la disposición de la copia a espejo con historial de cambios…',
+    'Zmień układ na lustro z historią…':
+        'Cambiar a espejo con historial…',
+    'aktualny (z ostatniej kopii)':
+        'actual (de la última copia)',
+    'bez końca':
+        'sin límite',
+    'lustro (aktualny stan)':
+        'espejo (estado actual)',
+    'lustro z historią zmian':
+        'espejo con historial de cambios',
+    'poprzednie wersje plików sprzed {when}':
+        'versiones anteriores de los archivos (antes de {when})',
+    'sprzed kopii z {when}':
+        'antes de la copia de {when}',
+    'zmiana układu kopii':
+        'cambio de disposición de la copia',
+    'zostaną przeniesione do historii':
+        'se moverán al historial',
 }

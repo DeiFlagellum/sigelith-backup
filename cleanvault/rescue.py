@@ -21,10 +21,10 @@ from collections.abc import Mapping, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
-from . import beat
+from . import beat, history
 from .evidence import EVIDENCE_DIR
 from .log import get_logger
-from .paths import CAPSULES_DIR, DISCS_DIR, long_path, resource_path
+from .paths import CAPSULES_DIR, DISCS_DIR, HISTORY_DIR, long_path, resource_path
 from .snapshot import VersionState
 
 log = get_logger("rescue")
@@ -53,8 +53,10 @@ def write_rescue_files(
     capsules = Path(long_path(root / CAPSULES_DIR)).is_dir()
     discs = Path(long_path(root / DISCS_DIR)).is_dir()
     try:
+        past = history.folders(root)
         text = note_text(versions, encrypted, now, chunked=chunked, evidence=evidence, capsules=capsules,
-                         discs=discs)
+                         discs=discs, past=bool(past),
+                         snapshots=any(history.is_snapshot(root, name) for name in past))
         _write_atomic(root / NOTE_NAME, text.encode("utf-8-sig"))
         script = resource_path("assets", "recovery", SCRIPT_NAME).read_bytes()
         target = root / SCRIPT_NAME
@@ -81,12 +83,19 @@ def note_text(
     evidence: bool = False,
     capsules: bool = False,
     discs: bool = False,
+    past: bool = False,
+    snapshots: bool = False,
 ) -> str:
-    """Treść notatki: układ katalogu, sposób odzyskania i stan każdej wersji."""
+    """Treść notatki: układ katalogu, sposób odzyskania i stan każdej wersji.
+
+    ``past``: w katalogu jest folder historii zmian (lustro z historią). ``snapshots``: część
+    jego folderów to dawne wersje z datą, czyli pełne obrazy kopii.
+    """
     moment = time.time() if now is None else now
     updated = time.strftime("%Y-%m-%d %H:%M", time.localtime(moment))
     dated = sorted((name for name in versions if name), reverse=True)
     mirror = "" in versions
+    with_history = past or (mirror and versions[""].structure == "history")
     table = _version_table(versions, dated)
 
     polish = [
@@ -115,10 +124,30 @@ def note_text(
             "   • W każdym folderze z datą jest podfolder dla każdego źródła kopii",
             "     (np. „Dokumenty”), a w nim pliki w tym samym układzie co na dysku.",
         ]
-    if mirror:
+    if mirror and not with_history:
         polish += [
             "   • Kopia lustrzana: podfoldery źródeł leżą wprost w tym katalogu i zawsze",
             "     odpowiadają stanowi z ostatniego przebiegu — bez historii wersji.",
+        ]
+    if with_history:
+        polish += [
+            "   • Lustro z historią zmian: podfoldery źródeł (np. „Dokumenty”) leżą wprost",
+            "     w tym katalogu. To są AKTUALNE pliki, w stanie z ostatniego przebiegu.",
+            f"   • Folder „{HISTORY_DIR}” trzyma POPRZEDNIE wersje plików. Przebieg, który",
+            "     coś zmienił, ma w nim folder z datą, np. 2026-09-27_@512 (data UTC,",
+            "     a „@512” to godzina w BeatTime: 1000 beatów po 86,4 s od północy UTC).",
+            "     W tym folderze leżą pliki w postaci SPRZED tego przebiegu: te, które",
+            "     przebieg zastąpił nowszą wersją, i te, które skasowano w źródle.",
+            "     Szukasz pliku sprzed pomyłki? Weź go z najstarszego folderu o dacie",
+            "     nie wcześniejszej niż chwila, do której chcesz wrócić.",
+            "   • Plik „NAZWA ŹRÓDŁA.changes.jsonl” w folderze przebiegu to zwykły tekst:",
+            "     lista plików zmienionych, skasowanych i dodanych w tym przebiegu.",
+            "   • Stare foldery historii program usuwa po czasie ustawionym w szablonie.",
+        ]
+    if snapshots:
+        polish += [
+            f"   • Folder w „{HISTORY_DIR}” z plikiem „{history.SNAPSHOT_MARK}”",
+            "     to dawna wersja z datą: PEŁNY obraz kopii z tamtego dnia, a nie same zmiany.",
         ]
     if chunked:
         polish += [
@@ -154,6 +183,12 @@ def note_text(
         "2. JAK ODZYSKAĆ",
         "",
         *_how_to_polish(encrypted, chunked),
+        *([
+            "",
+            "   Lustro z historią zmian: zamiast „folderu z datą” weź podfolder źródła",
+            "   z tego katalogu (aktualne pliki) albo folder przebiegu z historii",
+            f"   (poprzednie wersje), np. „{HISTORY_DIR}\\2026-09-27_@512”.",
+        ] if with_history else []),
         "",
         "3. WERSJE W TYM KATALOGU",
         "",
@@ -189,10 +224,31 @@ def note_text(
             "   • Inside every dated folder there is a subfolder for each backed-up",
             "     source (e.g. “Documents”), laid out just as on the original disk.",
         ]
-    if mirror:
+    if mirror and not with_history:
         english += [
             "   • Mirror copy: the source subfolders sit directly in this folder and",
             "     always match the last run — there is no version history.",
+        ]
+    if with_history:
+        english += [
+            "   • Mirror with change history: the source subfolders (e.g. “Documents”)",
+            "     sit directly in this folder. These are the CURRENT files, as of the last run.",
+            f"   • The “{HISTORY_DIR}” folder keeps PREVIOUS versions of files. A run that",
+            "     changed something has a dated folder there, e.g. 2026-09-27_@512 (UTC date;",
+            "     “@512” is the time in BeatTime: 1000 beats of 86.4 s from UTC midnight).",
+            "     That folder holds files as they were BEFORE that run: the ones the run",
+            "     replaced with a newer version and the ones deleted at the source.",
+            "     Looking for a file from before a mistake? Take it from the oldest folder",
+            "     dated no earlier than the moment you want to go back to.",
+            "   • The “SOURCE NAME.changes.jsonl” file in a run's folder is plain text:",
+            "     the list of files changed, deleted and added in that run.",
+            "   • The program removes old history folders after the time set in the template.",
+        ]
+    if snapshots:
+        english += [
+            f"   • A folder in “{HISTORY_DIR}” that contains “{history.SNAPSHOT_MARK}”",
+            "     is a former dated version: a FULL image of the backup from that day,",
+            "     not just the changes.",
         ]
     if chunked:
         english += [
@@ -229,6 +285,12 @@ def note_text(
         "2. HOW TO RECOVER",
         "",
         *_how_to_english(encrypted, chunked),
+        *([
+            "",
+            "   Mirror with change history: instead of a “dated folder” take a source",
+            "   subfolder of this folder (current files) or a run's folder from the history",
+            f"   (previous versions), e.g. “{HISTORY_DIR}\\2026-09-27_@512”.",
+        ] if with_history else []),
         "",
         "3. VERSIONS IN THIS FOLDER",
         "",
@@ -315,7 +377,10 @@ def _version_table(versions: Mapping[str, VersionState], dated: list[str]) -> li
         created = beat.describe(name.partition("--")[0])
         rows.append(f"   {name:<36} {created:<18} {_state(run)}")
     if "" in versions:
-        rows.append(f"   {'(kopia lustrzana / mirror copy)':<55} {_state(versions[''])}")
+        name = "(kopia lustrzana / mirror copy)"
+        if versions[""].structure == "history":
+            name = "(lustro z historią zmian / mirror with change history)"
+        rows.append(f"   {name:<55} {_state(versions[''])}")
     return rows or ["   (brak wersji / no versions yet)"]
 
 

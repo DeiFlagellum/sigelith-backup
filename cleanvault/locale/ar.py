@@ -554,8 +554,6 @@ TEXTS: dict[str, str] = {
         'أصبح اسم إصدار النسخة الاحتياطية الآن {name}.',
     'Wersja, licencja i użyta kryptografia':
         'الإصدار والترخيص والتشفير المستخدم',
-    'Wersje z datą (zalecane)':
-        'إصدارات مؤرَّخة (موصى بها)',
     'Weryfikacja kopii':
         'التحقق من النسخة الاحتياطية',
     'Weryfikacja nie powiodła się: nieprawidłowe hasło lub uszkodzony plik.':
@@ -852,10 +850,6 @@ TEXTS: dict[str, str] = {
         'اللغة والسمة والاستثناءات الافتراضية ومعلومات البيئة.',
     'Katalog docelowy leży wewnątrz źródła — wybierz inny.':
         'مجلد الوجهة يقع داخل المصدر — اختر مجلدًا آخر.',
-    'Każdy przebieg tworzy folder z datą. Pliki niezmienione są podpinane dowiązaniem, więc historia kosztuje tyle, ile realnie się zmieniło.':
-        'كل تشغيل ينشئ مجلدًا مؤرَّخًا. وتُربط الملفات غير المتغيّرة برابط، لذا لا يكلّف السجل إلا مساحة ما تغيّر فعلًا.',
-    'Każdy przebieg utworzy folder z datą. Pierwszy zajmie tyle, ile dane; kolejne — tyle, ile realnie się zmieniło.':
-        'سينشئ كل تشغيل مجلدًا مؤرَّخًا. يشغل الأول مساحة البيانات نفسها، وكل تشغيل لاحق مساحة ما تغيّر فعلًا فقط.',
     'Kopia powstanie w: {path}':
         'ستُنشأ النسخة الاحتياطية في: {path}',
     'Kopia trafi do: {path}':
@@ -904,8 +898,6 @@ TEXTS: dict[str, str] = {
         'نظام الملفات: {filesystem}، وحدة التخصيص {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
         'هذا المجلد يقع داخل مجلد مصدر — اختر مجلدًا آخر.',
-    'Ten nośnik nie obsługuje twardych dowiązań, więc każda wersja z datą zajmie tyle miejsca co pełna kopia. Przy tym nośniku rozważ „jedną aktualną kopię”.':
-        'لا يدعم وسيط التخزين هذا الروابط الثابتة، لذا سيشغل كل إصدار مؤرَّخ مساحة نسخة كاملة. ومع هذا الوسيط فكّر في «نسخة واحدة محدَّثة».',
     'To dysk systemowy — kopia nie przetrwa jego awarii. Jeśli masz drugi dysk albo pendrive, wybierz jego.':
         'هذا قرص النظام — ولن تنجو النسخة الاحتياطية من تعطّله. إن كان لديك قرص ثانٍ أو ذاكرة USB، فاختر أحدهما.',
     'To się wydarzy':
@@ -2639,4 +2631,74 @@ TEXTS: dict[str, str] = {
         'عندما يضيع القرص أو يتلف، أو عندما لم تُنسخ صورة ISO قط — سيتوقف البرنامج عن التذكير به',
     'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
         'هل تريد إزالة القرص {label} من السجل؟ سيتوقف البرنامج عن التذكير بهذا القرص. ولا يغيّر ذلك شيئًا في القرص نفسه إن كان لديك.',
+    'Zapisuję od nowa pliki, których brakuje w kopii: {count}…':
+        'جارٍ إعادة كتابة الملفات المفقودة من النسخة الاحتياطية: {count}…',
+    'Pominięte pliki dostępne tylko online (bez pobierania z chmury): {count}.':
+        'الملفات المتاحة عبر الإنترنت فقط المتخطّاة (دون تنزيل أي شيء من السحابة): {count}.',
+    'Pomijaj pliki dostępne tylko online (OneDrive i inne chmury)':
+        'تخطّي الملفات المتاحة عبر الإنترنت فقط (OneDrive والخدمات السحابية الأخرى)',
+    'Plik „tylko online” leży w chmurze, a na dysku jest sam jego wpis. Odczyt\ntakiego pliku pobiera go z chmury, więc kopia potrafi ściągnąć całe konto.\nZ tą opcją kopia niczego nie pobiera: plik bez zmian zostaje w kopii,\na nowy albo zmieniony jest pomijany i wykazany w wyniku.':
+        'الملف «المتاح عبر الإنترنت فقط» موجود في السحابة، وعلى القرص مُدخَله فقط. قراءة\nملف كهذا تنزّله من السحابة، لذا قد تنزّل النسخة الاحتياطية حسابًا كاملًا.\nمع هذا الخيار لا تنزّل النسخة الاحتياطية شيئًا: الملف غير المتغيّر يبقى في النسخة،\nوالملف الجديد أو المتغيّر يُتخطّى ويُذكر في النتيجة.',
+    'Aktualne pliki leżą w jednym folderze, a poprzednie wersje zmienionych i skasowanych plików osobno, przez {days} dni. Kolejne kopie trwają tyle, ile jest zmian.':
+        'الملفات الحالية موجودة في مجلد واحد، والإصدارات السابقة للملفات المتغيّرة والمحذوفة تُحفظ على حدة لمدة {days} يومًا. والنسخ اللاحقة تستغرق بقدر ما يوجد من تغييرات.',
+    'Aktualne pliki leżą zawsze w jednym folderze, tak jak w źródle.\nZanim program nadpisze zmieniony plik, przenosi jego poprzednią wersję\ndo folderu „Sigelith History”. Kolejna kopia trwa tyle, ile jest zmian.':
+        'الملفات الحالية موجودة دائمًا في مجلد واحد، كما هي في المصدر.\nوقبل أن يستبدل البرنامج ملفًا متغيّرًا، ينقل إصداره السابق\nإلى المجلد «Sigelith History». والنسخة التالية تستغرق بقدر ما يوجد من تغييرات.',
+    'Jeden aktualny folder i osobno poprzednie wersje zmienionych plików. Kolejne kopie są najszybsze.':
+        'مجلد واحد محدَّث، ومعه على حدة الإصدارات السابقة للملفات المتغيّرة. والنسخ اللاحقة هي الأسرع.',
+    'Kopia szablonu „{name}” przejdzie z wersji z datą na lustro z historią zmian. Dane nie są kopiowane od nowa:\n\n• pliki najnowszej wersji staną się lustrem w katalogu kopii,\n• starsze foldery z datą trafią do folderu „{folder}” i znikną po {days} dniach,\n• pliki skasowane w źródle będą przechodzić do historii zamiast zostawać w kopii.\n\nDysk z kopią musi być podłączony. Czy kontynuować?':
+        'ستنتقل نسخة القالب «{name}» من الإصدارات المؤرَّخة إلى نسخة مطابقة مع سجل التغييرات. لا تُنسخ البيانات من جديد:\n\n• ملفات أحدث إصدار تصبح النسخة المطابقة في مجلد النسخة الاحتياطية،\n• المجلدات المؤرَّخة الأقدم تُنقل إلى المجلد «{folder}» وتختفي بعد {days} يومًا،\n• الملفات المحذوفة في المصدر ستنتقل إلى السجل بدل أن تبقى في النسخة الاحتياطية.\n\nيجب أن يكون القرص الذي يحوي النسخة الاحتياطية موصولًا. هل تريد المتابعة؟',
+    'Lustro z historią zmian (zalecane)':
+        'نسخة مطابقة مع سجل التغييرات (موصى بها)',
+    'Lustro z historią zmian: program odtworzy pliki w postaci sprzed wybranej kopii.\nPliki dodane później pominie, a zmienione i skasowane weźmie z historii.':
+        'نسخة مطابقة مع سجل التغييرات: يستعيد البرنامج الملفات كما كانت قبل النسخة المختارة.\nيتخطّى الملفات المضافة لاحقًا، ويأخذ الملفات المتغيّرة والمحذوفة من السجل.',
+    'Plik skasowany w źródle znika z lustra, ale nie z kopii: przechodzi do historii\ni zostaje w niej przez okres ustawiony wyżej.':
+        'الملف المحذوف في المصدر يختفي من النسخة المطابقة لكنه لا يختفي من النسخة الاحتياطية: ينتقل إلى السجل\nويبقى فيه طوال المدة المحددة أعلاه.',
+    'Pliki pozostałych źródeł trafią do lustra przy najbliższej kopii.':
+        'ملفات المصادر الأخرى ستدخل النسخة المطابقة عند النسخ الاحتياطي التالي.',
+    'Po tylu dniach poprzednia wersja zmienionego albo skasowanego pliku znika z historii.\n0 = bez końca.':
+        'بعد هذا العدد من الأيام يختفي من السجل الإصدار السابق للملف المتغيّر أو المحذوف.\n0 = بلا نهاية.',
+    'Podpinanie do lustra plików z folderów wersji z datą: {count}…':
+        'جارٍ ربط ملفات مجلدات الإصدارات المؤرَّخة بالنسخة المطابقة: {count}…',
+    'Program będzie utrzymywał jeden folder zgodny ze źródłem. Poprzednie wersje zmienionych i skasowanych plików zachowa przez {days} dni w folderze „{folder}”.':
+        'سيُبقي البرنامج مجلدًا واحدًا مطابقًا للمصدر. وسيحتفظ بالإصدارات السابقة للملفات المتغيّرة والمحذوفة لمدة {days} يومًا في المجلد «{folder}».',
+    'Przenoszenie do historii plików skasowanych w źródle: {count}…':
+        'جارٍ نقل الملفات المحذوفة في المصدر إلى السجل: {count}…',
+    'Przestawia szablon i jego kopię z wersji z datą na lustro z historią zmian.\nDanych nie kopiuje od nowa.':
+        'ينقل القالب ونسخته الاحتياطية من الإصدارات المؤرَّخة إلى نسخة مطابقة مع سجل التغييرات.\nلا تُنسخ البيانات من جديد.',
+    'Stan kopii:':
+        'حالة النسخة الاحتياطية:',
+    'Ten szablon nie używa wersji z datą, więc nie ma czego zmieniać.':
+        'هذا القالب لا يستخدم الإصدارات المؤرَّخة، فلا يوجد ما يُغيَّر.',
+    'Układ kopii zmieniony. Źródła przeniesione do lustra: {mirrored}. Foldery z datą przeniesione do historii: {archived}.':
+        'تم تغيير ترتيب النسخة الاحتياطية. المصادر المنقولة إلى النسخة المطابقة: {mirrored}. المجلدات المؤرَّخة المنقولة إلى السجل: {archived}.',
+    'Usunięto historię zmian starszą niż {days} dni (foldery: {count}).':
+        'حُذف سجل التغييرات الأقدم من {days} يومًا (المجلدات: {count}).',
+    'W tym katalogu nie ma spisu treści kopii, więc nie da się odtworzyć stanu sprzed wybranej kopii. Wybierz stan aktualny.':
+        'لا يوجد فهرس للنسخة الاحتياطية في هذا المجلد، لذا لا يمكن استعادة الحالة السابقة للنسخة المختارة. اختر الحالة الحالية.',
+    'Wersje z datą':
+        'إصدارات مؤرَّخة',
+    'Zachowuj poprzednie wersje plików przez:':
+        'الاحتفاظ بالإصدارات السابقة للملفات لمدة:',
+    'Zmiana układu kopii':
+        'تغيير ترتيب النسخة الاحتياطية',
+    'Zmieniam układ kopii na lustro z historią zmian…':
+        'جارٍ تغيير ترتيب النسخة الاحتياطية إلى نسخة مطابقة مع سجل التغييرات…',
+    'Zmień układ na lustro z historią…':
+        'التحويل إلى نسخة مطابقة مع سجل…',
+    'aktualny (z ostatniej kopii)':
+        'الحالية (من آخر نسخة احتياطية)',
+    'bez końca':
+        'بلا نهاية',
+    'lustro (aktualny stan)':
+        'النسخة المطابقة (الحالة الحالية)',
+    'lustro z historią zmian':
+        'نسخة مطابقة مع سجل التغييرات',
+    'poprzednie wersje plików sprzed {when}':
+        'الإصدارات السابقة للملفات قبل {when}',
+    'sprzed kopii z {when}':
+        'قبل نسخة {when}',
+    'zmiana układu kopii':
+        'تغيير ترتيب النسخة الاحتياطية',
+    'zostaną przeniesione do historii':
+        'ستُنقل إلى السجل',
 }

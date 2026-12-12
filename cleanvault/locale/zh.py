@@ -554,8 +554,6 @@ TEXTS: dict[str, str] = {
         '该备份版本现在的名称为 {name}。',
     'Wersja, licencja i użyta kryptografia':
         '版本、许可证和所用的加密技术',
-    'Wersje z datą (zalecane)':
-        '带日期的版本（推荐）',
     'Weryfikacja kopii':
         '备份校验',
     'Weryfikacja nie powiodła się: nieprawidłowe hasło lub uszkodzony plik.':
@@ -852,10 +850,6 @@ TEXTS: dict[str, str] = {
         '语言、主题、默认排除项和环境信息。',
     'Katalog docelowy leży wewnątrz źródła — wybierz inny.':
         '目标文件夹位于源文件夹内——请另选一个。',
-    'Każdy przebieg tworzy folder z datą. Pliki niezmienione są podpinane dowiązaniem, więc historia kosztuje tyle, ile realnie się zmieniło.':
-        '每次运行都会创建一个带日期的文件夹。未更改的文件通过链接引用，因此历史记录只占用实际变化的那部分空间。',
-    'Każdy przebieg utworzy folder z datą. Pierwszy zajmie tyle, ile dane; kolejne — tyle, ile realnie się zmieniło.':
-        '每次运行都会创建一个带日期的文件夹。第一次占用的空间与数据量相当；之后只占用实际变化的部分。',
     'Kopia powstanie w: {path}':
         '备份将创建在：{path}',
     'Kopia trafi do: {path}':
@@ -904,8 +898,6 @@ TEXTS: dict[str, str] = {
         '文件系统：{filesystem}，簇大小 {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
         '此文件夹位于源文件夹内——请另选一个。',
-    'Ten nośnik nie obsługuje twardych dowiązań, więc każda wersja z datą zajmie tyle miejsca co pełna kopia. Przy tym nośniku rozważ „jedną aktualną kopię”.':
-        '此存储介质不支持硬链接，因此每个带日期的版本都会占用与完整备份相同的空间。使用此存储介质时，可考虑选择“一份最新副本”。',
     'To dysk systemowy — kopia nie przetrwa jego awarii. Jeśli masz drugi dysk albo pendrive, wybierz jego.':
         '这是系统盘——它一旦故障，备份也保不住。如果你有第二块硬盘或 U 盘，请选择它。',
     'To się wydarzy':
@@ -2639,4 +2631,74 @@ TEXTS: dict[str, str] = {
         '当光盘丢失或损坏，或者 ISO 映像从未刻录时 — 程序将不再提醒这张光盘',
     'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
         '要从登记中移除光盘 {label} 吗？程序将不再提醒这张光盘。如果你仍保有这张光盘，它本身不受任何影响。',
+    'Zapisuję od nowa pliki, których brakuje w kopii: {count}…':
+        '正在重新写入备份中缺失的文件：{count}…',
+    'Pominięte pliki dostępne tylko online (bez pobierania z chmury): {count}.':
+        '已跳过仅联机可用的文件（未从云端下载任何内容）：{count}。',
+    'Pomijaj pliki dostępne tylko online (OneDrive i inne chmury)':
+        '跳过仅联机可用的文件（OneDrive 及其他云盘）',
+    'Plik „tylko online” leży w chmurze, a na dysku jest sam jego wpis. Odczyt\ntakiego pliku pobiera go z chmury, więc kopia potrafi ściągnąć całe konto.\nZ tą opcją kopia niczego nie pobiera: plik bez zmian zostaje w kopii,\na nowy albo zmieniony jest pomijany i wykazany w wyniku.':
+        '“仅联机”文件存放在云端，磁盘上只有它的条目。读取这样的文件\n会把它从云端下载下来，因此备份可能会下载整个帐户。\n启用此选项后，备份不会下载任何内容：未更改的文件保留在备份中，\n新文件或已更改的文件会被跳过，并在结果中列出。',
+    'Aktualne pliki leżą w jednym folderze, a poprzednie wersje zmienionych i skasowanych plików osobno, przez {days} dni. Kolejne kopie trwają tyle, ile jest zmian.':
+        '当前文件放在一个文件夹中，已更改和已删除文件的旧版本另外保存 {days} 天。之后的备份只需要处理变化的部分。',
+    'Aktualne pliki leżą zawsze w jednym folderze, tak jak w źródle.\nZanim program nadpisze zmieniony plik, przenosi jego poprzednią wersję\ndo folderu „Sigelith History”. Kolejna kopia trwa tyle, ile jest zmian.':
+        '当前文件始终放在一个文件夹中，与源保持一致。\n程序在覆盖已更改的文件之前，会先把它的旧版本\n移到“Sigelith History”文件夹。下一次备份只需要处理变化的部分。',
+    'Jeden aktualny folder i osobno poprzednie wersje zmienionych plików. Kolejne kopie są najszybsze.':
+        '一个保持最新的文件夹，已更改文件的旧版本另外保存。之后的备份速度最快。',
+    'Kopia szablonu „{name}” przejdzie z wersji z datą na lustro z historią zmian. Dane nie są kopiowane od nowa:\n\n• pliki najnowszej wersji staną się lustrem w katalogu kopii,\n• starsze foldery z datą trafią do folderu „{folder}” i znikną po {days} dniach,\n• pliki skasowane w źródle będą przechodzić do historii zamiast zostawać w kopii.\n\nDysk z kopią musi być podłączony. Czy kontynuować?':
+        '模板“{name}”的备份将从带日期的版本改为带更改历史的镜像。数据不会重新复制：\n\n• 最新版本的文件将成为备份文件夹中的镜像，\n• 较早的带日期文件夹将移入“{folder}”文件夹，并在 {days} 天后消失，\n• 源中已删除的文件将移入历史，而不是留在备份中。\n\n存放备份的磁盘必须已连接。是否继续？',
+    'Lustro z historią zmian (zalecane)':
+        '带更改历史的镜像（推荐）',
+    'Lustro z historią zmian: program odtworzy pliki w postaci sprzed wybranej kopii.\nPliki dodane później pominie, a zmienione i skasowane weźmie z historii.':
+        '带更改历史的镜像：程序将按所选备份之前的状态恢复文件。\n之后新增的文件会被跳过，已更改和已删除的文件则从历史中取回。',
+    'Plik skasowany w źródle znika z lustra, ale nie z kopii: przechodzi do historii\ni zostaje w niej przez okres ustawiony wyżej.':
+        '源中已删除的文件会从镜像中消失，但不会从备份中消失：它会移入历史，\n并按上面设定的期限保留。',
+    'Pliki pozostałych źródeł trafią do lustra przy najbliższej kopii.':
+        '其余源的文件将在下次备份时进入镜像。',
+    'Po tylu dniach poprzednia wersja zmienionego albo skasowanego pliku znika z historii.\n0 = bez końca.':
+        '超过这个天数后，已更改或已删除文件的旧版本会从历史中消失。\n0 = 永久保留。',
+    'Podpinanie do lustra plików z folderów wersji z datą: {count}…':
+        '正在把带日期版本文件夹中的文件接入镜像：{count}…',
+    'Program będzie utrzymywał jeden folder zgodny ze źródłem. Poprzednie wersje zmienionych i skasowanych plików zachowa przez {days} dni w folderze „{folder}”.':
+        '程序将维护一个与源保持一致的文件夹。已更改和已删除文件的旧版本会在“{folder}”文件夹中保留 {days} 天。',
+    'Przenoszenie do historii plików skasowanych w źródle: {count}…':
+        '正在把源中已删除的文件移入历史：{count}…',
+    'Przestawia szablon i jego kopię z wersji z datą na lustro z historią zmian.\nDanych nie kopiuje od nowa.':
+        '把模板及其备份从带日期的版本改为带更改历史的镜像。\n不会重新复制数据。',
+    'Stan kopii:':
+        '备份状态：',
+    'Ten szablon nie używa wersji z datą, więc nie ma czego zmieniać.':
+        '此模板未使用带日期的版本，因此无需更改。',
+    'Układ kopii zmieniony. Źródła przeniesione do lustra: {mirrored}. Foldery z datą przeniesione do historii: {archived}.':
+        '备份布局已更改。移入镜像的源：{mirrored}。移入历史的带日期文件夹：{archived}。',
+    'Usunięto historię zmian starszą niż {days} dni (foldery: {count}).':
+        '已删除超过 {days} 天的更改历史（文件夹：{count}）。',
+    'W tym katalogu nie ma spisu treści kopii, więc nie da się odtworzyć stanu sprzed wybranej kopii. Wybierz stan aktualny.':
+        '此文件夹中没有备份的内容清单，因此无法恢复所选备份之前的状态。请选择当前状态。',
+    'Wersje z datą':
+        '带日期的版本',
+    'Zachowuj poprzednie wersje plików przez:':
+        '旧版本文件的保留期限：',
+    'Zmiana układu kopii':
+        '更改备份布局',
+    'Zmieniam układ kopii na lustro z historią zmian…':
+        '正在把备份布局改为带更改历史的镜像…',
+    'Zmień układ na lustro z historią…':
+        '改为带历史的镜像…',
+    'aktualny (z ostatniej kopii)':
+        '当前（最近一次备份）',
+    'bez końca':
+        '永久',
+    'lustro (aktualny stan)':
+        '镜像（当前状态）',
+    'lustro z historią zmian':
+        '带更改历史的镜像',
+    'poprzednie wersje plików sprzed {when}':
+        '{when} 之前的文件旧版本',
+    'sprzed kopii z {when}':
+        '{when} 备份之前',
+    'zmiana układu kopii':
+        '更改备份布局',
+    'zostaną przeniesione do historii':
+        '将移入历史',
 }

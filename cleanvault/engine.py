@@ -34,13 +34,14 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
-from . import beat, chunks, crypto, evidence, locks, proof, rescue, sigelith
+from . import beat, chunks, crypto, evidence, history, locks, proof, rescue, sigelith
 from .crypto import ENCRYPTED_SUFFIX, OperationCancelled, PasswordKeyring
 from .i18n import isolate, plural, tr
 from .log import get_logger, memory_state
 from .parallel import DirectoryCache, resolve_workers, unordered_map
 from .paths import (
     DAMAGED_NAME,
+    HISTORY_DIR,
     MANIFEST_NAME,
     cluster_size,
     contained_path,
@@ -99,6 +100,9 @@ MASS_SAMPLE = 40
 MASS_MIN_EVALUATED = 10
 MASS_CONTENT_RATIO = 0.5
 MASS_MIN_RENAMED = 50
+#: Jaka część plików poprzedniej kopii musi zniknąć ze źródła, żeby usuwanie ich z lustra
+#: wymagało zgody człowieka (odłączony dysk sieciowy, folder opróżniony przez awarię).
+MASS_VANISHED_RATIO = 0.5
 #: Rozszerzenia, których treść zaczyna się od stałej sygnatury — zaszyfrowany
 #: plik ją traci. Dokumenty Office w nowym formacie to archiwa ZIP („PK”).
 _MAGIC = {
@@ -153,6 +157,14 @@ class MassChangeDetected(EngineError):
         self.reasons = reasons
 
 
+class StoredMissing(Exception):
+    """Pliku, który według spisu leży w kopii, nie ma na nośniku.
+
+    Wychodzi to przy podpinaniu niezmienionego pliku do nowej wersji: nie ma czego
+    dowiązać ani powielić. Przebieg zapisuje wtedy plik od nowa ze źródła.
+    """
+
+
 class Reporter:
     """Kanał raportowania postępu — celowo bez zależności od Qt."""
 
@@ -196,7 +208,9 @@ class BackupConfig:
 
     sources: list[str]
     destination: str
-    structure: str = "dated"  # "dated" = wersje z datą, "mirror" = kopia lustrzana
+    #: "dated" = wersje z datą, "mirror" = kopia lustrzana, "history" = lustro z historią zmian
+    #: (aktualne pliki w jednym miejscu, poprzednie postacie w :mod:`cleanvault.history`)
+    structure: str = "dated"
     encrypt: bool = False
     verify_after_write: bool = True
     excludes: list[str] = field(default_factory=list)
@@ -208,7 +222,18 @@ class BackupConfig:
     gfs_weekly: int = 0
     gfs_monthly: int = 0
     thorough: bool = False  # liczy SHA-256 każdego pliku, ignorując mtime
-    delete_removed: bool = False  # tylko dla "mirror"
+    #: Dla "mirror" i "history": plik skasowany w źródle znika z lustra. W lustrze z historią
+    #: nie jest kasowany, tylko przenoszony do historii.
+    delete_removed: bool = False
+    #: Lustro z historią: przez ile dni trzymać poprzednie postacie plików. 0 = bez końca.
+    history_days: int = 90
+    #: Lustro z historią: istniejący folder historii, do którego ten przebieg ma dopisywać.
+    #: Pusty napis = nowy folder. Podaje go przebieg uzupełniający, żeby główny przebieg
+    #: i dogrywka miały jedną historię.
+    history_folder: str = ""
+    #: Lustro z historią: dopisuj do dzisiejszego folderu historii, jeśli już jest (tryb
+    #: „na bieżąco”, który robi wiele małych przebiegów dziennie).
+    history_daily: bool = False
     #: Nazwa istniejącego katalogu wersji, do którego ma trafić ten przebieg.
     #: Pusty napis = utwórz nową wersję z datą. Wskazanie istniejącej wersji
     #: obsługuje trzy rzeczy naraz, bo to ten sam problem: **wznowienie**
@@ -236,6 +261,11 @@ class BackupConfig:
     #: Chroń dowody Sigelith Desktop: folder danych Sigelith dochodzi do źródeł,
     #: a oznakowane dokumenty trafiają do magazynu dowodów (:mod:`cleanvault.evidence`).
     sigelith: bool = False
+    #: Nie pobieraj plików dostępnych tylko online (OneDrive i inne „pliki na żądanie”).
+    #: Sam odczyt takiego pliku ściąga go z chmury, więc kopia całego profilu potrafiła
+    #: pobrać dziesiątki gigabajtów. Plik niezmieniony od poprzedniej kopii zostaje w niej
+    #: bez czytania; nowy albo zmieniony jest pomijany i wykazany w wyniku.
+    skip_online: bool = False
 
 
 @dataclass
@@ -285,6 +315,13 @@ class BackupPlan:
     suspicion: list[str] = field(default_factory=list)
     #: Pliki pominięte, bo ich nazwy mają uszkodzony znak (do pokazania: znak jako ``\udc80``).
     rejected: list[str] = field(default_factory=list)
+    #: Pliki dostępne tylko online (``skip_online``): przebieg nie czyta żadnego z nich.
+    online: set[str] = field(default_factory=set)
+    #: Te z nich, które wymagałyby odczytu (nowe albo zmienione), więc nie trafiły do kopii.
+    online_skipped: list[str] = field(default_factory=list)
+    #: Lustro z historią: folder w ``Sigelith History``, do którego pójdą poprzednie postacie
+    #: plików ("" dla pozostałych układów).
+    history_folder: str = ""
 
     @property
     def version_prefix(self) -> str:
@@ -423,7 +460,7 @@ def _validate(config: BackupConfig) -> list[SourceRoot]:
             raise EngineError(tr("Katalog źródłowy nie istnieje: {path}").format(path=root.path))
         label = root.label
         suffix = 2
-        while root.label in labels:
+        while root.label in labels or _reserved_label(root.label):
             # Dwa różne źródła o tej samej nazwie (np. D:\Foto i E:\Foto)
             # muszą trafić do osobnych podkatalogów kopii.
             root = SourceRoot(path=root.path, label=f"{label}_{suffix}")
@@ -445,6 +482,11 @@ def _validate(config: BackupConfig) -> list[SourceRoot]:
     return roots
 
 
+def _reserved_label(label: str) -> bool:
+    """Nazwa folderu, który w katalogu kopii należy do programu, a nie do źródła."""
+    return label.casefold() == HISTORY_DIR.casefold()
+
+
 def _is_inside(child: Path, parent: Path) -> bool:
     try:
         child.relative_to(parent)
@@ -453,12 +495,17 @@ def _is_inside(child: Path, parent: Path) -> bool:
         return False
 
 
-def plan_backup(config: BackupConfig, reporter: Reporter) -> BackupPlan:
+def plan_backup(config: BackupConfig, reporter: Reporter, fresh_manifest: bool = False) -> BackupPlan:
     """Ustala, co trzeba skopiować — bez dotykania katalogu docelowego.
 
     Wynik służy zarówno do trybu podglądu („co się stanie"), jak i do
     właściwego wykonania, więc użytkownik zawsze widzi plan przed zapisem.
+
+    ``fresh_manifest`` podaje przebieg uzupełniający: spis zapisał przed chwilą ten sam
+    proces, więc pliku, który według spisu leży w kopii, nie trzeba szukać na nośniku
+    drugi raz (zob. ``classify``).
     """
+    started = time.monotonic()
     roots = _validate(config)
     destination = Path(config.destination).resolve()
     destination.mkdir(parents=True, exist_ok=True)
@@ -469,10 +516,12 @@ def plan_backup(config: BackupConfig, reporter: Reporter) -> BackupPlan:
     reporter.stage(tr("Skanowanie plików źródłowych…"))
     workers = resolve_workers(config.workers)
     rejected: list[str] = []
+    online: set[str] = set()
     try:
         scanned = scan_sources(
             roots,
             effective_excludes(config),
+            online=online if config.skip_online else None,
             progress=lambda label, n: reporter.file(
                 tr("{label}: {count} {files}").format(
                     label=label, count=n, files=plural(n, "plik", "pliki", "plików")
@@ -490,10 +539,18 @@ def plan_backup(config: BackupConfig, reporter: Reporter) -> BackupPlan:
             count=len(scanned), files=plural(len(scanned), "plik", "pliki", "plików")
         )
     )
+    scan_done = time.monotonic()
 
     tolerance = mtime_tolerance(destination)
     version, resuming = _resolve_version(config, destination, manifest)
     version_prefix = f"{version}/" if version else ""
+    history_folder = ""
+    if config.structure == "history":
+        history_folder = (
+            config.history_folder
+            or (history.todays_folder(destination) if config.history_daily else "")
+            or history.new_folder(destination)
+        )
 
     to_copy: list[PlannedFile] = []
     unchanged: dict[str, ManifestEntry] = {}
@@ -503,6 +560,7 @@ def plan_backup(config: BackupConfig, reporter: Reporter) -> BackupPlan:
     if rejected:
         warnings.append(_rejected_note(rejected))
     moved_count = 0
+    online_skipped: list[str] = []
     roots_by_label = {r.label: r for r in roots}
     total_bytes = 0
 
@@ -524,43 +582,86 @@ def plan_backup(config: BackupConfig, reporter: Reporter) -> BackupPlan:
         previous = manifest.entries.get(key)
         check_medium = resuming or (not version and previous is None)
         looks_moved = previous is None and _moved_key(meta.size, meta.mtime) in vanished
-        if previous is None and not check_medium and not looks_moved:
+        if previous is None and not check_medium and (not looks_moved or key in online):
+            if key in online:
+                online_skipped.append(key)  # nowy plik tylko online: zapis wymagałby pobrania
+                continue
             to_copy.append(PlannedFile(key=key, source=source_path, meta=meta, reason="nowy"))
             total_bytes += meta.size
             continue
         needs_io.append((key, meta, source_path, previous, check_medium))
 
     damaged = _load_damaged(destination)
+    #: Czy folder starszej wersji w ogóle istnieje: jedno pytanie na wersję, nie na plik.
+    version_folders: dict[str, bool] = {}
+
+    def version_folder_exists(stored: str) -> bool:
+        name = stored.partition("/")[0]
+        known = version_folders.get(name)
+        if known is None:
+            known = version_folders[name] = (destination / name).is_dir()
+        return known
 
     def classify(candidate: tuple[str, FileMeta, Path, ManifestEntry | None, bool]) -> tuple[str, object]:
         key, meta, source_path, previous, check_medium = candidate
         reporter.check_cancel()
+        # Plik tylko online: wolno wszystko, co nie czyta jego treści. Gdzie niżej potrzebny
+        # byłby odczyt (suma kontrolna, zapis), plik zostaje pominięty („online”), a w kopii
+        # zostaje to, co już w niej jest.
+        cloud = key in online
+        if cloud and previous is not None and key in damaged:
+            return "online", previous
         if previous is not None and key in damaged:
             # Sprawdzenie kopii znalazło zapis uszkodzony: plik niezmieniony w źródle dostałby
             # w nowej wersji dowiązanie do tej samej uszkodzonej treści — piszemy go od nowa.
             return "copy", PlannedFile(key=key, source=source_path, meta=meta, reason="uszkodzony")
         if check_medium:
+            expected = version_prefix + key + planned_suffix(config, meta.size)
+            if (
+                fresh_manifest
+                and previous is not None
+                and previous.stored == expected
+                and meta.same_stat_as(FileMeta(previous.size, previous.mtime, previous.sha256), SOURCE_MTIME_TOLERANCE)
+            ):
+                # Przebieg uzupełniający: ten plik zapisał, podpiął albo rozpoznał na nośniku
+                # przebieg główny, a spis jest z tej samej chwili. Drugie pytanie nośnika
+                # o każdy z milionów plików niczego nie wnosiło, a trwało minuty.
+                return "adopted", previous
             # Wznowienie nie ufa manifestowi — manifest mógł nie zostać zapisany
             # (twarde zabicie procesu, zanik zasilania). Pytamy sam nośnik:
             # czy plik leży już w docelowej wersji i czy zgadza się ze źródłem.
             # Kopia lustrzana ma zawsze jeden katalog, więc tam pytamy o każdy
             # plik nieznany manifestowi — to jest jej „wznowienie”.
-            existing = _adoptable(
-                destination, version_prefix + key + planned_suffix(config, meta.size),
-                meta, config, previous, tolerance,
-            )
+            existing = _adoptable(destination, expected, meta, config, previous, tolerance)
             if existing is not None:
                 return "adopted", existing
         if previous is None:
+            if cloud:
+                return "online", None
             moved = _recognise_moved(destination, vanished, meta, source_path, reporter)
             if moved is not None:
                 return "moved", moved
             return "copy", PlannedFile(key=key, source=source_path, meta=meta, reason="nowy")
-        if not _stored_exists(destination, previous):
+        # Czy plik nadal leży w kopii, sprawdzamy tu tylko wtedy, gdy nikt inny tego nie
+        # zauważy. Plik ze starszej wersji z datą i tak zostanie podpięty do nowej, a brak
+        # wychodzi przy samym dowiązaniu i plik jest zapisywany od nowa (``StoredMissing``).
+        # W przebiegu uzupełniającym pytał o to przed chwilą przebieg główny.
+        # Gdy zniknął cały folder starszej wersji, pytamy jednak o pliki: plan ma wtedy z góry
+        # pokazać, ile trzeba zapisać od nowa, i policzyć na to miejsce.
+        linked_later = (
+            bool(version)
+            and not previous.stored.startswith(version_prefix)
+            and version_folder_exists(previous.stored)
+        )
+        if not (linked_later or fresh_manifest) and not _stored_exists(destination, previous):
+            if cloud:
+                return "online", None
             return "copy", PlannedFile(key=key, source=source_path, meta=meta, reason="brak w kopii")
-        if config.thorough or not meta.same_stat_as(
-            FileMeta(previous.size, previous.mtime, previous.sha256), SOURCE_MTIME_TOLERANCE
-        ):
+        same_stat = meta.same_stat_as(FileMeta(previous.size, previous.mtime, previous.sha256), SOURCE_MTIME_TOLERANCE)
+        if cloud:
+            # bez zmian: zostaje w kopii bez czytania; zmieniony: w kopii zostaje starsza treść
+            return ("unchanged", previous) if same_stat else ("online", previous)
+        if config.thorough or not same_stat:
             # Metadane się różnią (albo wymuszono tryb dokładny) — dopiero teraz
             # liczymy SHA-256. To jest cały sekret szybkości kopii przyrostowej.
             try:
@@ -590,10 +691,17 @@ def plan_backup(config: BackupConfig, reporter: Reporter) -> BackupPlan:
             total_bytes += value.meta.size
         elif kind == "warning":
             warnings.append(value)
+        elif kind == "online":
+            online_skipped.append(key)
+            if value is not None:
+                unchanged[key] = value
         else:
             unchanged[key] = value
     reporter.check_cancel()
     to_copy.sort(key=lambda item: item.key)
+    online_skipped.sort()
+    if online_skipped:
+        warnings.append(online_note(len(online_skipped)))
 
     own_labels = {root.label for root in roots}
     # Wpisy cudzych zadań piszących do tego samego katalogu nie są „usunięte ze
@@ -635,6 +743,9 @@ def plan_backup(config: BackupConfig, reporter: Reporter) -> BackupPlan:
         mtime_tolerance=tolerance,
         moved=moved_count,
         rejected=rejected,
+        online=online,
+        online_skipped=online_skipped,
+        history_folder=history_folder,
     )
     previous = sum(1 for key in manifest.entries if key.partition("/")[0] in own_labels)
     plan.suspicion = _mass_change_suspicion(plan, previous)
@@ -646,7 +757,16 @@ def plan_backup(config: BackupConfig, reporter: Reporter) -> BackupPlan:
         )
     _measure_medium(plan)
     _check_free_space(plan)
+    log.info(
+        "Plan kopii: skanowanie źródeł %.0f s, porównanie z kopią %.0f s; do zapisu %d, bez zmian %d, "
+        "już w tej wersji %d.",
+        scan_done - started, time.monotonic() - scan_done, len(to_copy), len(unchanged), len(adopted),
+    )
     return plan
+
+
+def online_note(count: int) -> str:
+    return tr("Pominięte pliki dostępne tylko online (bez pobierania z chmury): {count}.").format(count=count)
 
 
 def _rejected_note(keys: list[str], limit: int = 5) -> str:
@@ -692,11 +812,19 @@ def _mass_change_suspicion(plan: BackupPlan, previous: int) -> list[str]:
         if item.reason == "nowy" and item.key.rpartition(".")[0] in removed
     )
     names = renamed >= MASS_MIN_RENAMED and renamed >= 0.5 * max(1, len(removed))
+    # Lustro, które usuwa pliki skasowane w źródle, opróżniłoby się razem ze źródłem.
+    vanished = (
+        plan.config.delete_removed
+        and plan.config.structure != "dated"
+        and previous >= MASS_MIN_PREVIOUS
+        and len(removed) >= MASS_MIN_CHANGED
+        and len(removed) / previous >= MASS_VANISHED_RATIO
+    )
 
-    if not ((scale and (content or names)) or content_strong or names):
+    if not ((scale and (content or names)) or content_strong or names or vanished):
         return []
     reasons = []
-    if scale:
+    if scale or vanished:
         reasons.append(
             tr("Zmieniło się albo zniknęło {count} z {previous} plików poprzedniej kopii.").format(
                 count=touched, previous=previous
@@ -1014,7 +1142,8 @@ def _measure_medium(plan: BackupPlan) -> None:
     plan.hardlinks = supports_hardlinks(plan.destination)
 
     needed = sum(on_disk_size(item.meta.size, plan.cluster) for item in plan.to_copy)
-    if plan.resuming or not plan.version:
+    # W lustrze z historią poprzednik nie zwalnia miejsca: przechodzi do historii.
+    if (plan.resuming or not plan.version) and plan.config.structure != "history":
         # Plik zapisywany w miejsce już istniejącego (wznowienie, uzupełnienie,
         # kopia lustrzana) zwalnia miejsce poprzednika. Bez tego odliczenia
         # uzupełnienie wersji o kilka zmienionych dużych plików wymagało tyle
@@ -1158,6 +1287,8 @@ def run_backup(plan: BackupPlan, keyring: PasswordKeyring | None, reporter: Repo
         )
     if plan.rejected:
         result.notes.append(_rejected_note(plan.rejected))
+    if plan.online_skipped:
+        result.notes.append(online_note(len(plan.online_skipped)))
     if plan.config.timestamp and not result.cancelled and result.version_files:
         _seal_version(plan, result, reporter, keyring)
     if plan.config.sigelith and not result.cancelled:
@@ -1331,9 +1462,10 @@ def _run_catchup(
         )
         # Nazwę wersji zmienia wyłącznie przebieg główny; dogrywka pisze już
         # do katalogu pod nową nazwą.
-        follow_config = replace(config, target_version=plan.version, catchup_passes=0, stamp_updates=False)
+        follow_config = replace(config, target_version=plan.version, catchup_passes=0, stamp_updates=False,
+                                history_folder=plan.history_folder)
         try:
-            follow_plan = plan_backup(follow_config, reporter)
+            follow_plan = plan_backup(follow_config, reporter, fresh_manifest=True)
         except OperationCancelled:
             result.cancelled = True
             break
@@ -1399,6 +1531,8 @@ class _Checkpoints:
         self.total_bytes = sum(entry.size for entry in manifest.entries.values())
         self.records: list[dict] = []
         self.last = time.monotonic()
+        #: co jeszcze utrwalić przy punkcie kontrolnym (opis zmian lustra z historią)
+        self.on_flush: Callable[[], None] | None = None
 
     def start(self) -> None:
         self.journal.append([self.manifest.meta_record(), self._run_record()])
@@ -1438,6 +1572,8 @@ class _Checkpoints:
             self.flush()
 
     def flush(self) -> None:
+        if self.on_flush is not None:
+            self.on_flush()
         self.journal.append([*self.records, self._run_record()])
         self.records = []
         self.manifest.write_summary(self.entry_count, self.total_bytes)
@@ -1463,13 +1599,17 @@ class _PendingFile:
     digest: str = ""
 
     def commit(self, mtime: float) -> None:
+        self.seal(mtime)
+        if self.temp is not None:
+            _replace(self.temp, self.final)
+
+    def seal(self, mtime: float) -> None:
+        """Domyka plik i nadaje mu czas modyfikacji źródła, jeszcze bez podmiany poprzednika."""
         try:
             set_file_mtime(self.fd, mtime)
         finally:
             os.close(self.fd)
             self.fd = -1
-        if self.temp is not None:
-            _replace(self.temp, self.final)
 
     def discard(self) -> None:
         if self.fd >= 0:
@@ -1543,8 +1683,19 @@ class _PassContext:
     dirs: DirectoryCache
     total: int
     counter: itertools.count = field(default_factory=lambda: itertools.count(1))
+    #: lustro z historią: dokąd odchodzą poprzednie postacie plików (inaczej ``None``)
+    history: history.Recorder | None = None
+    #: spis treści sprzed przebiegu
+    previous: dict[str, ManifestEntry] = field(default_factory=dict)
     _store: chunks.ChunkStore | None = None
     _store_lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def replaced(self, key: str, stored_rel: str) -> ManifestEntry | None:
+        """Lustro z historią: wpis poprzedniej postaci pliku, jeśli leży pod tą samą nazwą."""
+        if self.history is None:
+            return None
+        previous = self.previous.get(key)
+        return previous if previous is not None and previous.stored == stored_rel else None
 
     def chunk_store(self) -> chunks.ChunkStore:
         """Magazyn fragmentów powstaje dopiero przy pierwszym dużym pliku."""
@@ -1563,19 +1714,25 @@ def _store_one(item: PlannedFile, ctx: _PassContext) -> ManifestEntry | None:
     stored_rel = ctx.version_prefix + item.key + planned_suffix(config, item.meta.size)
     target = ctx.destination / stored_rel
     ctx.dirs.ensure(target.parent)
+    # Lustro z historią: gdy pod tą nazwą leży poprzednia postać pliku, nowa powstaje obok niej
+    # i zajmuje jej miejsce dopiero po sprawdzeniu (zob. ``_swap_in``).
+    replaced = ctx.replaced(item.key, stored_rel)
     if _is_recipe_path(stored_rel):
-        return _store_chunked(item, ctx, stored_rel, target)
+        return _store_chunked(item, ctx, stored_rel, target, replaced)
 
     # Kopia dużego zbioru trwa godzinami, a użytkownik przez ten czas pracuje
     # na plikach źródłowych. Stan pliku sprzed odczytu porównujemy ze stanem po
     # zapisie, żeby rozpoznać plik zmieniony nam pod ręką — jego bajty mogą być
     # sklejką starej i nowej treści i nie wolno wpisać go do spisu treści.
     before = _source_fingerprint(item.source)
+    staged = target
     if config.encrypt:
+        if replaced is not None:
+            staged = Path(str(target) + ".part")
         hasher = hashlib.sha256()
         stored_size = crypto.encrypt_file(
             item.source,
-            target,
+            staged,
             ctx.keyring,  # type: ignore[arg-type]
             progress=reporter.advance,
             cancel=lambda: reporter.cancelled,
@@ -1584,11 +1741,13 @@ def _store_one(item: PlannedFile, ctx: _PassContext) -> ManifestEntry | None:
         digest = hasher.hexdigest()
         after = _source_fingerprint(item.source)
         if not _stable(before, after):
+            if staged != target:
+                _unlink_quiet(staged)
             return None
         # Kontener .cvlt dostaje czas modyfikacji źródła, żeby wznawianie
         # rozpoznawało zapisane pliki tak samo jak w kopii jawnej.
         with contextlib.suppress(OSError):
-            os.utime(long_path(target), (after[1], after[1]))  # type: ignore[index]
+            os.utime(long_path(staged), (after[1], after[1]))  # type: ignore[index]
     else:
         pending = _write_stored(item.source, target, reporter)
         after = _source_fingerprint(item.source)
@@ -1596,20 +1755,34 @@ def _store_one(item: PlannedFile, ctx: _PassContext) -> ManifestEntry | None:
             pending.discard()
             return None
         try:
-            pending.commit(after[1])  # type: ignore[index]
+            if replaced is not None and pending.temp is not None:
+                pending.seal(after[1])  # type: ignore[index]
+                staged = pending.temp
+            else:
+                pending.commit(after[1])  # type: ignore[index]
         except BaseException:
             pending.discard()
             raise
         stored_size, digest = pending.written, pending.digest
 
+    verify = None
     if config.verify_after_write:
+        def verify(path: Path) -> None:
+            _verify_stored(path, digest, config.encrypt, ctx.keyring, reporter)
+    if staged != target:
+        _swap_in(ctx, item.key, replaced, staged, target, verify)  # type: ignore[arg-type]
+    elif verify is not None:
         try:
-            _verify_stored(target, digest, config.encrypt, ctx.keyring, reporter)
+            verify(target)
         except EngineError:
-            # Plik nie zgadza się ze źródłem, a ma już czas modyfikacji źródła —
-            # zostawiony, zostałby przy wznowieniu uznany za poprawny.
+            # Plik nie zgadza się ze źródłem, a ma już czas modyfikacji źródła.
+            # Zostawiony, zostałby przy wznowieniu uznany za poprawny.
             _unlink_quiet(target)
             raise
+    if ctx.history is not None and item.reason == "brak w kopii":
+        # Po awarii między odłożeniem poprzednika do historii a podmianą nowa postać została
+        # pod nazwą tymczasową. Plik jest już zapisany od nowa, więc tamta jest zbędna.
+        _unlink_quiet(Path(str(target) + ".part"))
 
     return ManifestEntry(
         size=after[0],  # type: ignore[index]
@@ -1618,6 +1791,32 @@ def _store_one(item: PlannedFile, ctx: _PassContext) -> ManifestEntry | None:
         stored=stored_rel,
         stored_size=stored_size,
     )
+
+
+def _swap_in(
+    ctx: _PassContext,
+    key: str,
+    replaced: ManifestEntry,
+    staged: Path,
+    target: Path,
+    verify: Callable[[Path], None] | None,
+) -> None:
+    """Lustro z historią: nowa postać pliku zajmuje miejsce dotychczasowej.
+
+    Kolejność chroni poprzednią postać: najpierw sprawdzenie nowej, potem przeniesienie
+    dotychczasowej do historii, na końcu podmiana. Awaria między dwoma ostatnimi krokami
+    zostawia poprzednią postać w historii, a nową pod nazwą tymczasową. Następny przebieg
+    widzi wtedy brak pliku w lustrze i zapisuje go od nowa.
+    """
+    assert ctx.history is not None
+    try:
+        if verify is not None:
+            verify(staged)
+        ctx.history.displace(key, replaced)
+        _replace(staged, target)
+    except BaseException:
+        _unlink_quiet(staged)
+        raise
 
 
 def planned_suffix(config: BackupConfig, size: int) -> str:
@@ -1635,7 +1834,9 @@ def _is_recipe_path(stored: str) -> bool:
     return stored.endswith(chunks.RECIPE_SUFFIX) or stored.endswith(chunks.RECIPE_SUFFIX + ENCRYPTED_SUFFIX)
 
 
-def _store_chunked(item: PlannedFile, ctx: _PassContext, stored_rel: str, target: Path) -> ManifestEntry | None:
+def _store_chunked(
+    item: PlannedFile, ctx: _PassContext, stored_rel: str, target: Path, replaced: ManifestEntry | None = None
+) -> ManifestEntry | None:
     """Duży plik: brakujące fragmenty do magazynu, a do wersji — przepis.
 
     Te same zasady co przy zwykłym pliku: plik zmieniony w trakcie odczytu nie
@@ -1653,16 +1854,24 @@ def _store_chunked(item: PlannedFile, ctx: _PassContext, stored_rel: str, target
     after = _source_fingerprint(item.source)
     if not _stable(before, after):
         return None
-    stored_size = chunks.write_recipe(target, recipe, ctx.keyring)
+    staged = Path(str(target) + ".part") if replaced is not None else target
+    stored_size = chunks.write_recipe(staged, recipe, ctx.keyring)
     with contextlib.suppress(OSError):
-        os.utime(long_path(target), (after[1], after[1]))  # type: ignore[index]
+        os.utime(long_path(staged), (after[1], after[1]))  # type: ignore[index]
+    verify = None
     if ctx.config.verify_after_write:
-        check = chunks.verify_recipe(chunks.read_recipe(target, ctx.keyring), store)
-        if check != recipe.sha256:
+        def verify(path: Path) -> None:
+            _same_or_fail(chunks.verify_recipe(chunks.read_recipe(path, ctx.keyring), store), recipe.sha256)
+    if staged != target:
+        _swap_in(ctx, item.key, replaced, staged, target, verify)  # type: ignore[arg-type]
+    elif verify is not None:
+        try:
+            verify(target)
+        except EngineError:
             _unlink_quiet(target)
-            raise EngineError(
-                tr("Weryfikacja po zapisie nie powiodła się — zapisane dane różnią się od źródła.")
-            )
+            raise
+    if ctx.history is not None and item.reason == "brak w kopii":
+        _unlink_quiet(Path(str(target) + ".part"))
     return ManifestEntry(
         size=recipe.size,
         mtime=after[1],  # type: ignore[index]
@@ -1678,6 +1887,8 @@ def _same_space(stored: str, version_prefix: str, manifest: Manifest) -> bool:
     if version_prefix:
         return stored.startswith(version_prefix)
     first = stored.split("/", 1)[0]
+    if first == HISTORY_DIR:
+        return False  # pełny obraz dnia w historii lustra: plik stamtąd nie leży w lustrze
     return not (_VERSION_NAME.match(first) and first in manifest.runs)
 
 
@@ -1690,7 +1901,8 @@ def _version_dirs(destination: Path) -> list[str]:
 
 
 def _finish_chunk_store(
-    ctx: _PassContext, manifest: Manifest, stamp: str, pruned: list[str], cancelled: bool
+    ctx: _PassContext, manifest: Manifest, stamp: str, pruned: list[str], cancelled: bool,
+    expired: Iterable[str] = (),
 ) -> None:
     """Lista przepisów wersji i sprzątanie nieużywanych fragmentów.
 
@@ -1713,10 +1925,14 @@ def _finish_chunk_store(
         chunks.write_version_list(store, stamp, recipes)
         for version in pruned:
             chunks.remove_version_list(store, version)
+        for folder in expired:
+            chunks.remove_version_list(store, f"{HISTORY_DIR}/{folder}")
         if cancelled or not (pruned or not stamp):
             return
+        # Przepisy odłożone do historii lustra nadal trzymają swoje fragmenty.
+        kept = [f"{HISTORY_DIR}/{name}" for name in history.folders(ctx.destination)]
         removed, freed = chunks.collect_garbage(
-            store, [*_version_dirs(ctx.destination), ""], cancel=lambda: ctx.reporter.cancelled
+            store, [*_version_dirs(ctx.destination), "", *kept], cancel=lambda: ctx.reporter.cancelled
         )
     except (OSError, crypto.CryptoError) as exc:
         log.warning("Porządkowanie magazynu fragmentów pominięte: %s", exc)
@@ -1770,6 +1986,7 @@ def _run_backup_pass(
         for key, entry in manifest.entries.items()
         if key.partition("/")[0] not in own_labels
     }
+    known_roots = set(manifest.roots)
     manifest.roots.update({r.label: str(r.path) for r in plan.roots})
 
     # Katalog wersji wybrał już ``plan_backup`` — dzięki temu plan wie, gdzie
@@ -1804,6 +2021,18 @@ def _run_backup_pass(
     checkpoints = _Checkpoints(manifest, run_state)
     checkpoints.start()
 
+    #: Lustro z historią: poprzednie postacie plików i opis zmian tego przebiegu.
+    recorder: history.Recorder | None = None
+    if config.structure == "history":
+        recorder = history.Recorder(
+            destination, plan.history_folder or history.new_folder(destination), plan.mtime_tolerance
+        )
+        recorder.begin(own_labels, known_roots)
+        checkpoints.on_flush = recorder.flush
+        for key in plan.adopted:
+            if key not in manifest.entries:
+                recorder.added(key)  # plik leżał w lustrze, ale spis treści o nim nie wiedział
+
     result = OperationResult(ok=True, output_path=str(destination / version_prefix.rstrip("/")))
     total = len(plan.to_copy)
     reporter.stage(
@@ -1829,6 +2058,8 @@ def _run_backup_pass(
     unstable: list[str] = []
     #: Pliki uszkodzone w kopii, zapisane w tym przebiegu od nowa (zob. ``DAMAGED_NAME``).
     repaired: list[str] = []
+    #: Pliki, których wbrew spisowi nie ma już w kopii: ich dawny wpis nie może wrócić do spisu.
+    gone: set[str] = set()
     if plan.adopted:
         reporter.stage(
             tr("Pomijam pliki, które już są w tej wersji kopii: {count}.").format(
@@ -1844,6 +2075,8 @@ def _run_backup_pass(
         reporter=reporter,
         dirs=dirs,
         total=total,
+        history=recorder,
+        previous=manifest.entries,
     )
     cancelled = lambda: reporter.cancelled  # noqa: E731
 
@@ -1892,7 +2125,17 @@ def _run_backup_pass(
         ):
             # Plik przekroczył próg zapisu fragmentami (albo zmieniono szyfrowanie):
             # stara postać w tym samym katalogu zostałaby obok nowej na zawsze.
-            _unlink_quiet(destination / previous.stored)
+            if recorder is None:
+                _unlink_quiet(destination / previous.stored)
+            else:
+                try:
+                    if not recorder.displace(item.key, previous):
+                        _unlink_quiet(destination / previous.stored)
+                except OSError as exc:
+                    log.warning("Poprzednia postać pliku %s nie trafiła do historii i zostaje w lustrze: %s",
+                                item.key, exc)
+        if previous is None and recorder is not None:
+            recorder.added(item.key)
         checkpoints.set(item.key, entry)
         if item.reason == "uszkodzony":
             repaired.append(item.key)
@@ -1905,6 +2148,8 @@ def _run_backup_pass(
     try:
         for item, entry, error in unordered_map(lambda it: _store_one(it, ctx), plan.to_copy, workers, cancelled):
             settle(item, entry, error, final=False)
+        if plan.to_copy:
+            log.info("Zapis: %d plików w %.0f s.", result.files_done, time.monotonic() - started)
         if locked_items and not (result.cancelled or reporter.cancelled):
             reporter.stage(
                 tr("Ponawiam {count} {files}…").format(
@@ -1925,13 +2170,25 @@ def _run_backup_pass(
         # Pliki niezmienione: w trybie wersjonowanym podpinamy je do nowej wersji
         # twardym dowiązaniem, więc każdy katalog z datą jest kompletny,
         # a zajmuje tyle miejsca, ile faktycznie nowych danych.
-        if plan.unchanged and (config.structure == "dated" or plan.moved):
+        # Lustro z historią założone na kopii z wersjami z datą: plik bez zmian leży jeszcze
+        # w folderze wersji. Trafia do lustra dowiązaniem, tak jak do nowej wersji z datą.
+        outside = 0
+        if recorder is not None:
+            outside = sum(
+                1 for key, entry in plan.unchanged.items() if entry.stored != key + entry_suffix(entry, config)
+            ) - plan.moved
+        if plan.unchanged and (config.structure == "dated" or plan.moved or outside > 0):
             if config.structure != "dated":
-                reporter.stage(
-                    tr("Przenoszenie plików, które zmieniły miejsce w źródle: {count}…").format(
-                        count=plan.moved
+                if plan.moved:
+                    reporter.stage(
+                        tr("Przenoszenie plików, które zmieniły miejsce w źródle: {count}…").format(
+                            count=plan.moved
+                        )
                     )
-                )
+                if outside > 0:
+                    reporter.stage(
+                        tr("Podpinanie do lustra plików z folderów wersji z datą: {count}…").format(count=outside)
+                    )
             elif plan.hardlinks:
                 reporter.stage(
                     tr("Podpinanie niezmienionych plików do nowej wersji: {count}…").format(
@@ -1948,6 +2205,10 @@ def _run_backup_pass(
                 )
             link_counter = itertools.count(1)
             link_total = len(plan.unchanged)
+            link_started = time.monotonic()
+            #: Pliki, których według spisu nic nie zmieniło, a których nie ma już w kopii.
+            missing: list[PlannedFile] = []
+            roots_by_label = {root.label: root for root in plan.roots}
 
             def link(pair: tuple[str, ManifestEntry]) -> ManifestEntry:
                 key, entry = pair
@@ -1964,6 +2225,18 @@ def _run_backup_pass(
                     if _is_cancellation(error):
                         result.cancelled = True
                         continue
+                    source = _source_path(key, roots_by_label) if isinstance(error, StoredMissing) else None
+                    if source is not None and key in plan.online:
+                        gone.add(key)  # zapis od nowa pobrałby plik z chmury: zostaje pominięty
+                        plan.online_skipped.append(key)
+                        continue
+                    if source is not None:
+                        gone.add(key)
+                        missing.append(PlannedFile(
+                            key=key, source=source, meta=FileMeta(entry.size, entry.mtime, entry.sha256),
+                            reason="brak w kopii",
+                        ))
+                        continue
                     log.error("Błąd podpinania %s: %s", key, error, exc_info=error)
                     result.errors.append(f"{key}: {error}")
                     result.skipped += 1
@@ -1979,22 +2252,54 @@ def _run_backup_pass(
                     if not plan.hardlinks:
                         linked_bytes += entry.size
                         run_state.done_bytes = result.bytes_done + linked_bytes
+                    if recorder is not None and key not in manifest.entries:
+                        recorder.added(key)  # plik przeniesiony w źródle: pod tą nazwą jest nowy
                     checkpoints.set(key, linked)
                     checkpoints.maybe_flush()
+            log.info("Podpinanie: %d plików w %.0f s.", linked_files, time.monotonic() - link_started)
+            if missing and not (result.cancelled or reporter.cancelled):
+                log.warning("W kopii brakuje %d plików, które według spisu w niej są. Zapisuję je od nowa.",
+                            len(missing))
+                reporter.stage(
+                    tr("Zapisuję od nowa pliki, których brakuje w kopii: {count}…").format(count=len(missing))
+                )
+                ctx.total += len(missing)
+                for item, stored, error in unordered_map(lambda it: _store_one(it, ctx), missing, workers, cancelled):
+                    settle(item, stored, error, final=True)
             if result.cancelled or reporter.cancelled:
                 raise OperationCancelled(tr("Operacja przerwana przez użytkownika."))
         else:
             new_entries.update(plan.unchanged)
 
-        if config.structure == "mirror" and config.delete_removed and plan.removed:
-            reporter.stage(
-                tr("Usuwanie z kopii plików skasowanych w źródle: {count}…").format(count=len(plan.removed))
-            )
+        if config.structure in ("mirror", "history") and config.delete_removed and plan.removed:
+            if recorder is None:
+                reporter.stage(
+                    tr("Usuwanie z kopii plików skasowanych w źródle: {count}…").format(count=len(plan.removed))
+                )
+            else:
+                reporter.stage(
+                    tr("Przenoszenie do historii plików skasowanych w źródle: {count}…").format(
+                        count=len(plan.removed)
+                    )
+                )
             for key in plan.removed:
+                reporter.check_cancel()
                 entry = manifest.entries.get(key)
-                if entry:
+                if not entry:
+                    continue
+                if recorder is None:
                     _unlink_quiet(destination / entry.stored)
-                    checkpoints.delete(key)
+                elif _same_space(entry.stored, version_prefix, manifest):
+                    try:
+                        if not recorder.displace(key, entry, history.REMOVED):
+                            _unlink_quiet(destination / entry.stored)
+                    except OSError as exc:
+                        # Plik zostaje w lustrze i w spisie treści do następnego przebiegu.
+                        log.warning("Pliku %s nie udało się przenieść do historii: %s", key, exc)
+                        continue
+                # (plik leżący w folderze wersji z datą zostaje tam jako historia tamtego układu)
+                checkpoints.delete(key)
+                checkpoints.maybe_flush()
 
     except OperationCancelled:
         result.cancelled = True
@@ -2009,7 +2314,7 @@ def _run_backup_pass(
         # wskrzesić wpisu pliku skasowanego przed chwilą przez ``delete_removed``.
         carried = 0
         for key, entry in plan.unchanged.items():
-            if key not in new_entries:
+            if key not in new_entries and key not in gone:
                 new_entries[key] = entry
                 carried += 1
         for key in plan.removed:
@@ -2017,6 +2322,14 @@ def _run_backup_pass(
             if entry is not None and key not in new_entries and _stored_exists(destination, entry):
                 new_entries[key] = entry
                 carried += 1
+        if recorder is not None:
+            # Plik, którego nie udało się zapisać, ma w lustrze poprzednią postać. Jej wpis
+            # zostaje w spisie: po nim następny przebieg pozna, co odłożyć do historii.
+            for item in plan.to_copy:
+                entry = manifest.entries.get(item.key)
+                if entry is not None and item.key not in new_entries and item.key not in gone:
+                    new_entries[item.key] = entry
+                    carried += 1
         if result.cancelled and carried:
             log.info("Zachowano %d wpisów z poprzedniej kopii mimo przerwania.", carried)
 
@@ -2041,6 +2354,11 @@ def _run_backup_pass(
             manifest.versions.append(stamp)
 
         pruned: list[str] = []
+        expired: list[str] = []
+        if recorder is not None:
+            if not result.cancelled:
+                recorder.filled(own_labels)
+            recorder.flush(end=True)
         if result.cancelled:
             # Przerwanie (także wyłączanie komputera) nie może czekać na zapis
             # wielusetmegabajtowego manifestu. Punkt kontrolny w dzienniku
@@ -2049,10 +2367,30 @@ def _run_backup_pass(
         else:
             # Czyścimy historię tylko po pełnym, nieprzerwanym przebiegu — inaczej
             # skasowalibyśmy starą wersję, mając w zamian kopię niekompletną.
+            tidy_started = time.monotonic()
             if config.structure == "dated" and _retention_active(config):
                 pruned = _prune_versions(destination, manifest, config, reporter, own_labels)
+            if recorder is not None and config.history_days > 0:
+                # Folder historii, z którego spis treści nadal bierze pliki (pełny obraz dnia
+                # po zmianie układu, jeszcze niepodpięty do lustra), nie może zniknąć.
+                needed = {recorder.folder} | {
+                    entry.stored.split("/", 2)[1]
+                    for entry in manifest.entries.values()
+                    if entry.stored.startswith(HISTORY_DIR + "/")
+                }
+                expired = history.prune(destination, own_labels, config.history_days, _remove_tree, keep=needed)
+                if expired:
+                    reporter.stage(
+                        tr("Usunięto historię zmian starszą niż {days} dni (foldery: {count}).").format(
+                            days=config.history_days, count=len(expired)
+                        )
+                    )
             manifest.save()
-        _finish_chunk_store(ctx, manifest, stamp, pruned, result.cancelled)
+            log.info("Porządki i zapis spisu: %.0f s (usunięte wersje: %d, foldery historii: %d).",
+                     time.monotonic() - tidy_started, len(pruned), len(expired))
+        if recorder is not None and recorder.kept:
+            log.info("Historia zmian: %d poprzednich postaci plików w %s.", recorder.kept, recorder.rel)
+        _finish_chunk_store(ctx, manifest, stamp, pruned, result.cancelled, expired)
         if repaired:  # nowe zapisy są już w spisie albo w dzienniku punktów kontrolnych
             _forget_damaged(destination, set(repaired))
             result.notes.append(tr("Pliki uszkodzone w kopii zapisane od nowa: {count}.").format(
@@ -2099,33 +2437,56 @@ def _link_into_version(
         dirs.ensure(new_path.parent)
     else:
         new_path.parent.mkdir(parents=True, exist_ok=True)
+    linked = ManifestEntry(entry.size, entry.mtime, entry.sha256, new_rel, entry.stored_size, entry.chunked)
 
-    try:
-        st = os.stat(long_path(new_path))
-    except OSError:
-        st = None
-    if st is not None:
-        expected_size = entry.stored_size or entry.size
-        if st.st_size == expected_size and abs(st.st_mtime - entry.mtime) <= tolerance:
-            return ManifestEntry(entry.size, entry.mtime, entry.sha256, new_rel, entry.stored_size, entry.chunked)
-        # W docelowej wersji leży plik, który **nie** jest kopią tego wpisu —
-        # pozostałość po przerwanym zapisie albo plik zmieniony w trakcie
-        # kopiowania. Uznanie go za gotowy zapisałoby w manifeście kłamstwo.
-        _unlink_quiet(new_path)
-
+    # Najpierw samo dowiązanie. W nowej wersji pliku prawie nigdy jeszcze nie ma, więc
+    # pytanie nośnika „czy coś tu leży” przed każdym dowiązaniem było drugą operacją na
+    # każdy z milionów niezmienionych plików. Odpowiedź daje samo dowiązanie.
+    occupied = not hardlinks
     if hardlinks:
         try:
             os.link(long_path(old_path), long_path(new_path))
-            return ManifestEntry(entry.size, entry.mtime, entry.sha256, new_rel, entry.stored_size, entry.chunked)
+            return linked
+        except FileExistsError:
+            occupied = True
         except OSError as exc:
-            log.debug("Twarde dowiązanie nie powiodło się (%s) — kopiuję %s", exc, key)
+            if not _lexists(old_path):
+                raise StoredMissing(key) from exc
+            log.debug("Twarde dowiązanie nie powiodło się (%s), kopiuję %s", exc, key)
+            occupied = True  # nie wiemy, czy coś leży pod nową nazwą: rozstrzyga nośnik
+
+    if occupied:
+        try:
+            st = os.stat(long_path(new_path))
+        except OSError:
+            st = None
+        if st is not None:
+            expected_size = entry.stored_size or entry.size
+            if st.st_size == expected_size and abs(st.st_mtime - entry.mtime) <= tolerance:
+                return linked
+            # W docelowej wersji leży plik, który **nie** jest kopią tego wpisu:
+            # pozostałość po przerwanym zapisie albo plik zmieniony w trakcie
+            # kopiowania. Uznanie go za gotowy zapisałoby w manifeście kłamstwo.
+            _unlink_quiet(new_path)
+            if hardlinks:
+                try:
+                    os.link(long_path(old_path), long_path(new_path))
+                    return linked
+                except OSError as exc:
+                    log.debug("Twarde dowiązanie nie powiodło się (%s), kopiuję %s", exc, key)
 
     try:
         _duplicate_file(old_path, new_path, reporter)
     except OSError as exc:
+        if not _lexists(old_path):
+            raise StoredMissing(key) from exc
         log.warning("Nie udało się przenieść %s do nowej wersji: %s", key, exc)
         return entry
-    return ManifestEntry(entry.size, entry.mtime, entry.sha256, new_rel, entry.stored_size, entry.chunked)
+    return linked
+
+
+def _lexists(path: Path) -> bool:
+    return os.path.lexists(long_path(path))
 
 
 def _duplicate_file(src: Path, dst: Path, reporter: Reporter) -> None:
@@ -2390,7 +2751,11 @@ def _verify_stored(
             return
         crypto.verify_file(target, keyring, cancel=lambda: reporter.cancelled)
         return
-    actual = hash_file(target, cancel=lambda: reporter.cancelled)
+    _same_or_fail(hash_file(target, cancel=lambda: reporter.cancelled), expected_sha)
+
+
+def _same_or_fail(actual: str, expected_sha: str) -> None:
+    """Zapis ma tę samą sumę co źródło albo przebieg dostaje błąd. Jedno miejsce komunikatu."""
     if actual != expected_sha:
         raise EngineError(tr("Weryfikacja po zapisie nie powiodła się — zapisane dane różnią się od źródła."))
 
@@ -2764,7 +3129,7 @@ def source_labels(sources: Iterable[str]) -> list[str]:
     for raw in sources:
         base = SourceRoot.make(raw).label
         label, suffix = base, 2
-        while label in labels:
+        while label in labels or _reserved_label(label):
             label = f"{base}_{suffix}"
             suffix += 1
         labels.append(label)
@@ -2869,7 +3234,10 @@ def suggest_continuation(info: DestinationInfo, labels: Iterable[str]) -> Versio
 def describe_version(run: VersionState) -> str:
     """Opis wersji dla człowieka: data utworzenia, data uzupełnienia i stan."""
     created, _, updated = run.name.partition(VERSION_UPDATE_SEPARATOR)
-    when = beat.describe(created) if created else tr("kopia lustrzana")
+    if created:
+        when = beat.describe(created)
+    else:
+        when = tr("lustro z historią zmian") if run.structure == "history" else tr("kopia lustrzana")
     if updated:
         when += tr(", uzupełniona {when}").format(when=beat.describe(updated))
     if not run.known:
@@ -2895,6 +3263,145 @@ def describe_version(run: VersionState) -> str:
     else:
         state = tr("niedokończona")
     return f"{when} — {state}"
+
+
+# ------------------------------------------------ zmiana układu na lustro z historią
+
+
+@dataclass
+class LayoutChange:
+    """Wynik przejścia kopii z wersji z datą na lustro z historią zmian."""
+
+    #: źródła, których najnowsza wersja stała się lustrem samą zmianą nazwy folderu
+    mirrored: list[str] = field(default_factory=list)
+    #: źródła, których pliki trafią do lustra dopiero przy najbliższej kopii (dowiązaniami)
+    deferred: list[str] = field(default_factory=list)
+    #: foldery wersji z datą przeniesione do historii
+    archived: list[str] = field(default_factory=list)
+
+
+def convert_to_history(
+    destination: str | os.PathLike[str], sources: Iterable[str], reporter: Reporter | None = None
+) -> LayoutChange:
+    """Przestawia kopię z wersji z datą na lustro z historią zmian bez kopiowania danych.
+
+    * Folder źródła z najnowszej wersji przechodzi zmianą nazwy do katalogu kopii i staje się
+      lustrem. Warunek: wszystkie pliki źródła leżą w tej jednej wersji, wersja nie ma pieczęci
+      Sigelith (pieczęć obejmuje pliki w jej folderze) i nie trwa jej nagrywanie na płytę.
+      Źródło, które warunku nie spełnia, zostaje na miejscu: jego pliki trafią do lustra
+      dowiązaniami przy najbliższej kopii.
+    * Foldery wersji z datą tego zadania przechodzą do ``Sigelith History`` jako pełne obrazy
+      dnia i znikają po okresie historii. Wersji innych zadań nic nie rusza.
+
+    Każda zmiana nazwy trafia najpierw do dziennika spisu treści (jak przy zmianie nazwy
+    wersji), więc po awarii w połowie spis treści sam dochodzi do stanu nośnika, a ponowne
+    uruchomienie kończy resztę.
+    """
+    reporter = reporter or Reporter()
+    root = Path(destination).resolve()
+    if not root.is_dir():
+        raise EngineError(tr("Katalog kopii nie istnieje: {path}").format(path=root))
+    own = set(source_labels(sources))
+    manifest = Manifest.load(root)
+    journal = ManifestJournal(root)
+    change = LayoutChange()
+    held = _held_versions(root)
+    reporter.stage(tr("Zmieniam układ kopii na lustro z historią zmian…"))
+
+    places: dict[str, set[str]] = {label: set() for label in own}
+    for key, entry in manifest.entries.items():
+        label = key.partition("/")[0]
+        if label in places:
+            first, _, rest = entry.stored.partition("/")
+            # plik wersji leży w ``wersja/źródło/…``; każde inne miejsce to nie jest jedna wersja
+            places[label].add(first if rest.startswith(label + "/") or first == label else "")
+    complete = True
+    for label in sorted(own):
+        used = places[label]
+        if not used or used == {label}:
+            continue  # nic w kopii albo już w lustrze
+        version = next(iter(used)) if len(used) == 1 else ""
+        run = manifest.runs.get(version) if version else None
+        movable = (
+            run is not None
+            and bool(_VERSION_NAME.match(version))
+            and version not in held
+            and not _lexists(root / label)
+            and Path(long_path(root / version / label)).is_dir()
+            and proof.read_seal(root / version) is None
+        )
+        if movable:
+            old = f"{version}/{label}"
+            journal.append([{"t": "rename", "from": old, "to": label}])
+            try:
+                os.rename(long_path(root / version / label), long_path(root / label))
+            except OSError as exc:
+                log.warning("Nie udało się przenieść %s do lustra: %s", old, exc)
+                movable = False
+        if not movable:
+            change.deferred.append(label)
+            continue
+        manifest.rename_version(old, label)
+        complete = complete and run.complete  # type: ignore[union-attr]
+        change.mirrored.append(label)
+        log.info("Źródło %s: wersja %s stała się lustrem.", label, version)
+
+    referenced = {entry.stored.partition("/")[0] for entry in manifest.entries.values()}
+    for version in list(manifest.versions):
+        reporter.check_cancel()
+        folder = root / version
+        run = manifest.runs.get(version)
+        labels_here = _labels_on_disk(folder)
+        if not (labels_here | set(run.labels if run is not None else ())) <= own:
+            continue  # wersja innego zadania piszącego do tego samego katalogu
+        if not Path(long_path(folder)).is_dir():
+            # Folder zniknął przy poprzedniej, urwanej próbie (jego źródła są już lustrem),
+            # a spis treści nie zdążył tego zapisać.
+            if version not in referenced:
+                manifest.versions = [name for name in manifest.versions if name != version]
+                manifest.runs.pop(version, None)
+            continue
+        if version in held:
+            log.info("Wersja %s zostaje na miejscu: trwa nagrywanie jej na płytę.", version)
+            continue
+        if not labels_here:
+            try:
+                os.rmdir(long_path(folder))  # po przeniesieniu źródeł nic w niej nie zostało
+            except OSError:
+                pass  # zostały pliki programu (np. pieczęć): folder idzie do historii
+            else:
+                manifest.versions = [name for name in manifest.versions if name != version]
+                manifest.runs.pop(version, None)
+                continue
+        moved = f"{HISTORY_DIR}/{version}"
+        if _lexists(root / moved):
+            continue
+        journal.append([{"t": "rename", "from": version, "to": moved}])
+        try:
+            history.mark_snapshot(folder)  # znak idzie razem z folderem
+            Path(long_path(history.base(root))).mkdir(parents=True, exist_ok=True)
+            os.rename(long_path(folder), long_path(root / moved))
+        except OSError as exc:
+            log.warning("Nie udało się przenieść wersji %s do historii: %s", version, exc)
+            continue
+        manifest.rename_version(version, moved)
+        with contextlib.suppress(OSError):  # lista przepisów dużych plików idzie za folderem
+            target = chunks.list_file(root, moved)
+            Path(long_path(target.parent)).mkdir(parents=True, exist_ok=True)
+            os.replace(long_path(chunks.list_file(root, version)), long_path(target))
+        change.archived.append(version)
+
+    mirror = manifest.runs.get("") or VersionState(name="")
+    mirror.structure = "history"
+    mirror.labels = sorted(set(mirror.labels) | own)
+    mirror.started = mirror.started or time.time()
+    mirror.complete = bool(change.mirrored) and not change.deferred and complete
+    mirror.finished = time.time() if mirror.complete else 0.0
+    manifest.runs[""] = mirror
+    manifest.save()
+    log.info("Zmiana układu na lustro z historią: źródła w lustrze %s, odłożone %s, wersje w historii %d.",
+             change.mirrored, change.deferred, len(change.archived))
+    return change
 
 
 # --------------------------------------------------------------- przywracanie
@@ -2929,13 +3436,17 @@ def plan_restore(
     layout: str = "tree",
     collision: str = "rename",
     reporter: Reporter | None = None,
+    before: str = "",
 ) -> RestorePlan:
     """Buduje listę plików do przywrócenia.
 
     Preferujemy manifest (zna oryginalne nazwy, rozmiary i katalogi źródłowe).
-    Jeśli go nie ma — bo katalog pochodzi z innego narzędzia albo został ręcznie
-    okrojony — przechodzimy drzewo i rozpoznajemy kontenery po sygnaturze pliku,
+    Jeśli go nie ma, bo katalog pochodzi z innego narzędzia albo został ręcznie
+    okrojony, przechodzimy drzewo i rozpoznajemy kontenery po sygnaturze pliku,
     a nie po rozszerzeniu.
+
+    ``before`` (lustro z historią zmian) podaje folder historii: plan odtwarza wtedy stan
+    kopii sprzed tamtego przebiegu, a nie stan dzisiejszy (zob. :func:`history.state_before`).
     """
     reporter = reporter or Reporter()
     root = Path(backup_root).resolve()
@@ -2947,6 +3458,13 @@ def plan_restore(
     items: list[RestoreItem] = []
     total = 0
 
+    if before and not manifest.entries:
+        # Bez spisu treści program zna tylko pliki leżące dziś w lustrze. Odtworzenie ich
+        # jako stanu sprzed wybranej kopii byłoby po cichu czymś innym, niż wybrał człowiek.
+        raise EngineError(
+            tr("W tym katalogu nie ma spisu treści kopii, więc nie da się odtworzyć stanu sprzed "
+               "wybranej kopii. Wybierz stan aktualny.")
+        )
     if manifest.entries:
         reporter.stage(
             tr("Wczytano manifest kopii: {count} {files}.").format(
@@ -2954,12 +3472,25 @@ def plan_restore(
                 files=plural(len(manifest.entries), "plik", "pliki", "plików"),
             )
         )
+        past: dict[str, history.Form | None] = {}
+        absent: set[str] = set()
+        if before:
+            if before not in history.folders(root):
+                raise EngineError(
+                    tr("Nie ma wersji kopii o nazwie {name} w katalogu {path}.").format(name=repr(before), path=root)
+                )
+            labels = {key.partition("/")[0] for key in manifest.entries} | set(manifest.roots)
+            past, absent = history.state_before(root, before, labels)
+            log.info("Stan sprzed %s: %d plików w innej postaci albo nieobecnych, źródła nieobecne: %d.",
+                     before, len(past), len(absent))
         for key, entry in manifest.entries.items():
+            label = key.partition("/")[0]
+            if key in past or label in absent:
+                continue  # wtedy plik miał inną postać albo nie istniał
             stored = root / entry.stored
             if not Path(long_path(stored)).exists():
-                log.warning("Pominięto %s — brak pliku %s", key, stored)
+                log.warning("Pominięto %s: brak pliku %s", key, stored)
                 continue
-            label = key.partition("/")[0]
             items.append(
                 RestoreItem(
                     key=key,
@@ -2971,6 +3502,25 @@ def plan_restore(
                 )
             )
             total += entry.size
+        for key, form in past.items():
+            label = key.partition("/")[0]
+            if form is None or label in absent:
+                continue
+            stored = root / form.stored
+            if not Path(long_path(stored)).exists():
+                log.warning("Pominięto %s: brak pliku %s", key, stored)
+                continue
+            items.append(
+                RestoreItem(
+                    key=key,
+                    stored=stored,
+                    size=form.size,
+                    encrypted=manifest.encrypted or stored.suffix == ENCRYPTED_SUFFIX,
+                    original_root=manifest.roots.get(label, ""),
+                    chunked=form.chunked,
+                )
+            )
+            total += form.size
         from_manifest = True
     else:
         reporter.stage(tr("Brak manifestu — skanuję katalog kopii."))
@@ -3012,7 +3562,7 @@ def _iter_all_files(root: Path) -> Iterable[Path]:
     ``os.walk(long_path(root))`` zwracałby ścieżki z prefiksem ``\?\``,
     których nie da się potem odnieść do ``root`` przez ``relative_to``.
     """
-    for _rel, path, _st in iter_tree(root, [chunks.CHUNK_DIR + "/*"], None):
+    for _rel, path, _st in iter_tree(root, [chunks.CHUNK_DIR + "/*", HISTORY_DIR + "/*"], None):
         yield path
 
 

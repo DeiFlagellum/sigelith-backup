@@ -18,7 +18,7 @@ from __future__ import annotations
 import contextlib
 import itertools
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import replace
 from pathlib import Path
 from typing import ClassVar
@@ -64,6 +64,7 @@ from .. import (
     crypto,
     engine,
     evidence,
+    history,
     i18n,
     offsite,
     paths,
@@ -230,6 +231,8 @@ class MainWindow(QMainWindow):
         self._after_worker: Callable[[], None] | None = None
         #: ten krok, gdy wątek już się zakończył, a krok czeka w kolejce zdarzeń okna
         self._follow_up: Callable[[], None] | None = None
+        #: szablony, których termin czeka na koniec innej kopii: wpis w dzienniku raz, nie co 30 s
+        self._schedule_waiting: set[str] = set()
         self._closing = False
         self._dest_timer = QTimer(self)
         self._dest_timer.setSingleShot(True)
@@ -440,8 +443,23 @@ class MainWindow(QMainWindow):
 
         # --- struktura ---
         struct_card = Card(tr("Układ kopii"), tr("Decyduje, czy zachowujemy historię wersji."))
-        self.structure_dated = QRadioButton(tr("Wersje z datą (zalecane)"))
-        self.structure_dated.setChecked(True)
+        self.structure_history = QRadioButton(tr("Lustro z historią zmian (zalecane)"))
+        self.structure_history.setChecked(True)
+        self.structure_history.setToolTip(
+            tr("Aktualne pliki leżą zawsze w jednym folderze, tak jak w źródle.\n"
+               "Zanim program nadpisze zmieniony plik, przenosi jego poprzednią wersję\n"
+               "do folderu „Sigelith History”. Kolejna kopia trwa tyle, ile jest zmian.")
+        )
+        self.history_days_spin = QSpinBox()
+        self.history_days_spin.setRange(0, 3650)
+        self.history_days_spin.setValue(90)
+        self.history_days_spin.setSuffix(tr(" dni"))
+        self.history_days_spin.setSpecialValueText(tr("bez końca"))
+        self.history_days_spin.setToolTip(
+            tr("Po tylu dniach poprzednia wersja zmienionego albo skasowanego pliku znika z historii.\n"
+               "0 = bez końca.")
+        )
+        self.structure_dated = QRadioButton(tr("Wersje z datą"))
         self.structure_dated.setToolTip(
             tr("Każdy przebieg tworzy osobny folder z datą i godziną.\n"
                "Pliki niezmienione są podpinane twardym dowiązaniem, więc historia\n"
@@ -452,7 +470,18 @@ class MainWindow(QMainWindow):
             tr("Jeden folder utrzymywany w zgodzie ze źródłem. Brak historii wersji,\n"
                "za to najprostsza struktura i najmniejsze zużycie miejsca.")
         )
-        self.structure_dated.toggled.connect(self._on_structure_changed)
+        for radio in (self.structure_history, self.structure_dated, self.structure_mirror):
+            radio.toggled.connect(self._on_structure_changed)
+        struct_card.add(self.structure_history)
+        struct_card.add(
+            field_help(tr("Jeden aktualny folder i osobno poprzednie wersje zmienionych plików. "
+                          "Kolejne kopie są najszybsze."))
+        )
+        history_row = QHBoxLayout()
+        history_row.addWidget(QLabel(tr("Zachowuj poprzednie wersje plików przez:")))
+        history_row.addWidget(self.history_days_spin)
+        history_row.addStretch(1)
+        struct_card.add_layout(history_row)
         struct_card.add(self.structure_dated)
         struct_card.add(
             field_help(tr("Każdy folder z datą jest kompletny — przywracanie nie wymaga sklejania wersji."))
@@ -547,9 +576,13 @@ class MainWindow(QMainWindow):
             tr("Domyślnie wyłączone. Przy włączonej opcji skasowanie pliku w źródle\n"
                "usuwa też jego jedyną kopię zapasową — operacja nieodwracalna."),
         )
-        self.delete_removed_cb.setEnabled(False)
+        self._delete_removed_tip = self.delete_removed_cb.toolTip()
         struct_card.add(self.delete_removed_cb)
         layout.addWidget(struct_card)
+        self._structure_seen = ""
+        #: katalog docelowy, dla którego układ dobrano już do istniejącej w nim kopii
+        self._layout_matched_for = ""
+        self._on_structure_changed()
 
         # --- ochrona ---
         crypto_card = Card(tr("Ochrona danych"), tr("Szyfrowanie i kontrola poprawności zapisu."))
@@ -664,6 +697,14 @@ class MainWindow(QMainWindow):
                "  node_modules/* — cały folder wraz z zawartością")
         )
         excl_card.add(self.excludes_edit)
+        self.skip_online_cb = checkbox(
+            tr("Pomijaj pliki dostępne tylko online (OneDrive i inne chmury)"),
+            tr("Plik „tylko online” leży w chmurze, a na dysku jest sam jego wpis. Odczyt\n"
+               "takiego pliku pobiera go z chmury, więc kopia potrafi ściągnąć całe konto.\n"
+               "Z tą opcją kopia niczego nie pobiera: plik bez zmian zostaje w kopii,\n"
+               "a nowy albo zmieniony jest pomijany i wykazany w wyniku."),
+        )
+        excl_card.add(self.skip_online_cb)
         excl_row = QHBoxLayout()
         excl_row.addWidget(
             button(tr("Przywróć domyślne"), tr("Wstawia zalecaną listę wykluczeń"), lambda: self.excludes_edit.setPlainText("\n".join(DEFAULT_EXCLUDES)))
@@ -786,6 +827,17 @@ class MainWindow(QMainWindow):
             ).format(count=len(pending))
         self.dest_info.setText(text)
 
+        # W katalogu jest już kopia: formularz przyjmuje jej układ, żeby zwykłe „Uruchom kopię”
+        # nie zmieniało go przez nieuwagę. Raz na katalog, więc świadomy wybór zostaje.
+        existing = ""
+        if info.mirror is not None:
+            existing = "history" if info.mirror.structure == "history" else "mirror"
+        elif info.runs:
+            existing = "dated"
+        if existing and path != self._layout_matched_for:
+            self._layout_matched_for = path
+            self._set_structure(existing)
+
         for run in info.runs:
             labels = ", ".join(run.labels) if run.labels else "—"
             self.version_combo.addItem(
@@ -827,16 +879,38 @@ class MainWindow(QMainWindow):
         self.retention_mode.setCurrentIndex(max(0, self.retention_mode.findData(mode)))
         self._retention_mode_changed()
 
-    def _on_structure_changed(self, dated: bool) -> None:
+    def _structure(self) -> str:
+        if self.structure_history.isChecked():
+            return "history"
+        return "dated" if self.structure_dated.isChecked() else "mirror"
+
+    def _set_structure(self, structure: str) -> None:
+        radio = {"history": self.structure_history, "dated": self.structure_dated}.get(structure)
+        (radio or self.structure_mirror).setChecked(True)
+
+    def _on_structure_changed(self, _checked: bool = False) -> None:
+        structure = self._structure()
+        dated = structure == "dated"
         for widget in (
             self.retention_mode, self.retention_spin, self.gfs_daily_spin,
             self.gfs_weekly_spin, self.gfs_monthly_spin,
         ):
             widget.setEnabled(dated)
         self.version_combo.setEnabled(dated)
+        self.history_days_spin.setEnabled(structure == "history")
         self.delete_removed_cb.setEnabled(not dated)
-        if dated:
-            self.delete_removed_cb.setChecked(False)
+        if structure == "history":
+            self.delete_removed_cb.setToolTip(
+                tr("Plik skasowany w źródle znika z lustra, ale nie z kopii: przechodzi do historii\n"
+                   "i zostaje w niej przez okres ustawiony wyżej.")
+            )
+        else:
+            self.delete_removed_cb.setToolTip(self._delete_removed_tip)
+        if structure != self._structure_seen:
+            # Zmiana układu ustawia opcję od nowa: w lustrze z historią skasowany plik tylko
+            # zmienia miejsce, w zwykłym lustrze znika na dobre, a wersje z datą jej nie mają.
+            self._structure_seen = structure
+            self.delete_removed_cb.setChecked(structure == "history")
 
     def _on_encrypt_toggled(self, enabled: bool) -> None:
         self.password_field.setEnabled(enabled)
@@ -898,7 +972,8 @@ class MainWindow(QMainWindow):
         return BackupConfig(
             sources=self.source_list.paths(),
             destination=self.dest_picker.path(),
-            structure="dated" if self.structure_dated.isChecked() else "mirror",
+            structure=self._structure(),
+            history_days=self.history_days_spin.value(),
             encrypt=self.encrypt_cb.isChecked(),
             verify_after_write=self.verify_cb.isChecked(),
             excludes=excludes,
@@ -912,6 +987,7 @@ class MainWindow(QMainWindow):
             delta=self.delta_cb.isChecked(),
             timestamp=self.timestamp_cb.isChecked(),
             sigelith=self.sigelith_cb.isChecked(),
+            skip_online=self.skip_online_cb.isChecked(),
         )
 
     def _preview_backup(self) -> None:
@@ -963,10 +1039,12 @@ class MainWindow(QMainWindow):
                 tr("Pliki uszkodzone w kopii, które zostaną zapisane od nowa: {count}.").format(count=damaged)
             )
         if plan.removed:
-            action = (
-                tr("zostaną usunięte z kopii") if plan.config.delete_removed
-                else tr("pozostaną w kopii")
-            )
+            if not plan.config.delete_removed:
+                action = tr("pozostaną w kopii")
+            elif plan.config.structure == "history":
+                action = tr("zostaną przeniesione do historii")
+            else:
+                action = tr("zostaną usunięte z kopii")
             parts.append(
                 tr("Pliki skasowane w źródle: {count} — {action}.").format(
                     count=len(plan.removed),
@@ -992,7 +1070,7 @@ class MainWindow(QMainWindow):
         config = self._current_config()
         keyring = self._make_keyring(self.password_field.password()) if config.encrypt else None
 
-        if config.delete_removed:
+        if config.delete_removed and config.structure != "history":  # w lustrze z historią nic nie ginie
             answer = QMessageBox.question(
                 self,
                 tr("Potwierdź usuwanie"),
@@ -1036,6 +1114,9 @@ class MainWindow(QMainWindow):
             return
         self._unattended = unattended
         if config.structure != "dated" or config.target_version:
+            if live and config.structure == "history":
+                # „Na bieżąco”: wiele małych przebiegów dziennie pisze do jednego folderu historii.
+                config = replace(config, history_daily=True, catchup_passes=0)
             self._start_backup_job(config, keyring, panel, on_success, description)
             return
 
@@ -1224,6 +1305,20 @@ class MainWindow(QMainWindow):
         source_card.add(self.restore_src)
         self.restore_info = field_help(tr("Wskaż folder kopii, aby zobaczyć jej zawartość."))
         source_card.add(self.restore_info)
+        self.restore_state_label = QLabel(tr("Stan kopii:"))
+        self.restore_state_combo = QComboBox()
+        self.restore_state_combo.setToolTip(
+            tr("Lustro z historią zmian: program odtworzy pliki w postaci sprzed wybranej kopii.\n"
+               "Pliki dodane później pominie, a zmienione i skasowane weźmie z historii.")
+        )
+        self.restore_state_combo.addItem(tr("aktualny (z ostatniej kopii)"), "")
+        state_row = QHBoxLayout()
+        state_row.addWidget(self.restore_state_label)
+        state_row.addWidget(self.restore_state_combo)
+        state_row.addStretch(1)
+        source_card.add_layout(state_row)
+        self.restore_state_label.hide()
+        self.restore_state_combo.hide()
         layout.addWidget(source_card)
 
         dest_card = Card(tr("Dokąd przywracamy"), tr("Miejsce i układ odtwarzanych plików."))
@@ -1355,9 +1450,33 @@ class MainWindow(QMainWindow):
         self.restore_dst.setEnabled(mode != "original")
         self._update_restore_readiness()
 
+    def _fill_restore_states(self, path: str, labels: Iterable[str] = ()) -> None:
+        """Lustro z historią zmian: lista przebiegów, sprzed których da się odtworzyć kopię.
+
+        ``labels`` to źródła ze spisu treści kopii. Przebieg, w którym do kopii weszły wszystkie
+        źródła (pierwsza kopia), nie trafia na listę: sprzed niego nie ma czego odtwarzać.
+        """
+        self.restore_state_combo.clear()
+        self.restore_state_combo.addItem(tr("aktualny (z ostatniej kopii)"), "")
+        runs = []
+        labels = set(labels)
+        if labels and path and Path(path).is_dir():
+            began: set[str] = set()
+            for name in reversed(history.folders(path)):
+                if history.is_snapshot(path, name):
+                    continue
+                began |= history.started_in(path, name)
+                if not labels <= began:
+                    runs.append(name)
+        for name in runs:
+            self.restore_state_combo.addItem(tr("sprzed kopii z {when}").format(when=beat.describe(name)), name)
+        self.restore_state_label.setVisible(bool(runs))
+        self.restore_state_combo.setVisible(bool(runs))
+
     def _inspect_backup(self, path: str) -> None:
         self._restore_encrypted = False
         if not path or not Path(path).is_dir():
+            self._fill_restore_states("")
             self.restore_info.setText(tr("Wskaż folder kopii, aby zobaczyć jej zawartość."))
             self._update_restore_readiness()
             return
@@ -1376,6 +1495,7 @@ class MainWindow(QMainWindow):
                     versions=manifest.versions,
                     runs=manifest.runs,
                 )
+        self._fill_restore_states(path, summary.roots if summary is not None else ())
         if summary is not None and summary.entry_count:
             when = time.strftime(tr("%d.%m.%Y %H:%M"), time.localtime(summary.updated))
             self._restore_encrypted = summary.encrypted
@@ -1570,7 +1690,7 @@ class MainWindow(QMainWindow):
             keyring = cloud.keyring_for(password)
             sent = offsite.upload(
                 roots, excludes, client, keyring, reporter.stage, reporter.advance,
-                lambda: reporter.cancelled, workers=template.workers,
+                lambda: reporter.cancelled, workers=template.workers, skip_online=template.skip_online,
             )
             notes = []
             if sent.ok and keep and len(offsite.list_snapshots(client)) > keep + 5:
@@ -1585,6 +1705,8 @@ class MainWindow(QMainWindow):
             if sent.skipped:
                 notes.append(tr("Pominięte (otwarte w innych programach albo zmienione w trakcie): {count}.").format(
                     count=len(sent.skipped)))
+            if sent.online_skipped:
+                notes.append(engine.online_note(sent.online_skipped))
             return engine.OperationResult(
                 ok=sent.ok, files_done=sent.files, bytes_done=sent.uploaded_bytes, errors=sent.errors,
                 cancelled=sent.cancelled, notes=notes,
@@ -1651,14 +1773,17 @@ class MainWindow(QMainWindow):
             if answer != QMessageBox.StandardButton.Yes:
                 return
 
-        self._launch_restore(source, destination, mode, collision, keyring)
+        self._launch_restore(source, destination, mode, collision, keyring,
+                             before=self.restore_state_combo.currentData() or "")
 
     def _launch_restore(self, source: str, destination: str, mode: str, collision: str,
-                        keyring: crypto.PasswordKeyring | None, private_ok: bool = False) -> None:
-        self._last_restore = (source, destination, mode, collision, keyring)
+                        keyring: crypto.PasswordKeyring | None, private_ok: bool = False,
+                        before: str = "") -> None:
+        self._last_restore = (source, destination, mode, collision, keyring, before)
 
         def job(reporter):
-            plan = engine.plan_restore(source, destination, layout=mode, collision=collision, reporter=reporter)
+            plan = engine.plan_restore(source, destination, layout=mode, collision=collision, reporter=reporter,
+                                       before=before)
             hidden = [] if private_ok else paths.private_appdata_folders(engine.restore_roots(plan))
             if hidden:
                 raise engine.PrivateAppDataTargets(hidden)
@@ -1693,10 +1818,10 @@ class MainWindow(QMainWindow):
         box.exec()
         if box.clickedButton() is not go:
             return
-        source, destination, mode, collision, keyring = self._last_restore
-        # wątek poprzedniej próby jeszcze się kończy — przywracanie ruszy po nim
+        source, destination, mode, collision, keyring, before = self._last_restore
+        # wątek poprzedniej próby jeszcze się kończy, przywracanie ruszy po nim
         self._after_worker = lambda: self._launch_restore(source, destination, mode, collision, keyring,
-                                                          private_ok=True)
+                                                          private_ok=True, before=before)
 
     # ------------------------------------------------------------ ekran szablonów
 
@@ -1777,6 +1902,12 @@ class MainWindow(QMainWindow):
             self._configure_offsite, icon="cloud-arrow-up",
         ))
         actions.addWidget(button(
+            tr("Zmień układ na lustro z historią…"),
+            tr("Przestawia szablon i jego kopię z wersji z datą na lustro z historią zmian.\n"
+               "Danych nie kopiuje od nowa."),
+            self._convert_layout, icon="layers",
+        ))
+        actions.addWidget(button(
             tr("Usuń"), tr("Usuwa szablon. Nie kasuje żadnych plików kopii."),
             self._delete_template, object_name="Danger", icon="trash",
         ))
@@ -1855,7 +1986,8 @@ class MainWindow(QMainWindow):
                "Utworzony: {created} • Ostatni przebieg: {last}").format(
                 sources=", ".join(template.sources) or "—",
                 destination=template.destination or "—",
-                structure=tr("wersje z datą") if template.structure == "dated" else tr("kopia lustrzana"),
+                structure={"dated": tr("wersje z datą"), "history": tr("lustro z historią zmian")}.get(
+                    template.structure, tr("kopia lustrzana")),
                 encrypt=yes if template.encrypt else no,
                 verify=yes if template.verify_after_write else no,
                 catchup=template.catchup_passes or tr("wyłączona"),
@@ -2008,6 +2140,9 @@ class MainWindow(QMainWindow):
             "delta": config.delta,
             "timestamp": config.timestamp,
             "sigelith": config.sigelith,
+            "skip_online": config.skip_online,
+            "history_days": config.history_days,
+            "delete_removed": config.delete_removed,
             "remember_password": self.remember_cb.isChecked(),
         }
         if existing is not None:
@@ -2078,8 +2213,10 @@ class MainWindow(QMainWindow):
         """Przenosi szablon do formularza kopii — wspólne dla listy szablonów i kreatora."""
         self.source_list.set_paths(template.sources)
         self.dest_picker.set_path(template.destination)
-        self.structure_dated.setChecked(template.structure == "dated")
-        self.structure_mirror.setChecked(template.structure != "dated")
+        self._layout_matched_for = self.dest_picker.path()  # układ podaje szablon, nie katalog
+        self._set_structure(template.structure)
+        self.history_days_spin.setValue(template.history_days)
+        self.delete_removed_cb.setChecked(template.delete_removed and template.structure != "dated")
         self.encrypt_cb.setChecked(template.encrypt)
         # Hasło w formularzu należy do poprzedniej kopii, a zapamiętanie hasła do szablonu.
         # Wcześniej pole „Zapamiętaj hasło” zostawało puste i zastąpienie szablonu po cichu
@@ -2097,6 +2234,7 @@ class MainWindow(QMainWindow):
         self.delta_cb.setChecked(template.delta)
         self.timestamp_cb.setChecked(template.timestamp)
         self.sigelith_cb.setChecked(template.sigelith)
+        self.skip_online_cb.setChecked(template.skip_online)
         self.excludes_edit.setPlainText("\n".join(template.excludes))
         self._go_to(self.PAGE_BACKUP)
 
@@ -2126,6 +2264,63 @@ class MainWindow(QMainWindow):
         if not self._require_template():
             return
         self._run_template_now(self.store.get_template(self.selected_template_id))
+
+    def _convert_layout(self) -> None:
+        """Przestawia szablon i jego kopię z wersji z datą na lustro z historią zmian."""
+        if not self._require_template():
+            return
+        template = self.store.get_template(self.selected_template_id)
+        title = tr("Zmiana układu kopii")
+        was_dated = template.structure == "dated"
+        # Lustro z historią, a w katalogu wciąż leżą foldery wersji z datą (przejście trafiło
+        # na nagrywanie płyty albo układ zmieniono w formularzu): przycisk je dokańcza.
+        leftover = False
+        if template.structure == "history":
+            try:
+                leftover = bool(engine.inspect_destination(template.destination).runs)
+            except OSError:
+                leftover = False
+        if not was_dated and not leftover:
+            QMessageBox.information(
+                self, title, tr("Ten szablon nie używa wersji z datą, więc nie ma czego zmieniać."))
+            return
+        answer = QMessageBox.question(
+            self,
+            title,
+            tr("Kopia szablonu „{name}” przejdzie z wersji z datą na lustro z historią zmian. "
+               "Dane nie są kopiowane od nowa:\n\n"
+               "• pliki najnowszej wersji staną się lustrem w katalogu kopii,\n"
+               "• starsze foldery z datą trafią do folderu „{folder}” i znikną po {days} dniach,\n"
+               "• pliki skasowane w źródle będą przechodzić do historii zamiast zostawać w kopii.\n\n"
+               "Dysk z kopią musi być podłączony. Czy kontynuować?").format(
+                name=template.name, folder=paths.HISTORY_DIR, days=template.history_days),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+
+        def job(reporter):
+            return engine.convert_to_history(template.destination, template.sources, reporter)
+
+        def done(change: engine.LayoutChange) -> None:
+            current = self.store.get_template(template.id) or template
+            current.structure = "history"
+            if was_dated:
+                # wersje z datą tej opcji nie miały; własny wybór w szablonie lustra zostaje
+                current.delete_removed = True
+            self.store.put_template(current)
+            self._refresh_templates()
+            text = tr("Układ kopii zmieniony. Źródła przeniesione do lustra: {mirrored}. "
+                      "Foldery z datą przeniesione do historii: {archived}.").format(
+                mirrored=len(change.mirrored), archived=len(change.archived))
+            if change.deferred:
+                text += " " + tr("Pliki pozostałych źródeł trafią do lustra przy najbliższej kopii.")
+            self.template_panel.set_stage(text)
+            self._set_status(text)
+
+        self._run_job(job, panel=self.template_panel, on_success=done,
+                      description=tr("zmiana układu kopii"), total_bytes=0)
 
     def _ask_template_password(self, template: Template) -> str:
         """Hasło do kopii z szablonu; pusty napis, gdy użytkownik zrezygnował.
@@ -2215,6 +2410,9 @@ class MainWindow(QMainWindow):
             delta=template.delta,
             timestamp=template.timestamp,
             sigelith=template.sigelith,
+            skip_online=template.skip_online,
+            history_days=template.history_days,
+            delete_removed=template.delete_removed and template.structure != "dated",
         )
 
         service = getattr(self, "scheduler_service", None)
@@ -2491,13 +2689,15 @@ class MainWindow(QMainWindow):
         return {
             "sources": self.source_list.paths(),
             "destination": self.dest_picker.path(),
-            "dated": self.structure_dated.isChecked(),
+            "structure": self._structure(),
+            "history_days": self.history_days_spin.value(),
             "encrypt": self.encrypt_cb.isChecked(),
             "verify": self.verify_cb.isChecked(),
             "thorough": self.thorough_cb.isChecked(),
             "delta": self.delta_cb.isChecked(),
             "timestamp": self.timestamp_cb.isChecked(),
             "sigelith": self.sigelith_cb.isChecked(),
+            "skip_online": self.skip_online_cb.isChecked(),
             "delete_removed": self.delete_removed_cb.isChecked(),
             "stamp_updates": self.stamp_updates_cb.isChecked(),
             "retention": self._retention_values(),
@@ -2513,14 +2713,16 @@ class MainWindow(QMainWindow):
     def _apply_form_state(self, state: dict[str, object]) -> None:
         self.source_list.set_paths(list(state["sources"]))
         self.dest_picker.set_path(str(state["destination"]))
-        self.structure_dated.setChecked(bool(state["dated"]))
-        self.structure_mirror.setChecked(not state["dated"])
+        self._layout_matched_for = self.dest_picker.path()
+        self._set_structure(str(state["structure"]))
+        self.history_days_spin.setValue(int(state["history_days"]))
         self.encrypt_cb.setChecked(bool(state["encrypt"]))
         self.verify_cb.setChecked(bool(state["verify"]))
         self.thorough_cb.setChecked(bool(state["thorough"]))
         self.delta_cb.setChecked(bool(state["delta"]))
         self.timestamp_cb.setChecked(bool(state["timestamp"]))
         self.sigelith_cb.setChecked(bool(state["sigelith"]))
+        self.skip_online_cb.setChecked(bool(state.get("skip_online", False)))
         self.delete_removed_cb.setChecked(bool(state["delete_removed"]))
         self.stamp_updates_cb.setChecked(bool(state["stamp_updates"]))
         values = dict(state["retention"])
@@ -2987,13 +3189,16 @@ class MainWindow(QMainWindow):
         if template is None:
             return
         if self._operation_in_progress():
-            log.info("Termin kopii „%s” — trwa inna operacja, sprawdzę ponownie.", template.name)
+            if template.id not in self._schedule_waiting:
+                self._schedule_waiting.add(template.id)
+                log.info("Termin kopii „%s”: trwa inna operacja, kopia ruszy po niej.", template.name)
             service = getattr(self, "scheduler_service", None)
             if reason == "connected" and service is not None:
                 # Termin codzienny wraca sam, bo warunek trwa. Podłączenie dysku to jedna
                 # chwila, więc harmonogram musi zgłosić je ponownie przy następnym sprawdzeniu.
                 service.retry_connected(template.id)
             return
+        self._schedule_waiting.discard(template.id)
         template.last_attempt = time.time()
         self.store.put_template(template)
         log.info("Kopia planowa „%s” (%s).", template.name, reason)

@@ -442,8 +442,13 @@ def verify_recipe(
 # ------------------------------------------------------------- sprzątanie
 
 
+def list_file(root: str | os.PathLike[str], version: str) -> Path:
+    """Plik listy przepisów wersji w katalogu kopii ``root`` (bez otwierania magazynu)."""
+    return Path(root) / CHUNK_DIR / _LISTS / f"{version or '_mirror'}.list"
+
+
 def list_path(store: ChunkStore, version: str) -> Path:
-    return store.dir / _LISTS / f"{version or '_mirror'}.list"
+    return list_file(store.root, version)
 
 
 def write_version_list(store: ChunkStore, version: str, recipes: Iterable[str]) -> None:

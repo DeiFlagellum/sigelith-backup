@@ -523,7 +523,6 @@ TEXTS: dict[str, str] = {
     "Wczytano szablon „{name}” do formularza.": "Template “{name}” loaded into the form.",
     "Wersja kopii nosi teraz nazwę {name}.": "The backup version is now named {name}.",
     "Wersja, licencja i użyta kryptografia": "Version, licence and the cryptography used",
-    "Wersje z datą (zalecane)": "Dated versions (recommended)",
     "Weryfikacja kopii": "Backup check",
     "Weryfikacja nie powiodła się: nieprawidłowe hasło lub uszkodzony plik.":
         "Verification failed: wrong password or a damaged file.",
@@ -774,14 +773,6 @@ TEXTS: dict[str, str] = {
         "Language, theme, default exclusions and environment details.",
     "Katalog docelowy leży wewnątrz źródła — wybierz inny.":
         "The destination folder is inside the source — choose another one.",
-    "Każdy przebieg tworzy folder z datą. Pliki niezmienione są podpinane dowiązaniem, "
-    "więc historia kosztuje tyle, ile realnie się zmieniło.":
-        "Every run creates a dated folder. Unchanged files are attached with a link, "
-        "so the history costs only as much as actually changed.",
-    "Każdy przebieg utworzy folder z datą. Pierwszy zajmie tyle, ile dane; "
-    "kolejne — tyle, ile realnie się zmieniło.":
-        "Every run will create a dated folder. The first takes as much space as the data; "
-        "later ones only as much as actually changed.",
     "Kopia powstanie w: {path}": "The backup will be created in: {path}",
     "Kopia trafi do: {path}": "The backup goes to: {path}",
     "Kopia: {what}": "Backup: {what}",
@@ -822,10 +813,6 @@ TEXTS: dict[str, str] = {
     "System plików: {filesystem}, klaster {cluster}": "File system: {filesystem}, cluster {cluster}",
     "Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.":
         "This folder is inside a source folder — choose another one.",
-    "Ten nośnik nie obsługuje twardych dowiązań, więc każda wersja z datą zajmie tyle "
-    "miejsca co pełna kopia. Przy tym nośniku rozważ „jedną aktualną kopię”.":
-        "This medium does not support hard links, so every dated version will take up as "
-        "much space as a full backup. With this medium, consider “one up-to-date copy”.",
     "To dysk systemowy — kopia nie przetrwa jego awarii. Jeśli masz drugi dysk albo "
     "pendrive, wybierz jego.":
         "This is the system drive — the backup will not survive its failure. If you have "
@@ -2581,4 +2568,74 @@ TEXTS: dict[str, str] = {
         'When a disc has been lost or destroyed, or an ISO image was never recorded — the program stops reminding you about it',
     'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
         'Remove disc {label} from the register? The program stops reminding you about this disc. It changes nothing on the disc itself, if you have it.',
+    'Zapisuję od nowa pliki, których brakuje w kopii: {count}…':
+        'Writing again the files that are missing from the backup: {count}…',
+    'Pominięte pliki dostępne tylko online (bez pobierania z chmury): {count}.':
+        'Skipped online-only files (nothing downloaded from the cloud): {count}.',
+    'Pomijaj pliki dostępne tylko online (OneDrive i inne chmury)':
+        'Skip online-only files (OneDrive and other cloud storage)',
+    'Plik „tylko online” leży w chmurze, a na dysku jest sam jego wpis. Odczyt\ntakiego pliku pobiera go z chmury, więc kopia potrafi ściągnąć całe konto.\nZ tą opcją kopia niczego nie pobiera: plik bez zmian zostaje w kopii,\na nowy albo zmieniony jest pomijany i wykazany w wyniku.':
+        'An online-only file lives in the cloud; the disk holds only its entry. Reading\nsuch a file downloads it, so a backup can pull down a whole account.\nWith this option the backup downloads nothing: an unchanged file stays in the backup,\nand a new or changed one is skipped and listed in the result.',
+    'Aktualne pliki leżą w jednym folderze, a poprzednie wersje zmienionych i skasowanych plików osobno, przez {days} dni. Kolejne kopie trwają tyle, ile jest zmian.':
+        'The current files sit in one folder, and previous versions of changed and deleted files are kept separately for {days} days. Later backups take only as long as there are changes.',
+    'Aktualne pliki leżą zawsze w jednym folderze, tak jak w źródle.\nZanim program nadpisze zmieniony plik, przenosi jego poprzednią wersję\ndo folderu „Sigelith History”. Kolejna kopia trwa tyle, ile jest zmian.':
+        'The current files always sit in one folder, just as at the source.\nBefore the program overwrites a changed file, it moves the previous version\nto the “Sigelith History” folder. The next backup takes only as long as there are changes.',
+    'Jeden aktualny folder i osobno poprzednie wersje zmienionych plików. Kolejne kopie są najszybsze.':
+        'One up-to-date folder, with previous versions of changed files kept separately. Later backups are the fastest.',
+    'Kopia szablonu „{name}” przejdzie z wersji z datą na lustro z historią zmian. Dane nie są kopiowane od nowa:\n\n• pliki najnowszej wersji staną się lustrem w katalogu kopii,\n• starsze foldery z datą trafią do folderu „{folder}” i znikną po {days} dniach,\n• pliki skasowane w źródle będą przechodzić do historii zamiast zostawać w kopii.\n\nDysk z kopią musi być podłączony. Czy kontynuować?':
+        'The backup of the template “{name}” will switch from dated versions to a mirror with change history. No data is copied again:\n\n• the files of the newest version become the mirror in the backup folder,\n• older dated folders move to the “{folder}” folder and disappear after {days} days,\n• files deleted at the source will move to the history instead of staying in the backup.\n\nThe drive with the backup must be connected. Continue?',
+    'Lustro z historią zmian (zalecane)':
+        'Mirror with change history (recommended)',
+    'Lustro z historią zmian: program odtworzy pliki w postaci sprzed wybranej kopii.\nPliki dodane później pominie, a zmienione i skasowane weźmie z historii.':
+        'Mirror with change history: the program restores the files as they were before the chosen backup.\nIt skips files added later and takes changed and deleted ones from the history.',
+    'Plik skasowany w źródle znika z lustra, ale nie z kopii: przechodzi do historii\ni zostaje w niej przez okres ustawiony wyżej.':
+        'A file deleted at the source disappears from the mirror but not from the backup: it moves to the history\nand stays there for the period set above.',
+    'Pliki pozostałych źródeł trafią do lustra przy najbliższej kopii.':
+        'The files of the remaining sources will reach the mirror at the next backup.',
+    'Po tylu dniach poprzednia wersja zmienionego albo skasowanego pliku znika z historii.\n0 = bez końca.':
+        'After this many days the previous version of a changed or deleted file disappears from the history.\n0 = forever.',
+    'Podpinanie do lustra plików z folderów wersji z datą: {count}…':
+        'Attaching files from dated version folders to the mirror: {count}…',
+    'Program będzie utrzymywał jeden folder zgodny ze źródłem. Poprzednie wersje zmienionych i skasowanych plików zachowa przez {days} dni w folderze „{folder}”.':
+        'The program will keep one folder in step with the source. It keeps previous versions of changed and deleted files for {days} days in the “{folder}” folder.',
+    'Przenoszenie do historii plików skasowanych w źródle: {count}…':
+        'Moving files deleted at the source to the history: {count}…',
+    'Przestawia szablon i jego kopię z wersji z datą na lustro z historią zmian.\nDanych nie kopiuje od nowa.':
+        'Switches the template and its backup from dated versions to a mirror with change history.\nNo data is copied again.',
+    'Stan kopii:':
+        'Backup state:',
+    'Ten szablon nie używa wersji z datą, więc nie ma czego zmieniać.':
+        'This template does not use dated versions, so there is nothing to change.',
+    'Układ kopii zmieniony. Źródła przeniesione do lustra: {mirrored}. Foldery z datą przeniesione do historii: {archived}.':
+        'Backup layout changed. Sources moved to the mirror: {mirrored}. Dated folders moved to the history: {archived}.',
+    'Usunięto historię zmian starszą niż {days} dni (foldery: {count}).':
+        'Removed change history older than {days} days (folders: {count}).',
+    'W tym katalogu nie ma spisu treści kopii, więc nie da się odtworzyć stanu sprzed wybranej kopii. Wybierz stan aktualny.':
+        'This folder has no backup table of contents, so the state from before the chosen backup cannot be restored. Choose the current state.',
+    'Wersje z datą':
+        'Dated versions',
+    'Zachowuj poprzednie wersje plików przez:':
+        'Keep previous versions of files for:',
+    'Zmiana układu kopii':
+        'Change backup layout',
+    'Zmieniam układ kopii na lustro z historią zmian…':
+        'Changing the backup layout to a mirror with change history…',
+    'Zmień układ na lustro z historią…':
+        'Switch to mirror with history…',
+    'aktualny (z ostatniej kopii)':
+        'current (from the last backup)',
+    'bez końca':
+        'forever',
+    'lustro (aktualny stan)':
+        'mirror (current state)',
+    'lustro z historią zmian':
+        'mirror with change history',
+    'poprzednie wersje plików sprzed {when}':
+        'previous versions of files (before {when})',
+    'sprzed kopii z {when}':
+        'before the backup of {when}',
+    'zmiana układu kopii':
+        'changing the backup layout',
+    'zostaną przeniesione do historii':
+        'they will be moved to the history',
 }

@@ -7,7 +7,7 @@ czasu, archiwa i płyty z pieczęcią) — i tylko wtedy, gdy z nich skorzystasz
 do Sigelith trafiają same skróty. Interfejs w 11 językach — tych samych
 co Sigelith Desktop i sigelith.org.
 
-![wersja](https://img.shields.io/badge/wersja-3.1.2-ff5c39) ![licencja](https://img.shields.io/badge/licencja-GPL--3.0--or--later-blue) ![python](https://img.shields.io/badge/python-3.11%2B-blue)
+![wersja](https://img.shields.io/badge/wersja-3.2.0-ff5c39) ![licencja](https://img.shields.io/badge/licencja-GPL--3.0--or--later-blue) ![python](https://img.shields.io/badge/python-3.11%2B-blue)
 
 **English:** [README.md](README.md) · **Strona:** <https://sigelith.org/backup/>
 

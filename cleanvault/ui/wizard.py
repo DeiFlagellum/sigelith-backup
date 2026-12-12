@@ -46,6 +46,7 @@ from ..log import get_logger
 from ..paths import (
     DRIVE_NETWORK,
     DRIVE_OPTICAL,
+    HISTORY_DIR,
     MANIFEST_NAME,
     drive_kind,
     is_system_drive,
@@ -475,8 +476,9 @@ class SetupWizard(QDialog):
              tr("Najszybsza i najmniejsza. Kopia odpowiada temu, co masz teraz — "
                 "bez historii wcześniejszych wersji.")),
             (tr("Historia zmian (zalecane)"),
-             tr("Każdy przebieg tworzy folder z datą. Pliki niezmienione są podpinane "
-                "dowiązaniem, więc historia kosztuje tyle, ile realnie się zmieniło.")),
+             tr("Aktualne pliki leżą w jednym folderze, a poprzednie wersje zmienionych "
+                "i skasowanych plików osobno, przez {days} dni. Kolejne kopie trwają tyle, "
+                "ile jest zmian.").format(days=Template().history_days)),
             (tr("Historia i szyfrowanie"),
              tr("Jak wyżej, a dodatkowo każdy plik trafia do kopii zaszyfrowany "
                 "(AES-256-GCM). Potrzebne przy kopii wożonej poza dom.")),
@@ -623,8 +625,9 @@ class SetupWizard(QDialog):
             lines.append(tr("Program będzie utrzymywał jeden folder zgodny ze źródłem. "
                             "Każdy kolejny przebieg dopisze tylko to, co się zmieniło."))
         else:
-            lines.append(tr("Każdy przebieg utworzy folder z datą. Pierwszy zajmie tyle, ile dane; "
-                            "kolejne — tyle, ile realnie się zmieniło."))
+            lines.append(tr("Program będzie utrzymywał jeden folder zgodny ze źródłem. Poprzednie wersje "
+                            "zmienionych i skasowanych plików zachowa przez {days} dni w folderze "
+                            "„{folder}”.").format(days=Template().history_days, folder=HISTORY_DIR))
         if profile == 2:
             lines.append(tr("Pliki w kopii będą zaszyfrowane; bez hasła nie da się ich odczytać."))
         if self.sigelith_cb.isChecked() and self._sigelith_dir is not None:
@@ -670,10 +673,6 @@ class SetupWizard(QDialog):
             lines.append(tr("System plików: {filesystem}, klaster {cluster}").format(
                 filesystem=info.filesystem, cluster=human_size(info.cluster)
             ))
-        if not info.hardlinks_likely:
-            lines.append(tr("Ten nośnik nie obsługuje twardych dowiązań, więc każda wersja z datą "
-                            "zajmie tyle miejsca co pełna kopia. Przy tym nośniku rozważ "
-                            "„jedną aktualną kopię”."))
         if info.entry_count:
             lines.append(tr("W tym katalogu jest już kopia ({count} {files}) — program ją uzupełni, "
                             "a nie nadpisze.").format(
@@ -735,16 +734,17 @@ class SetupWizard(QDialog):
             name=self._template_name(),
             sources=list(self._sources),
             destination=self._destination,
-            structure="mirror" if profile == 0 else "dated",
+            structure="mirror" if profile == 0 else "history",
             encrypt=profile == 2,
             excludes=excludes,
             schedule=schedule,
             schedule_time=at,
             sigelith=self.sigelith_cb.isChecked(),
         )
-        if template.structure == "dated":
-            # „Historia zmian” = kalendarz: gęsto dla świeżych zmian, rzadko dla dawnych
-            template.gfs_daily, template.gfs_weekly, template.gfs_monthly = 7, 4, 12
+        if template.structure == "history":
+            # „Historia zmian” = lustro z historią: skasowany plik przechodzi do historii
+            # i zostaje w niej tak długo jak poprzednie wersje zmienionych plików.
+            template.delete_removed = True
         scheduler.arm(template)
         if template.encrypt and self.remember_cb.isChecked():
             template.remember_password = secrets_store.save_password(template.id, self.password.password())

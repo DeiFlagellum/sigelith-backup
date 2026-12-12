@@ -180,9 +180,20 @@ def test_password_fields_clear_when_encryption_disabled(window):
 
 
 def test_structure_switch_toggles_related_options(window):
+    assert window.structure_history.isChecked(), "nowa kopia zaczyna od lustra z historią zmian"
+    assert window.history_days_spin.isEnabled() and window.history_days_spin.value() == 90
+    assert window.delete_removed_cb.isEnabled()
+    assert window.delete_removed_cb.isChecked(), "skasowany plik przechodzi do historii, więc nic nie ginie"
+    assert not window.retention_spin.isEnabled()
+    assert not window.version_combo.isEnabled()
+    history_tip = window.delete_removed_cb.toolTip()
+
     window.structure_mirror.setChecked(True)
     assert window.delete_removed_cb.isEnabled()
+    assert not window.delete_removed_cb.isChecked(), "w zwykłym lustrze plik znika na dobre: decyduje człowiek"
+    assert window.delete_removed_cb.toolTip() != history_tip
     assert not window.retention_spin.isEnabled()
+    assert not window.history_days_spin.isEnabled()
 
     assert not window.version_combo.isEnabled(), "kopia lustrzana nie ma wersji do uzupełniania"
 
@@ -191,6 +202,15 @@ def test_structure_switch_toggles_related_options(window):
     assert not window.delete_removed_cb.isChecked()
     assert window.retention_spin.isEnabled()
     assert window.version_combo.isEnabled()
+    assert not window.history_days_spin.isEnabled()
+
+    window.structure_history.setChecked(True)
+    assert window.delete_removed_cb.isChecked() and window.delete_removed_cb.toolTip() == history_tip
+    assert window.history_days_spin.isEnabled()
+    # własny wybór zostaje, dopóki układ się nie zmieni
+    window.delete_removed_cb.setChecked(False)
+    window._on_structure_changed()
+    assert not window.delete_removed_cb.isChecked()
 
 
 def test_restore_layout_original_disables_destination(window):
@@ -232,8 +252,11 @@ def test_all_interactive_controls_have_tooltips(window):
         window.catchup_spin,
         window.workers_spin,
         window.stamp_updates_cb,
+        window.structure_history,
+        window.history_days_spin,
         window.structure_dated,
         window.structure_mirror,
+        window.restore_state_combo,
         window.layout_combo,
         window.collision_combo,
         window.excludes_edit,
@@ -486,6 +509,266 @@ def test_update_stamp_switch_reaches_config_and_template(window, tmp_path, monke
     window.stamp_updates_cb.setChecked(True)
     window._load_template_to_form()
     assert window.stamp_updates_cb.isChecked() is False, "szablon ma wrócić do formularza ze swoim ustawieniem"
+
+
+def test_skip_online_switch_reaches_config_template_and_scheduled_run(window, tmp_path, monkeypatch):
+    """„Pomijaj pliki dostępne tylko online” trafia do ustawień kopii, do szablonu i z powrotem."""
+    from PySide6.QtWidgets import QMessageBox
+
+    source = tmp_path / "dane"
+    source.mkdir()
+    window.source_list.add_path(str(source))
+    window.dest_picker.set_path(str(tmp_path / "kopia"))
+
+    assert not window.skip_online_cb.isChecked(), "domyślnie wyłączone: kopia działa jak dotąd"
+    assert window._current_config().skip_online is False
+    window.skip_online_cb.setChecked(True)
+    assert window._current_config().skip_online is True
+    assert window._form_state()["skip_online"] is True
+
+    monkeypatch.setattr(window, "_ask_template_settings", lambda _suggested: ("Bez chmury", "manual", "20:00"))
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    window._save_as_template()
+    template = next(iter(window.store.templates().values()))
+    assert template.skip_online is True
+
+    window._refresh_templates()
+    window.template_list.setCurrentRow(0)
+    window.skip_online_cb.setChecked(False)
+    window._load_template_to_form()
+    assert window.skip_online_cb.isChecked() is True, "szablon ma wrócić do formularza ze swoim ustawieniem"
+
+    seen = []
+    monkeypatch.setattr(window, "_launch_backup", lambda config, *a, **k: seen.append(config))
+    window._run_template_now(template, unattended=True)
+    assert seen and seen[0].skip_online is True, "kopia z szablonu dostaje to ustawienie"
+
+
+def test_history_layout_reaches_config_template_and_scheduled_run(window, tmp_path, monkeypatch):
+    """Lustro z historią zmian: okres historii i los skasowanych plików trafiają do kopii i do szablonu."""
+    from PySide6.QtWidgets import QMessageBox
+
+    source = tmp_path / "dane"
+    source.mkdir()
+    window.source_list.add_path(str(source))
+    window.dest_picker.set_path(str(tmp_path / "kopia"))
+
+    config = window._current_config()
+    assert (config.structure, config.history_days, config.delete_removed) == ("history", 90, True)
+    window.history_days_spin.setValue(30)
+    assert window._current_config().history_days == 30
+    state = window._form_state()
+    assert (state["structure"], state["history_days"]) == ("history", 30)
+
+    monkeypatch.setattr(window, "_ask_template_settings", lambda _suggested: ("Z historią", "manual", "20:00"))
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    window._save_as_template()
+    template = next(iter(window.store.templates().values()))
+    assert (template.structure, template.history_days, template.delete_removed) == ("history", 30, True)
+
+    window._refresh_templates()
+    window.template_list.setCurrentRow(0)
+    window.structure_dated.setChecked(True)
+    window.history_days_spin.setValue(7)
+    window._load_template_to_form()
+    assert window.structure_history.isChecked(), "szablon ma wrócić do formularza ze swoim układem"
+    assert window.history_days_spin.value() == 30
+    assert window.delete_removed_cb.isChecked()
+
+    seen = []
+    monkeypatch.setattr(window, "_launch_backup", lambda config, *a, **k: seen.append(config))
+    window._run_template_now(template, unattended=True)
+    assert seen, "kopia z szablonu nie ruszyła"
+    assert (seen[0].structure, seen[0].history_days, seen[0].delete_removed) == ("history", 30, True)
+
+
+def test_a_mirror_template_remembers_what_happens_to_deleted_files(window, tmp_path, monkeypatch):
+    """Zwykłe lustro: wybór „usuwaj skasowane” zapisuje się w szablonie i wraca do formularza."""
+    from PySide6.QtWidgets import QMessageBox
+
+    source = tmp_path / "dane"
+    source.mkdir()
+    window.source_list.add_path(str(source))
+    window.dest_picker.set_path(str(tmp_path / "kopia"))
+    window.structure_mirror.setChecked(True)
+    assert window._current_config().delete_removed is False, "zwykłe lustro niczego nie usuwa bez zgody"
+
+    monkeypatch.setattr(window, "_ask_template_settings", lambda _suggested: ("Lustro", "manual", "20:00"))
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    window._save_as_template()
+    template = next(iter(window.store.templates().values()))
+    assert (template.structure, template.delete_removed) == ("mirror", False)
+
+    seen = []
+    monkeypatch.setattr(window, "_launch_backup", lambda config, *a, **k: seen.append(config))
+    window._run_template_now(template, unattended=True)
+    assert (seen[0].structure, seen[0].delete_removed) == ("mirror", False)
+
+    # szablon wersji z datą nigdy nie usuwa, nawet gdy pole w danych jest ustawione
+    template.structure, template.delete_removed = "dated", True
+    window._run_template_now(template, unattended=True)
+    assert (seen[1].structure, seen[1].delete_removed) == ("dated", False)
+
+
+def test_form_takes_the_layout_of_a_copy_already_in_the_destination(window, tmp_path):
+    """Katalog z wersjami z datą nie zamienia się w lustro przez nieuwagę przy „Uruchom kopię”."""
+    _source, dest, _version = _interrupted_backup(tmp_path)
+    assert window.structure_history.isChecked()
+
+    window.dest_picker.set_path(str(dest))
+    window._inspect_destination_now()
+    assert window.structure_dated.isChecked(), "formularz nie przyjął układu istniejącej kopii"
+
+    # świadomy wybór zostaje: ponowne sprawdzenie tego samego katalogu go nie cofa
+    window.structure_history.setChecked(True)
+    window._inspect_destination_now()
+    assert window.structure_history.isChecked()
+
+
+def _history_copy(tmp_path):
+    """Lustro z historią po dwóch kopiach: ``a.txt`` zmieniony, ``b.txt`` skasowany przed drugą."""
+    from cleanvault import engine
+
+    source = tmp_path / "dane"
+    source.mkdir()
+    (source / "a.txt").write_text("pierwsza postać", encoding="utf-8")
+    (source / "b.txt").write_text("skasowany później", encoding="utf-8")
+    dest = tmp_path / "kopia"
+    config = engine.BackupConfig(
+        sources=[str(source)], destination=str(dest), structure="history", delete_removed=True, catchup_passes=0
+    )
+    engine.run_backup(engine.plan_backup(config, engine.Reporter()), None, engine.Reporter())
+    (source / "a.txt").write_text("druga, dłuższa postać pliku", encoding="utf-8")
+    (source / "b.txt").unlink()
+    plan = engine.plan_backup(config, engine.Reporter())
+    engine.run_backup(plan, None, engine.Reporter())
+    return source, dest, plan.history_folder
+
+
+def test_restore_page_offers_the_state_from_before_a_run(window, tmp_path, monkeypatch):
+    """Ekran przywracania: lustro z historią daje wybór stanu, a wybór trafia do silnika."""
+    _source, dest, second = _history_copy(tmp_path)
+    # widoczność sprawdzamy przez isHidden: okno testowe nie jest pokazane
+    assert window.restore_state_combo.isHidden(), "zwykła kopia nie ma stanów do wyboru"
+
+    window.restore_src.set_path(str(dest))
+    window._inspect_backup(str(dest))
+    combo = window.restore_state_combo
+    assert not combo.isHidden() and not window.restore_state_label.isHidden()
+    assert combo.itemData(0) == "", "domyślnie stan z ostatniej kopii"
+    assert combo.findData(second) > 0
+    assert combo.count() == 2, "sprzed pierwszej kopii nie ma czego odtwarzać, więc nie ma takiej pozycji"
+
+    launched = []
+    monkeypatch.setattr(window, "_launch_restore", lambda *a, **k: launched.append(k.get("before")))
+    window.restore_dst.set_path(str(tmp_path / "odtworzone"))
+    combo.setCurrentIndex(combo.findData(second))
+    window._start_restore()
+    assert launched == [second]
+
+    # inny katalog bez historii: lista znika i wraca do stanu bieżącego
+    empty = tmp_path / "pusty"
+    empty.mkdir()
+    window._inspect_backup(str(empty))
+    assert combo.isHidden() and combo.count() == 1
+
+
+def test_layout_change_moves_a_dated_template_to_the_history_layout(window, tmp_path, monkeypatch):
+    """Przycisk na liście szablonów: wersje z datą stają się lustrem z historią bez kopiowania."""
+    from PySide6.QtWidgets import QMessageBox
+
+    from cleanvault import engine
+    from cleanvault.paths import HISTORY_DIR
+    from cleanvault.state import Template
+
+    source = tmp_path / "dane"
+    source.mkdir()
+    (source / "a.txt").write_text("pierwsza postać", encoding="utf-8")
+    dest = tmp_path / "kopia"
+    config = engine.BackupConfig(
+        sources=[str(source)], destination=str(dest), structure="dated", catchup_passes=0, stamp_updates=False
+    )
+    first = engine.plan_backup(config, engine.Reporter())
+    engine.run_backup(first, None, engine.Reporter())
+    (source / "a.txt").write_text("druga, dłuższa postać pliku", encoding="utf-8")
+    second = engine.plan_backup(config, engine.Reporter())
+    engine.run_backup(second, None, engine.Reporter())
+
+    template = Template(name="Dokumenty", sources=[str(source)], destination=str(dest), structure="dated")
+    window.store.put_template(template)
+    window._refresh_templates()
+    window.template_list.setCurrentRow(0)
+    monkeypatch.setattr(
+        window, "_run_job",
+        lambda job, panel, on_success, description, total_bytes: on_success(job(engine.Reporter())),
+    )
+
+    # odmowa w pytaniu niczego nie rusza
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.No)
+    window._convert_layout()
+    assert (dest / second.version / "dane" / "a.txt").is_file()
+    assert window.store.get_template(template.id).structure == "dated"
+
+    asked = []
+    monkeypatch.setattr(
+        QMessageBox, "question", lambda *a, **k: asked.append(a[2]) or QMessageBox.StandardButton.Yes
+    )
+    window._convert_layout()
+    assert asked and "Dokumenty" in asked[0] and HISTORY_DIR in asked[0]
+    saved = window.store.get_template(template.id)
+    assert (saved.structure, saved.delete_removed) == ("history", True)
+    assert (dest / "dane" / "a.txt").read_text(encoding="utf-8") == "druga, dłuższa postać pliku"
+    assert (dest / HISTORY_DIR / first.version / "dane" / "a.txt").read_text(encoding="utf-8") == "pierwsza postać"
+    assert not (dest / second.version).exists()
+
+    # drugi raz nie ma czego zmieniać: sama informacja, bez pytania i bez pracy
+    told = []
+    monkeypatch.setattr(QMessageBox, "information", lambda *a, **k: told.append(a[2]))
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: pytest.fail("pytanie przy lustrze z historią"))
+    window._convert_layout()
+    assert told
+
+
+def test_layout_change_finishes_dated_folders_left_beside_a_history_mirror(window, tmp_path, monkeypatch):
+    """Układ zmieniony w formularzu zostawia w katalogu foldery z datą. Przycisk przenosi je do historii
+    i nie zmienia wyboru co do plików skasowanych w źródle."""
+    from PySide6.QtWidgets import QMessageBox
+
+    from cleanvault import engine
+    from cleanvault.paths import HISTORY_DIR
+    from cleanvault.state import Template
+
+    source = tmp_path / "dane"
+    source.mkdir()
+    (source / "a.txt").write_text("pierwsza postać", encoding="utf-8")
+    dest = tmp_path / "kopia"
+    dated = engine.plan_backup(engine.BackupConfig(
+        sources=[str(source)], destination=str(dest), structure="dated", catchup_passes=0, stamp_updates=False
+    ), engine.Reporter())
+    engine.run_backup(dated, None, engine.Reporter())
+    mirror = engine.plan_backup(engine.BackupConfig(
+        sources=[str(source)], destination=str(dest), structure="history", catchup_passes=0
+    ), engine.Reporter())
+    engine.run_backup(mirror, None, engine.Reporter())
+    assert (dest / dated.version).is_dir() and (dest / "dane" / "a.txt").is_file()
+
+    template = Template(name="Dokumenty", sources=[str(source)], destination=str(dest), structure="history",
+                        delete_removed=False)
+    window.store.put_template(template)
+    window._refresh_templates()
+    window.template_list.setCurrentRow(0)
+    monkeypatch.setattr(
+        window, "_run_job",
+        lambda job, panel, on_success, description, total_bytes: on_success(job(engine.Reporter())),
+    )
+    monkeypatch.setattr(QMessageBox, "question", lambda *a, **k: QMessageBox.StandardButton.Yes)
+    window._convert_layout()
+
+    assert not (dest / dated.version).exists()
+    assert (dest / HISTORY_DIR / dated.version / "dane" / "a.txt").is_file()
+    assert (dest / "dane" / "a.txt").read_text(encoding="utf-8") == "pierwsza postać"
+    saved = window.store.get_template(template.id)
+    assert (saved.structure, saved.delete_removed) == ("history", False)
 
 
 def test_english_window_shows_no_polish_text(qapp, tmp_path, monkeypatch):

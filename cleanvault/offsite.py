@@ -249,6 +249,8 @@ class UploadResult:
     uploaded_bytes: int = 0
     errors: list[str] = field(default_factory=list)
     skipped: list[str] = field(default_factory=list)
+    #: pliki dostępne tylko online, pominięte bez pobierania (``skip_online``)
+    online_skipped: int = 0
     cancelled: bool = False
 
     @property
@@ -266,8 +268,13 @@ def upload(
     cancel: Callable[[], bool] = lambda: False,
     workers: int = 0,
     now: float | None = None,
+    skip_online: bool = False,
 ) -> UploadResult:
-    """Wysyła nową migawkę: pliki bez zmian od poprzedniej migawki nie są nawet czytane."""
+    """Wysyła nową migawkę: pliki bez zmian od poprzedniej migawki nie są nawet czytane.
+
+    ``skip_online``: pliku dostępnego tylko online nie czytamy, bo odczyt pobrałby go
+    z chmury. Zmieniony zostaje w migawce w poprzedniej postaci, nowy do niej nie trafia.
+    """
     result = UploadResult()
     store = RemoteStore(client, keyring, create=True)
     existing = list_snapshots(client)
@@ -280,7 +287,8 @@ def upload(
 
     progress_stage(tr("Skanowanie plików źródłowych…"))
     try:
-        scanned = scan_sources(roots, excludes, cancel=cancel)
+        online: set[str] = set()
+        scanned = scan_sources(roots, excludes, cancel=cancel, online=online if skip_online else None)
     except ScanCancelled:
         result.cancelled = True
         return result
@@ -297,6 +305,11 @@ def upload(
         if old is not None and old.size == meta.size and abs(old.mtime - meta.mtime) <= 0.01:
             snapshot.files[key] = old
             result.reused += 1
+            continue
+        if key in online:
+            if old is not None:
+                snapshot.files[key] = old
+            result.online_skipped += 1
             continue
         label, _, rel = key.partition("/")
         todo.append((key, by_label[label].path / rel.replace("/", os.sep)))

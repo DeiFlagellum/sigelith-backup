@@ -554,8 +554,6 @@ TEXTS: dict[str, str] = {
         '이제 백업 버전의 이름은 {name}입니다.',
     'Wersja, licencja i użyta kryptografia':
         '버전, 라이선스, 사용한 암호 기술',
-    'Wersje z datą (zalecane)':
-        '날짜별 버전(권장)',
     'Weryfikacja kopii':
         '백업 검증',
     'Weryfikacja nie powiodła się: nieprawidłowe hasło lub uszkodzony plik.':
@@ -852,10 +850,6 @@ TEXTS: dict[str, str] = {
         '언어, 테마, 기본 제외 항목, 환경 정보.',
     'Katalog docelowy leży wewnątrz źródła — wybierz inny.':
         '대상 폴더가 원본 안에 있습니다 — 다른 폴더를 선택하세요.',
-    'Każdy przebieg tworzy folder z datą. Pliki niezmienione są podpinane dowiązaniem, więc historia kosztuje tyle, ile realnie się zmieniło.':
-        '실행할 때마다 날짜별 폴더를 만듭니다. 바뀌지 않은 파일은 링크로 연결하므로 기록은 실제로 바뀐 만큼만 공간을 차지합니다.',
-    'Każdy przebieg utworzy folder z datą. Pierwszy zajmie tyle, ile dane; kolejne — tyle, ile realnie się zmieniło.':
-        '실행할 때마다 날짜별 폴더를 만듭니다. 첫 번째는 데이터만큼, 그다음부터는 실제로 바뀐 만큼만 공간을 차지합니다.',
     'Kopia powstanie w: {path}':
         '백업이 만들어질 위치: {path}',
     'Kopia trafi do: {path}':
@@ -904,8 +898,6 @@ TEXTS: dict[str, str] = {
         '파일 시스템: {filesystem}, 클러스터 {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
         '이 폴더는 원본 폴더 안에 있습니다 — 다른 폴더를 선택하세요.',
-    'Ten nośnik nie obsługuje twardych dowiązań, więc każda wersja z datą zajmie tyle miejsca co pełna kopia. Przy tym nośniku rozważ „jedną aktualną kopię”.':
-        '이 저장 매체는 하드 링크를 지원하지 않으므로 날짜별 버전마다 전체 백업만큼 공간을 차지합니다. 이 저장 매체에서는 ‘최신 사본 하나’를 고려하세요.',
     'To dysk systemowy — kopia nie przetrwa jego awarii. Jeśli masz drugi dysk albo pendrive, wybierz jego.':
         '시스템 드라이브입니다 — 이 드라이브가 고장 나면 백업도 함께 사라집니다. 다른 드라이브나 USB 메모리가 있다면 그것을 선택하세요.',
     'To się wydarzy':
@@ -2639,4 +2631,74 @@ TEXTS: dict[str, str] = {
         '디스크를 잃어버렸거나 망가졌을 때, 또는 ISO 이미지를 결국 기록하지 않았을 때 — 프로그램이 그 디스크에 대해 더 이상 알리지 않습니다',
     'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
         '디스크 {label}을(를) 대장에서 제거할까요? 프로그램이 그 디스크에 대해 더 이상 알리지 않습니다. 디스크를 가지고 있더라도 디스크 자체에는 아무 영향이 없습니다.',
+    'Zapisuję od nowa pliki, których brakuje w kopii: {count}…':
+        '백업에 없는 파일을 다시 기록하는 중: {count}개…',
+    'Pominięte pliki dostępne tylko online (bez pobierania z chmury): {count}.':
+        '온라인 전용 파일 건너뜀(클라우드에서 아무것도 내려받지 않음): {count}개.',
+    'Pomijaj pliki dostępne tylko online (OneDrive i inne chmury)':
+        '온라인 전용 파일 건너뛰기(OneDrive 및 기타 클라우드)',
+    'Plik „tylko online” leży w chmurze, a na dysku jest sam jego wpis. Odczyt\ntakiego pliku pobiera go z chmury, więc kopia potrafi ściągnąć całe konto.\nZ tą opcją kopia niczego nie pobiera: plik bez zmian zostaje w kopii,\na nowy albo zmieniony jest pomijany i wykazany w wyniku.':
+        '‘온라인 전용’ 파일은 클라우드에 있고 디스크에는 항목만 있습니다. 이런 파일을\n읽으면 클라우드에서 내려받게 되므로 백업이 계정 전체를 내려받을 수 있습니다.\n이 옵션을 켜면 백업은 아무것도 내려받지 않습니다. 변경되지 않은 파일은 백업에 그대로 남고,\n새 파일이나 변경된 파일은 건너뛰고 결과에 표시됩니다.',
+    'Aktualne pliki leżą w jednym folderze, a poprzednie wersje zmienionych i skasowanych plików osobno, przez {days} dni. Kolejne kopie trwają tyle, ile jest zmian.':
+        '현재 파일은 폴더 하나에 있고, 변경되거나 삭제된 파일의 이전 버전은 따로 {days}일 동안 보관됩니다. 이후 백업은 바뀐 만큼만 시간이 걸립니다.',
+    'Aktualne pliki leżą zawsze w jednym folderze, tak jak w źródle.\nZanim program nadpisze zmieniony plik, przenosi jego poprzednią wersję\ndo folderu „Sigelith History”. Kolejna kopia trwa tyle, ile jest zmian.':
+        '현재 파일은 원본과 똑같이 항상 폴더 하나에 있습니다.\n프로그램은 변경된 파일을 덮어쓰기 전에 이전 버전을\n‘Sigelith History’ 폴더로 옮깁니다. 다음 백업은 바뀐 만큼만 시간이 걸립니다.',
+    'Jeden aktualny folder i osobno poprzednie wersje zmienionych plików. Kolejne kopie są najszybsze.':
+        '최신 폴더 하나와, 따로 보관되는 변경된 파일의 이전 버전. 이후 백업이 가장 빠릅니다.',
+    'Kopia szablonu „{name}” przejdzie z wersji z datą na lustro z historią zmian. Dane nie są kopiowane od nowa:\n\n• pliki najnowszej wersji staną się lustrem w katalogu kopii,\n• starsze foldery z datą trafią do folderu „{folder}” i znikną po {days} dniach,\n• pliki skasowane w źródle będą przechodzić do historii zamiast zostawać w kopii.\n\nDysk z kopią musi być podłączony. Czy kontynuować?':
+        '‘{name}’ 템플릿의 백업이 날짜별 버전에서 변경 기록이 있는 미러로 바뀝니다. 데이터를 다시 복사하지 않습니다.\n\n• 가장 최신 버전의 파일이 백업 폴더의 미러가 됩니다.\n• 더 오래된 날짜별 폴더는 ‘{folder}’ 폴더로 옮겨지고 {days}일 뒤에 사라집니다.\n• 원본에서 삭제된 파일은 백업에 남지 않고 기록으로 옮겨집니다.\n\n백업이 있는 디스크가 연결되어 있어야 합니다. 계속할까요?',
+    'Lustro z historią zmian (zalecane)':
+        '변경 기록이 있는 미러(권장)',
+    'Lustro z historią zmian: program odtworzy pliki w postaci sprzed wybranej kopii.\nPliki dodane później pominie, a zmienione i skasowane weźmie z historii.':
+        '변경 기록이 있는 미러: 선택한 백업 이전의 상태로 파일을 복원합니다.\n그 뒤에 추가된 파일은 건너뛰고, 변경되거나 삭제된 파일은 기록에서 가져옵니다.',
+    'Plik skasowany w źródle znika z lustra, ale nie z kopii: przechodzi do historii\ni zostaje w niej przez okres ustawiony wyżej.':
+        '원본에서 삭제된 파일은 미러에서는 사라지지만 백업에서는 사라지지 않습니다. 기록으로 옮겨져\n위에서 설정한 기간 동안 남아 있습니다.',
+    'Pliki pozostałych źródeł trafią do lustra przy najbliższej kopii.':
+        '나머지 원본의 파일은 다음 백업 때 미러에 들어갑니다.',
+    'Po tylu dniach poprzednia wersja zmienionego albo skasowanego pliku znika z historii.\n0 = bez końca.':
+        '이 일수가 지나면 변경되거나 삭제된 파일의 이전 버전이 기록에서 사라집니다.\n0 = 무기한.',
+    'Podpinanie do lustra plików z folderów wersji z datą: {count}…':
+        '날짜별 버전 폴더의 파일을 미러에 연결하는 중: {count}개…',
+    'Program będzie utrzymywał jeden folder zgodny ze źródłem. Poprzednie wersje zmienionych i skasowanych plików zachowa przez {days} dni w folderze „{folder}”.':
+        '프로그램이 원본과 똑같은 폴더 하나를 유지합니다. 변경되거나 삭제된 파일의 이전 버전은 ‘{folder}’ 폴더에 {days}일 동안 보관합니다.',
+    'Przenoszenie do historii plików skasowanych w źródle: {count}…':
+        '원본에서 삭제된 파일을 기록으로 옮기는 중: {count}개…',
+    'Przestawia szablon i jego kopię z wersji z datą na lustro z historią zmian.\nDanych nie kopiuje od nowa.':
+        '템플릿과 그 백업을 날짜별 버전에서 변경 기록이 있는 미러로 바꿉니다.\n데이터를 다시 복사하지 않습니다.',
+    'Stan kopii:':
+        '백업 상태:',
+    'Ten szablon nie używa wersji z datą, więc nie ma czego zmieniać.':
+        '이 템플릿은 날짜별 버전을 사용하지 않으므로 바꿀 것이 없습니다.',
+    'Układ kopii zmieniony. Źródła przeniesione do lustra: {mirrored}. Foldery z datą przeniesione do historii: {archived}.':
+        '백업 구조를 바꿨습니다. 미러로 옮긴 원본: {mirrored}개. 기록으로 옮긴 날짜별 폴더: {archived}개.',
+    'Usunięto historię zmian starszą niż {days} dni (foldery: {count}).':
+        '{days}일보다 오래된 변경 기록을 삭제했습니다(폴더: {count}개).',
+    'W tym katalogu nie ma spisu treści kopii, więc nie da się odtworzyć stanu sprzed wybranej kopii. Wybierz stan aktualny.':
+        '이 폴더에는 백업 목차가 없어서 선택한 백업 이전의 상태를 복원할 수 없습니다. 현재 상태를 선택하세요.',
+    'Wersje z datą':
+        '날짜별 버전',
+    'Zachowuj poprzednie wersje plików przez:':
+        '파일의 이전 버전 보관 기간:',
+    'Zmiana układu kopii':
+        '백업 구조 변경',
+    'Zmieniam układ kopii na lustro z historią zmian…':
+        '백업 구조를 변경 기록이 있는 미러로 바꾸는 중…',
+    'Zmień układ na lustro z historią…':
+        '기록이 있는 미러로 변경…',
+    'aktualny (z ostatniej kopii)':
+        '현재(마지막 백업 기준)',
+    'bez końca':
+        '무기한',
+    'lustro (aktualny stan)':
+        '미러(현재 상태)',
+    'lustro z historią zmian':
+        '변경 기록이 있는 미러',
+    'poprzednie wersje plików sprzed {when}':
+        '{when} 이전의 파일 버전',
+    'sprzed kopii z {when}':
+        '{when} 백업 이전',
+    'zmiana układu kopii':
+        '백업 구조 변경',
+    'zostaną przeniesione do historii':
+        '기록으로 옮겨집니다',
 }

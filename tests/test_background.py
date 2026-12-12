@@ -165,6 +165,38 @@ def test_busy_program_postpones_the_slot(window, tmp_path, no_dialogs):
     assert window.store.get_template(template.id).last_attempt == 0.0, "termin nie może przepaść"
 
 
+def test_a_waiting_deadline_is_logged_once_not_every_half_minute(qapp, window, tmp_path, no_dialogs, caplog):
+    """Termin czekający na koniec innej kopii wraca co 30 s. Wpis co 30 s zapełniał dziennik
+    w niecałą dobę i wypychał z niego wyniki wcześniejszych kopii."""
+    template = _scheduled_template(tmp_path)
+    window.store.put_template(template)
+
+    class Busy:
+        def isRunning(self):
+            return True
+
+    window.worker = Busy()
+    try:
+        with caplog.at_level(logging.INFO, logger="cleanvault"):
+            for _ in range(5):
+                window._run_scheduled(template.id, "missed")
+    finally:
+        window.worker = None
+    assert len([r for r in caplog.records if "trwa inna operacja" in r.getMessage()]) == 1
+
+    service = SchedulerService(window.store)
+    fired = []
+    service.due.connect(lambda tid, reason: fired.append(tid))
+    # termin dzienny tego samego dnia: po godzinie kopii, bez żadnej wcześniejszej próby
+    now = scheduler.last_slot(time.time(), template.schedule_time) + 60
+    caplog.clear()
+    with caplog.at_level(logging.INFO, logger="cleanvault"):
+        for tick in range(4):
+            service.check(now=now + 30 * tick)
+    assert len(fired) == 4, "termin dalej wraca przy każdym sprawdzeniu"
+    assert len([r for r in caplog.records if r.getMessage().startswith("Termin kopii:")]) == 1
+
+
 def test_connected_disk_waits_for_the_running_backup(qapp, window, tmp_path, no_dialogs):
     """Kilka szablonów „po podłączeniu dysku” na jednym nośniku: drugi rusza po pierwszym,
     a nie dopiero po ponownym podłączeniu dysku."""

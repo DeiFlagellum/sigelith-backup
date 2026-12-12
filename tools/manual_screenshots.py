@@ -189,6 +189,26 @@ def _fit_height(shots: Shots, dialog, area) -> None:
     raise SystemExit("Okno nie mieści zawartości bez przewijania")
 
 
+def _show_whole(shots: Shots, window, widget, margin: int = 20) -> None:
+    """Okno tak wysokie, żeby ``widget`` (ramka formularza) był w przewijanej stronie widoczny w całości."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtWidgets import QScrollArea
+
+    area = widget.parentWidget()
+    while area is not None and not isinstance(area, QScrollArea):
+        area = area.parentWidget()
+    if area is None:
+        raise SystemExit("Ramka nie leży w przewijanej stronie")
+    view = area.viewport()
+    for _ in range(10):
+        shots.settle(0.3)
+        extra = widget.mapTo(view, QPoint(0, widget.height())).y() + margin - view.height()
+        if extra <= 0:
+            return
+        window.resize(window.width(), window.height() + extra)
+    raise SystemExit("Okno nie mieści całej ramki")
+
+
 def _digest(text: str) -> str:
     """Suma SHA-256 do szczegółów płyty — wygląda jak prawdziwa, a nie „9999…”."""
     return hashlib.sha256(text.encode()).hexdigest()
@@ -228,6 +248,7 @@ def shoot(out: Path, fresh: bool) -> list[Path]:
     from cleanvault.ui.disc_dialog import DiscsDialog
     from cleanvault.ui.disc_restore import DiscRestoreDialog
     from cleanvault.ui.main_window import MainWindow
+    from cleanvault.ui.widgets import Card
     from cleanvault.ui.wizard import SetupWizard
 
     sigelith.find_data_dir = lambda: Path("D:/Sigelith")
@@ -293,12 +314,15 @@ def shoot(out: Path, fresh: bool) -> list[Path]:
         store.add_history({"action": "backup", "ok": True, "files": files, "at": now - days * 86400})
     window._refresh_templates()
 
-    window.resize(WINDOW[0], 960)  # widać też „Układ kopii”
     window.source_list.set_paths([str(s) for s in sources])
     window.dest_picker.set_path(str(destination))
     window._go_to(MainWindow.PAGE_BACKUP)
     shots.settle(2.0)  # ocena nośnika po zmianie katalogu docelowego
     window._set_retention(0, 7, 4, 12)
+    layout_card = window.structure_history.parentWidget()
+    while layout_card is not None and not isinstance(layout_card, Card):
+        layout_card = layout_card.parentWidget()
+    _show_whole(shots, window, layout_card)  # widać też całą ramkę „Układ kopii” z trzema układami
     for index, text in enumerate(shown["sources"]):
         window.source_list.item(index).setText(text)
     base._mask(window.dest_picker, shown["destination"])

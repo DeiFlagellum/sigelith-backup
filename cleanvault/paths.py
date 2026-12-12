@@ -55,6 +55,11 @@ CAPSULES_DIR = "Sigelith Capsules"
 #: pomija, a notatka ratunkowa opisuje, czym jest.
 DISCS_DIR = "Sigelith Discs"
 
+#: Historia zmian lustra (:mod:`cleanvault.history`): poprzednie postacie plików zmienionych
+#: albo usuniętych przez kolejne przebiegi układu „lustro z historią zmian”. To nie jest
+#: źródło: przeglądanie lustra go pomija, a etykieta źródła nie może przyjąć tej nazwy.
+HISTORY_DIR = "Sigelith History"
+
 
 def contained_path(base: str | os.PathLike[str], relative: str) -> Path | None:
     """``base`` + ścieżka z kopii, jeśli wynik nie wychodzi poza ``base``; inaczej ``None``.

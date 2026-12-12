@@ -554,8 +554,6 @@ TEXTS: dict[str, str] = {
         'バックアップバージョンの名前は {name} になりました。',
     'Wersja, licencja i użyta kryptografia':
         'バージョン、ライセンス、使用している暗号技術',
-    'Wersje z datą (zalecane)':
-        '日付付きバージョン（推奨）',
     'Weryfikacja kopii':
         'バックアップの検証',
     'Weryfikacja nie powiodła się: nieprawidłowe hasło lub uszkodzony plik.':
@@ -852,10 +850,6 @@ TEXTS: dict[str, str] = {
         '言語、テーマ、既定の除外、環境情報。',
     'Katalog docelowy leży wewnątrz źródła — wybierz inny.':
         'バックアップ先フォルダーがバックアップ元の中にあります — 別のフォルダーを選んでください。',
-    'Każdy przebieg tworzy folder z datą. Pliki niezmienione są podpinane dowiązaniem, więc historia kosztuje tyle, ile realnie się zmieniło.':
-        '実行のたびに日付付きのフォルダーを作成します。変更のないファイルはリンクでつなぐため、履歴に使う容量は実際に変更された分だけです。',
-    'Każdy przebieg utworzy folder z datą. Pierwszy zajmie tyle, ile dane; kolejne — tyle, ile realnie się zmieniło.':
-        '実行のたびに日付付きのフォルダーが作成されます。初回はデータと同じ容量を使い、2 回目以降は実際に変更された分だけを使います。',
     'Kopia powstanie w: {path}':
         'バックアップの作成先：{path}',
     'Kopia trafi do: {path}':
@@ -904,8 +898,6 @@ TEXTS: dict[str, str] = {
         'ファイルシステム：{filesystem}、クラスター {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
         'このフォルダーはバックアップ元フォルダーの中にあります — 別のフォルダーを選んでください。',
-    'Ten nośnik nie obsługuje twardych dowiązań, więc każda wersja z datą zajmie tyle miejsca co pełna kopia. Przy tym nośniku rozważ „jedną aktualną kopię”.':
-        'このメディアはハードリンクに対応していないため、日付付きバージョンはそれぞれ完全なコピーと同じ容量を使います。このメディアでは「最新のコピーを 1 つだけ」を検討してください。',
     'To dysk systemowy — kopia nie przetrwa jego awarii. Jeśli masz drugi dysk albo pendrive, wybierz jego.':
         'これはシステムドライブです — ドライブが故障するとバックアップも失われます。別のドライブや USB メモリがあれば、そちらを選んでください。',
     'To się wydarzy':
@@ -2639,4 +2631,74 @@ TEXTS: dict[str, str] = {
         'ディスクをなくしたり壊れたりしたとき、または ISO イメージを結局書き込まなかったとき — プログラムはそのディスクについて知らせなくなります',
     'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
         'ディスク {label} を台帳から削除しますか？プログラムはそのディスクについて知らせなくなります。手元にディスクがあっても、ディスク自体には何の影響もありません。',
+    'Zapisuję od nowa pliki, których brakuje w kopii: {count}…':
+        'バックアップにないファイルを書き直しています：{count} 個…',
+    'Pominięte pliki dostępne tylko online (bez pobierania z chmury): {count}.':
+        'オンラインのみのファイルをスキップ（クラウドからは何もダウンロードしていません）：{count} 個。',
+    'Pomijaj pliki dostępne tylko online (OneDrive i inne chmury)':
+        'オンラインのみのファイルをスキップする（OneDrive などのクラウド）',
+    'Plik „tylko online” leży w chmurze, a na dysku jest sam jego wpis. Odczyt\ntakiego pliku pobiera go z chmury, więc kopia potrafi ściągnąć całe konto.\nZ tą opcją kopia niczego nie pobiera: plik bez zmian zostaje w kopii,\na nowy albo zmieniony jest pomijany i wykazany w wyniku.':
+        '「オンラインのみ」のファイルはクラウドにあり、ディスクにはその項目だけがあります。\nこのようなファイルを読み取るとクラウドからダウンロードされるため、バックアップがアカウント全体を取得してしまうことがあります。\nこのオプションを使うと、バックアップは何もダウンロードしません。変更のないファイルはバックアップに残り、\n新しいファイルや変更されたファイルはスキップされ、結果に表示されます。',
+    'Aktualne pliki leżą w jednym folderze, a poprzednie wersje zmienionych i skasowanych plików osobno, przez {days} dni. Kolejne kopie trwają tyle, ile jest zmian.':
+        '現在のファイルは 1 つのフォルダーに置かれ、変更・削除されたファイルの以前のバージョンは別の場所に {days} 日間保管されます。2 回目以降のバックアップは、変更の分だけ時間がかかります。',
+    'Aktualne pliki leżą zawsze w jednym folderze, tak jak w źródle.\nZanim program nadpisze zmieniony plik, przenosi jego poprzednią wersję\ndo folderu „Sigelith History”. Kolejna kopia trwa tyle, ile jest zmian.':
+        '現在のファイルは、バックアップ元と同じ構成で常に 1 つのフォルダーに置かれます。\n変更されたファイルを上書きする前に、以前のバージョンを\n「Sigelith History」フォルダーに移動します。次回のバックアップは、変更の分だけ時間がかかります。',
+    'Jeden aktualny folder i osobno poprzednie wersje zmienionych plików. Kolejne kopie są najszybsze.':
+        '最新の状態のフォルダーを 1 つ保ち、変更されたファイルの以前のバージョンは別に保管します。2 回目以降のバックアップが最も速い構成です。',
+    'Kopia szablonu „{name}” przejdzie z wersji z datą na lustro z historią zmian. Dane nie są kopiowane od nowa:\n\n• pliki najnowszej wersji staną się lustrem w katalogu kopii,\n• starsze foldery z datą trafią do folderu „{folder}” i znikną po {days} dniach,\n• pliki skasowane w źródle będą przechodzić do historii zamiast zostawać w kopii.\n\nDysk z kopią musi być podłączony. Czy kontynuować?':
+        'テンプレート「{name}」のバックアップを、日付付きバージョンから変更履歴付きミラーに切り替えます。データをコピーし直すことはありません。\n\n• 最新バージョンのファイルが、バックアップ先フォルダーのミラーになります。\n• それより古い日付付きフォルダーは「{folder}」フォルダーに移され、{days} 日後に削除されます。\n• バックアップ元で削除されたファイルは、バックアップに残らず履歴に移されます。\n\nバックアップのあるドライブを接続しておく必要があります。続行しますか？',
+    'Lustro z historią zmian (zalecane)':
+        '変更履歴付きミラー（推奨）',
+    'Lustro z historią zmian: program odtworzy pliki w postaci sprzed wybranej kopii.\nPliki dodane później pominie, a zmienione i skasowane weźmie z historii.':
+        '変更履歴付きミラー：選択したバックアップの直前の状態でファイルを復元します。\nその後に追加されたファイルは対象外とし、変更・削除されたファイルは履歴から取り出します。',
+    'Plik skasowany w źródle znika z lustra, ale nie z kopii: przechodzi do historii\ni zostaje w niej przez okres ustawiony wyżej.':
+        'バックアップ元で削除されたファイルはミラーからは消えますが、バックアップからは消えません。履歴に移され、\n上で設定した期間そこに残ります。',
+    'Pliki pozostałych źródeł trafią do lustra przy najbliższej kopii.':
+        '残りのバックアップ元のファイルは、次回のバックアップでミラーに入ります。',
+    'Po tylu dniach poprzednia wersja zmienionego albo skasowanego pliku znika z historii.\n0 = bez końca.':
+        'この日数が過ぎると、変更または削除されたファイルの以前のバージョンは履歴から消えます。\n0 = 無期限。',
+    'Podpinanie do lustra plików z folderów wersji z datą: {count}…':
+        '日付付きバージョンのフォルダーにあるファイルをミラーにつないでいます：{count} 個…',
+    'Program będzie utrzymywał jeden folder zgodny ze źródłem. Poprzednie wersje zmienionych i skasowanych plików zachowa przez {days} dni w folderze „{folder}”.':
+        'バックアップ元と同じ状態のフォルダーを 1 つ維持します。変更・削除されたファイルの以前のバージョンは、「{folder}」フォルダーに {days} 日間保管します。',
+    'Przenoszenie do historii plików skasowanych w źródle: {count}…':
+        'バックアップ元で削除されたファイルを履歴に移動しています：{count} 個…',
+    'Przestawia szablon i jego kopię z wersji z datą na lustro z historią zmian.\nDanych nie kopiuje od nowa.':
+        'テンプレートとそのバックアップを、日付付きバージョンから変更履歴付きミラーに切り替えます。\nデータをコピーし直すことはありません。',
+    'Stan kopii:':
+        'バックアップの状態：',
+    'Ten szablon nie używa wersji z datą, więc nie ma czego zmieniać.':
+        'このテンプレートは日付付きバージョンを使っていないため、変更するものはありません。',
+    'Układ kopii zmieniony. Źródła przeniesione do lustra: {mirrored}. Foldery z datą przeniesione do historii: {archived}.':
+        'バックアップの構成を変更しました。ミラーに移したバックアップ元：{mirrored}。履歴に移した日付付きフォルダー：{archived}。',
+    'Usunięto historię zmian starszą niż {days} dni (foldery: {count}).':
+        '{days} 日より古い変更履歴を削除しました（フォルダー：{count} 個）。',
+    'W tym katalogu nie ma spisu treści kopii, więc nie da się odtworzyć stanu sprzed wybranej kopii. Wybierz stan aktualny.':
+        'このフォルダーにはバックアップの目次がないため、選択したバックアップより前の状態は復元できません。現在の状態を選択してください。',
+    'Wersje z datą':
+        '日付付きバージョン',
+    'Zachowuj poprzednie wersje plików przez:':
+        '以前のバージョンの保管期間：',
+    'Zmiana układu kopii':
+        'バックアップ構成の変更',
+    'Zmieniam układ kopii na lustro z historią zmian…':
+        'バックアップの構成を変更履歴付きミラーに切り替えています…',
+    'Zmień układ na lustro z historią…':
+        '履歴付きミラーに切り替え…',
+    'aktualny (z ostatniej kopii)':
+        '現在（最後のバックアップ時点）',
+    'bez końca':
+        '無期限',
+    'lustro (aktualny stan)':
+        'ミラー（現在の状態）',
+    'lustro z historią zmian':
+        '変更履歴付きミラー',
+    'poprzednie wersje plików sprzed {when}':
+        '{when} より前のファイルのバージョン',
+    'sprzed kopii z {when}':
+        '{when} のバックアップより前',
+    'zmiana układu kopii':
+        'バックアップ構成の変更',
+    'zostaną przeniesione do historii':
+        '履歴に移されます',
 }

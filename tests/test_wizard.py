@@ -95,7 +95,7 @@ def test_encryption_requires_a_matching_password(qapp, store, folders):
 
 @pytest.mark.parametrize(
     ("profile", "structure", "encrypt"),
-    [(0, "mirror", False), (1, "dated", False), (2, "dated", True)],
+    [(0, "mirror", False), (1, "history", False), (2, "history", True)],
 )
 def test_profiles_become_template_settings(qapp, store, folders, profile, structure, encrypt):
     source, destination = folders
@@ -117,6 +117,11 @@ def test_profiles_become_template_settings(qapp, store, folders, profile, struct
     saved = store.get_template(choice.template.id)
     assert saved is not None
     assert (saved.structure, saved.encrypt) == (structure, encrypt)
+    # lustro z historią: skasowany plik przechodzi do historii na tyle dni co poprzednie wersje;
+    # zwykłe lustro niczego samo nie usuwa
+    assert saved.delete_removed == (structure == "history")
+    assert saved.history_days == 90
+    assert (saved.gfs_daily, saved.gfs_weekly, saved.gfs_monthly) == (0, 0, 0)
     assert saved.sources == [str(source)]
     assert saved.destination == str(destination)
     assert store.setting("wizard_done") is True
@@ -147,7 +152,8 @@ def test_summary_speaks_about_consequences(qapp, store, folders):
     text = wizard.summary_text.text()
     assert str(source) in text
     assert str(destination) in text
-    assert "folder z datą" in text
+    assert "Sigelith History" in text and "90" in text
+    assert "folder z datą" not in text, "kreator nie zakłada już wersji z datą"
     assert wizard.medium_text.text()  # ocena nośnika zawsze coś mówi
 
 
@@ -242,7 +248,24 @@ def test_wizard_result_fills_the_backup_form(window, folders, monkeypatch):
     assert window.source_list.paths() == [str(source)]
     assert window.dest_picker.path() == str(destination)
     assert window.structure_mirror.isChecked()
+    assert not window.delete_removed_cb.isChecked()
     assert window.stack.currentIndex() == MainWindow.PAGE_BACKUP
+
+
+def test_recommended_profile_fills_the_form_with_the_history_layout(window, folders, monkeypatch):
+    source, destination = folders
+
+    def finish(self):
+        _walk_to_summary(self, source, destination, profile=1)
+        self._finish(start_now=False)
+        return QDialog.DialogCode.Accepted
+
+    monkeypatch.setattr(SetupWizard, "exec", finish)
+    window.structure_mirror.setChecked(True)
+    window.run_setup_wizard()
+    assert window.structure_history.isChecked()
+    assert window.history_days_spin.value() == 90
+    assert window.delete_removed_cb.isChecked()
 
 
 def test_drive_helpers_do_not_fail_on_odd_paths():

@@ -554,8 +554,6 @@ TEXTS: dict[str, str] = {
         'Версия копии теперь называется {name}.',
     'Wersja, licencja i użyta kryptografia':
         'Версия, лицензия и используемая криптография',
-    'Wersje z datą (zalecane)':
-        'Датированные версии (рекомендуется)',
     'Weryfikacja kopii':
         'Проверка копии',
     'Weryfikacja nie powiodła się: nieprawidłowe hasło lub uszkodzony plik.':
@@ -852,10 +850,6 @@ TEXTS: dict[str, str] = {
         'Язык, тема, исключения по умолчанию и сведения о среде.',
     'Katalog docelowy leży wewnątrz źródła — wybierz inny.':
         'Целевая папка находится внутри источника — выберите другую.',
-    'Każdy przebieg tworzy folder z datą. Pliki niezmienione są podpinane dowiązaniem, więc historia kosztuje tyle, ile realnie się zmieniło.':
-        'Каждый запуск создаёт папку с датой. Неизменённые файлы связываются ссылками, поэтому история стоит ровно столько, сколько реально изменилось.',
-    'Każdy przebieg utworzy folder z datą. Pierwszy zajmie tyle, ile dane; kolejne — tyle, ile realnie się zmieniło.':
-        'Каждый запуск создаст папку с датой. Первая займёт столько же места, сколько сами данные; следующие — столько, сколько реально изменилось.',
     'Kopia powstanie w: {path}':
         'Копия будет создана здесь: {path}',
     'Kopia trafi do: {path}':
@@ -904,8 +898,6 @@ TEXTS: dict[str, str] = {
         'Файловая система: {filesystem}, кластер {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
         'Эта папка находится внутри исходной папки — выберите другую.',
-    'Ten nośnik nie obsługuje twardych dowiązań, więc każda wersja z datą zajmie tyle miejsca co pełna kopia. Przy tym nośniku rozważ „jedną aktualną kopię”.':
-        'Этот носитель не поддерживает жёсткие ссылки, поэтому каждая датированная версия займёт столько же места, сколько полная копия. Для этого носителя рассмотрите вариант «Одна актуальная копия».',
     'To dysk systemowy — kopia nie przetrwa jego awarii. Jeśli masz drugi dysk albo pendrive, wybierz jego.':
         'Это системный диск — копия не переживёт его поломку. Если у вас есть второй диск или флешка, лучше сохранить копию туда.',
     'To się wydarzy':
@@ -2639,4 +2631,74 @@ TEXTS: dict[str, str] = {
         'Если диск потерялся или испортился или если образ ISO так и не записали — программа перестанет о нём напоминать',
     'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
         'Удалить диск {label} из реестра? Программа перестанет напоминать об этом диске. На сам диск, если он у вас есть, это никак не влияет.',
+    'Zapisuję od nowa pliki, których brakuje w kopii: {count}…':
+        'Заново записываю файлы, которых нет в копии: {count}…',
+    'Pominięte pliki dostępne tylko online (bez pobierania z chmury): {count}.':
+        'Пропущены файлы, доступные только в сети (без загрузки из облака): {count}.',
+    'Pomijaj pliki dostępne tylko online (OneDrive i inne chmury)':
+        'Пропускать файлы, доступные только в сети (OneDrive и другие облака)',
+    'Plik „tylko online” leży w chmurze, a na dysku jest sam jego wpis. Odczyt\ntakiego pliku pobiera go z chmury, więc kopia potrafi ściągnąć całe konto.\nZ tą opcją kopia niczego nie pobiera: plik bez zmian zostaje w kopii,\na nowy albo zmieniony jest pomijany i wykazany w wyniku.':
+        'Файл «только в сети» лежит в облаке, а на диске есть лишь запись о нём. Чтение\nтакого файла загружает его из облака, поэтому копия может скачать всю учётную запись.\nС этой настройкой копия ничего не загружает: файл без изменений остаётся в копии,\nа новый или изменённый пропускается и указывается в результате.',
+    'Aktualne pliki leżą w jednym folderze, a poprzednie wersje zmienionych i skasowanych plików osobno, przez {days} dni. Kolejne kopie trwają tyle, ile jest zmian.':
+        'Текущие файлы лежат в одной папке, а прежние версии изменённых и удалённых файлов хранятся отдельно {days} дн. Следующие копии занимают столько времени, сколько есть изменений.',
+    'Aktualne pliki leżą zawsze w jednym folderze, tak jak w źródle.\nZanim program nadpisze zmieniony plik, przenosi jego poprzednią wersję\ndo folderu „Sigelith History”. Kolejna kopia trwa tyle, ile jest zmian.':
+        'Текущие файлы всегда лежат в одной папке, как в источнике.\nПрежде чем перезаписать изменённый файл, программа переносит его прежнюю версию\nв папку «Sigelith History». Следующая копия занимает столько времени, сколько есть изменений.',
+    'Jeden aktualny folder i osobno poprzednie wersje zmienionych plików. Kolejne kopie są najszybsze.':
+        'Одна актуальная папка и отдельно прежние версии изменённых файлов. Следующие копии выполняются быстрее всего.',
+    'Kopia szablonu „{name}” przejdzie z wersji z datą na lustro z historią zmian. Dane nie są kopiowane od nowa:\n\n• pliki najnowszej wersji staną się lustrem w katalogu kopii,\n• starsze foldery z datą trafią do folderu „{folder}” i znikną po {days} dniach,\n• pliki skasowane w źródle będą przechodzić do historii zamiast zostawać w kopii.\n\nDysk z kopią musi być podłączony. Czy kontynuować?':
+        'Копия шаблона «{name}» перейдёт с датированных версий на зеркало с историей изменений. Данные заново не копируются:\n\n• файлы самой новой версии станут зеркалом в папке копии,\n• более старые папки с датой попадут в папку «{folder}» и исчезнут через {days} дн.,\n• файлы, удалённые в источнике, будут переходить в историю, а не оставаться в копии.\n\nДиск с копией должен быть подключён. Продолжить?',
+    'Lustro z historią zmian (zalecane)':
+        'Зеркало с историей изменений (рекомендуется)',
+    'Lustro z historią zmian: program odtworzy pliki w postaci sprzed wybranej kopii.\nPliki dodane później pominie, a zmienione i skasowane weźmie z historii.':
+        'Зеркало с историей изменений: программа восстановит файлы в том виде, какими они были до выбранной копии.\nФайлы, добавленные позже, она пропустит, а изменённые и удалённые возьмёт из истории.',
+    'Plik skasowany w źródle znika z lustra, ale nie z kopii: przechodzi do historii\ni zostaje w niej przez okres ustawiony wyżej.':
+        'Файл, удалённый в источнике, исчезает из зеркала, но не из копии: он переходит в историю\nи остаётся в ней на срок, заданный выше.',
+    'Pliki pozostałych źródeł trafią do lustra przy najbliższej kopii.':
+        'Файлы остальных источников попадут в зеркало при следующем копировании.',
+    'Po tylu dniach poprzednia wersja zmienionego albo skasowanego pliku znika z historii.\n0 = bez końca.':
+        'Через столько дней прежняя версия изменённого или удалённого файла исчезает из истории.\n0 = бессрочно.',
+    'Podpinanie do lustra plików z folderów wersji z datą: {count}…':
+        'Подключение к зеркалу файлов из папок датированных версий: {count}…',
+    'Program będzie utrzymywał jeden folder zgodny ze źródłem. Poprzednie wersje zmienionych i skasowanych plików zachowa przez {days} dni w folderze „{folder}”.':
+        'Программа будет поддерживать одну папку в соответствии с источником. Прежние версии изменённых и удалённых файлов она сохранит на {days} дн. в папке «{folder}».',
+    'Przenoszenie do historii plików skasowanych w źródle: {count}…':
+        'Перенос в историю файлов, удалённых в источнике: {count}…',
+    'Przestawia szablon i jego kopię z wersji z datą na lustro z historią zmian.\nDanych nie kopiuje od nowa.':
+        'Переводит шаблон и его копию с датированных версий на зеркало с историей изменений.\nДанные заново не копируются.',
+    'Stan kopii:':
+        'Состояние копии:',
+    'Ten szablon nie używa wersji z datą, więc nie ma czego zmieniać.':
+        'Этот шаблон не использует датированные версии, поэтому менять нечего.',
+    'Układ kopii zmieniony. Źródła przeniesione do lustra: {mirrored}. Foldery z datą przeniesione do historii: {archived}.':
+        'Структура копии изменена. Источников перенесено в зеркало: {mirrored}. Папок с датой перенесено в историю: {archived}.',
+    'Usunięto historię zmian starszą niż {days} dni (foldery: {count}).':
+        'Удалена история изменений старше {days} дн. (папок: {count}).',
+    'W tym katalogu nie ma spisu treści kopii, więc nie da się odtworzyć stanu sprzed wybranej kopii. Wybierz stan aktualny.':
+        'В этой папке нет оглавления копии, поэтому состояние до выбранной копии восстановить нельзя. Выберите текущее состояние.',
+    'Wersje z datą':
+        'Датированные версии',
+    'Zachowuj poprzednie wersje plików przez:':
+        'Хранить прежние версии файлов:',
+    'Zmiana układu kopii':
+        'Изменение структуры копии',
+    'Zmieniam układ kopii na lustro z historią zmian…':
+        'Структура копии меняется на зеркало с историей изменений…',
+    'Zmień układ na lustro z historią…':
+        'Перейти на зеркало с историей…',
+    'aktualny (z ostatniej kopii)':
+        'текущее (из последней копии)',
+    'bez końca':
+        'бессрочно',
+    'lustro (aktualny stan)':
+        'зеркало (текущее состояние)',
+    'lustro z historią zmian':
+        'зеркало с историей изменений',
+    'poprzednie wersje plików sprzed {when}':
+        'прежние версии файлов (до {when})',
+    'sprzed kopii z {when}':
+        'до копии от {when}',
+    'zmiana układu kopii':
+        'изменение структуры копии',
+    'zostaną przeniesione do historii':
+        'будут перенесены в историю',
 }

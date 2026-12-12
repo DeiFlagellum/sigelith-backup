@@ -554,8 +554,6 @@ TEXTS: dict[str, str] = {
         'Die Sicherungsversion heißt jetzt {name}.',
     'Wersja, licencja i użyta kryptografia':
         'Version, Lizenz und verwendete Kryptografie',
-    'Wersje z datą (zalecane)':
-        'Datierte Versionen (empfohlen)',
     'Weryfikacja kopii':
         'Prüfung der Sicherung',
     'Weryfikacja nie powiodła się: nieprawidłowe hasło lub uszkodzony plik.':
@@ -852,10 +850,6 @@ TEXTS: dict[str, str] = {
         'Sprache, Farbschema, Standard-Ausschlüsse und Angaben zur Umgebung.',
     'Katalog docelowy leży wewnątrz źródła — wybierz inny.':
         'Der Zielordner liegt innerhalb der Quelle — wähle einen anderen.',
-    'Każdy przebieg tworzy folder z datą. Pliki niezmienione są podpinane dowiązaniem, więc historia kosztuje tyle, ile realnie się zmieniło.':
-        'Jeder Durchlauf legt einen datierten Ordner an. Unveränderte Dateien werden verknüpft, daher kostet der Verlauf nur so viel, wie sich tatsächlich geändert hat.',
-    'Każdy przebieg utworzy folder z datą. Pierwszy zajmie tyle, ile dane; kolejne — tyle, ile realnie się zmieniło.':
-        'Jeder Durchlauf legt einen datierten Ordner an. Der erste belegt so viel wie die Daten, die weiteren nur so viel, wie sich tatsächlich geändert hat.',
     'Kopia powstanie w: {path}':
         'Die Sicherung entsteht in: {path}',
     'Kopia trafi do: {path}':
@@ -904,8 +898,6 @@ TEXTS: dict[str, str] = {
         'Dateisystem: {filesystem}, Cluster {cluster}',
     'Ten katalog leży wewnątrz folderu źródłowego — wybierz inny.':
         'Dieser Ordner liegt innerhalb eines Quellordners — wähle einen anderen.',
-    'Ten nośnik nie obsługuje twardych dowiązań, więc każda wersja z datą zajmie tyle miejsca co pełna kopia. Przy tym nośniku rozważ „jedną aktualną kopię”.':
-        'Dieser Datenträger unterstützt keine Hardlinks, daher belegt jede datierte Version so viel Platz wie eine vollständige Kopie. Erwäge bei diesem Datenträger „Eine aktuelle Kopie“.',
     'To dysk systemowy — kopia nie przetrwa jego awarii. Jeśli masz drugi dysk albo pendrive, wybierz jego.':
         'Das ist das Systemlaufwerk — die Sicherung übersteht seinen Ausfall nicht. Wenn du ein zweites Laufwerk oder einen USB-Stick hast, wähle lieber diesen Datenträger.',
     'To się wydarzy':
@@ -2639,4 +2631,74 @@ TEXTS: dict[str, str] = {
         'Wenn eine Disc verloren gegangen oder kaputt ist oder ein ISO-Abbild nie gebrannt wurde — das Programm erinnert nicht mehr an sie',
     'Usunąć płytę {label} z rejestru? Program przestanie przypominać o tej płycie. Samej płyty, jeśli ją masz, nic to nie zmienia.':
         'Disc {label} aus dem Verzeichnis entfernen? Das Programm erinnert nicht mehr an diese Disc. An der Disc selbst, falls du sie hast, ändert das nichts.',
+    'Zapisuję od nowa pliki, których brakuje w kopii: {count}…':
+        'Dateien, die in der Sicherung fehlen, werden neu geschrieben: {count}…',
+    'Pominięte pliki dostępne tylko online (bez pobierania z chmury): {count}.':
+        'Übersprungene Nur-online-Dateien (nichts aus der Cloud heruntergeladen): {count}.',
+    'Pomijaj pliki dostępne tylko online (OneDrive i inne chmury)':
+        'Nur online verfügbare Dateien überspringen (OneDrive und andere Clouds)',
+    'Plik „tylko online” leży w chmurze, a na dysku jest sam jego wpis. Odczyt\ntakiego pliku pobiera go z chmury, więc kopia potrafi ściągnąć całe konto.\nZ tą opcją kopia niczego nie pobiera: plik bez zmian zostaje w kopii,\na nowy albo zmieniony jest pomijany i wykazany w wyniku.':
+        'Eine Nur-online-Datei liegt in der Cloud, auf dem Laufwerk steht nur ihr Eintrag. Das Lesen\neiner solchen Datei lädt sie herunter, eine Sicherung kann so ein ganzes Konto herunterladen.\nMit dieser Option lädt die Sicherung nichts herunter: Eine unveränderte Datei bleibt in der Sicherung,\neine neue oder geänderte wird übersprungen und im Ergebnis aufgeführt.',
+    'Aktualne pliki leżą w jednym folderze, a poprzednie wersje zmienionych i skasowanych plików osobno, przez {days} dni. Kolejne kopie trwają tyle, ile jest zmian.':
+        'Die aktuellen Dateien liegen in einem Ordner, frühere Versionen geänderter und gelöschter Dateien getrennt davon, {days} Tage lang. Weitere Sicherungen dauern nur so lange, wie es Änderungen gibt.',
+    'Aktualne pliki leżą zawsze w jednym folderze, tak jak w źródle.\nZanim program nadpisze zmieniony plik, przenosi jego poprzednią wersję\ndo folderu „Sigelith History”. Kolejna kopia trwa tyle, ile jest zmian.':
+        'Die aktuellen Dateien liegen immer in einem Ordner, so wie in der Quelle.\nBevor das Programm eine geänderte Datei überschreibt, verschiebt es ihre vorherige Version\nin den Ordner „Sigelith History“. Die nächste Sicherung dauert nur so lange, wie es Änderungen gibt.',
+    'Jeden aktualny folder i osobno poprzednie wersje zmienionych plików. Kolejne kopie są najszybsze.':
+        'Ein aktueller Ordner und getrennt davon die früheren Versionen geänderter Dateien. Weitere Sicherungen sind am schnellsten.',
+    'Kopia szablonu „{name}” przejdzie z wersji z datą na lustro z historią zmian. Dane nie są kopiowane od nowa:\n\n• pliki najnowszej wersji staną się lustrem w katalogu kopii,\n• starsze foldery z datą trafią do folderu „{folder}” i znikną po {days} dniach,\n• pliki skasowane w źródle będą przechodzić do historii zamiast zostawać w kopii.\n\nDysk z kopią musi być podłączony. Czy kontynuować?':
+        'Die Sicherung der Vorlage „{name}“ wechselt von datierten Versionen zum Spiegel mit Änderungsverlauf. Es werden keine Daten neu kopiert:\n\n• die Dateien der neuesten Version werden zum Spiegel im Sicherungsordner,\n• ältere datierte Ordner kommen in den Ordner „{folder}“ und verschwinden nach {days} Tagen,\n• in der Quelle gelöschte Dateien wandern in den Verlauf, statt in der Sicherung zu bleiben.\n\nDas Laufwerk mit der Sicherung muss angeschlossen sein. Fortfahren?',
+    'Lustro z historią zmian (zalecane)':
+        'Spiegel mit Änderungsverlauf (empfohlen)',
+    'Lustro z historią zmian: program odtworzy pliki w postaci sprzed wybranej kopii.\nPliki dodane później pominie, a zmienione i skasowane weźmie z historii.':
+        'Spiegel mit Änderungsverlauf: Das Programm stellt die Dateien so wieder her, wie sie vor der gewählten Sicherung waren.\nSpäter hinzugekommene Dateien lässt es aus, geänderte und gelöschte nimmt es aus dem Verlauf.',
+    'Plik skasowany w źródle znika z lustra, ale nie z kopii: przechodzi do historii\ni zostaje w niej przez okres ustawiony wyżej.':
+        'Eine in der Quelle gelöschte Datei verschwindet aus dem Spiegel, aber nicht aus der Sicherung: Sie wandert in den Verlauf\nund bleibt dort für den oben eingestellten Zeitraum.',
+    'Pliki pozostałych źródeł trafią do lustra przy najbliższej kopii.':
+        'Die Dateien der übrigen Quellen kommen bei der nächsten Sicherung in den Spiegel.',
+    'Po tylu dniach poprzednia wersja zmienionego albo skasowanego pliku znika z historii.\n0 = bez końca.':
+        'Nach so vielen Tagen verschwindet die vorherige Version einer geänderten oder gelöschten Datei aus dem Verlauf.\n0 = unbegrenzt.',
+    'Podpinanie do lustra plików z folderów wersji z datą: {count}…':
+        'Dateien aus datierten Versionsordnern werden in den Spiegel eingehängt: {count}…',
+    'Program będzie utrzymywał jeden folder zgodny ze źródłem. Poprzednie wersje zmienionych i skasowanych plików zachowa przez {days} dni w folderze „{folder}”.':
+        'Das Programm hält einen Ordner mit der Quelle abgeglichen. Frühere Versionen geänderter und gelöschter Dateien bewahrt es {days} Tage lang im Ordner „{folder}“ auf.',
+    'Przenoszenie do historii plików skasowanych w źródle: {count}…':
+        'In der Quelle gelöschte Dateien werden in den Verlauf verschoben: {count}…',
+    'Przestawia szablon i jego kopię z wersji z datą na lustro z historią zmian.\nDanych nie kopiuje od nowa.':
+        'Stellt die Vorlage und ihre Sicherung von datierten Versionen auf den Spiegel mit Änderungsverlauf um.\nDaten werden nicht neu kopiert.',
+    'Stan kopii:':
+        'Stand der Sicherung:',
+    'Ten szablon nie używa wersji z datą, więc nie ma czego zmieniać.':
+        'Diese Vorlage verwendet keine datierten Versionen, es gibt also nichts umzustellen.',
+    'Układ kopii zmieniony. Źródła przeniesione do lustra: {mirrored}. Foldery z datą przeniesione do historii: {archived}.':
+        'Aufbau der Sicherung geändert. In den Spiegel verschobene Quellen: {mirrored}. In den Verlauf verschobene datierte Ordner: {archived}.',
+    'Usunięto historię zmian starszą niż {days} dni (foldery: {count}).':
+        'Änderungsverlauf, der älter als {days} Tage ist, wurde entfernt (Ordner: {count}).',
+    'W tym katalogu nie ma spisu treści kopii, więc nie da się odtworzyć stanu sprzed wybranej kopii. Wybierz stan aktualny.':
+        'In diesem Ordner gibt es kein Inhaltsverzeichnis der Sicherung, daher lässt sich der Stand vor der gewählten Sicherung nicht wiederherstellen. Wähle den aktuellen Stand.',
+    'Wersje z datą':
+        'Datierte Versionen',
+    'Zachowuj poprzednie wersje plików przez:':
+        'Frühere Dateiversionen aufbewahren für:',
+    'Zmiana układu kopii':
+        'Aufbau der Sicherung ändern',
+    'Zmieniam układ kopii na lustro z historią zmian…':
+        'Der Aufbau der Sicherung wird auf den Spiegel mit Änderungsverlauf umgestellt…',
+    'Zmień układ na lustro z historią…':
+        'Auf Spiegel mit Verlauf umstellen…',
+    'aktualny (z ostatniej kopii)':
+        'aktuell (aus der letzten Sicherung)',
+    'bez końca':
+        'unbegrenzt',
+    'lustro (aktualny stan)':
+        'Spiegel (aktueller Stand)',
+    'lustro z historią zmian':
+        'Spiegel mit Änderungsverlauf',
+    'poprzednie wersje plików sprzed {when}':
+        'frühere Dateiversionen (vor {when})',
+    'sprzed kopii z {when}':
+        'vor der Sicherung vom {when}',
+    'zmiana układu kopii':
+        'Umstellung des Sicherungsaufbaus',
+    'zostaną przeniesione do historii':
+        'sie werden in den Verlauf verschoben',
 }

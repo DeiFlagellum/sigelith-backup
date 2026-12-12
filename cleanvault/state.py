@@ -72,7 +72,7 @@ class Template:
     name: str = "Nowy szablon"
     sources: list[str] = field(default_factory=list)
     destination: str = ""
-    structure: str = "dated"  # "dated" | "mirror"
+    structure: str = "dated"  # "dated" | "mirror" | "history" (lustro z historią zmian)
     encrypt: bool = False
     remember_password: bool = False
     verify_after_write: bool = False
@@ -96,6 +96,13 @@ class Template:
     timestamp: bool = False
     #: chroń dowody Sigelith Desktop: jego folder danych i oznakowane dokumenty
     sigelith: bool = False
+    #: nie pobieraj plików dostępnych tylko online (OneDrive i inne „pliki na żądanie”)
+    skip_online: bool = False
+    #: lustro z historią zmian: przez ile dni trzymać poprzednie wersje plików; 0 = bez końca
+    history_days: int = 90
+    #: lustro i lustro z historią: plik skasowany w źródle znika z lustra (w lustrze
+    #: z historią przechodzi do historii)
+    delete_removed: bool = False
     #: kopia poza domem: ustawienia usługi S3 — bez sekretów, które leżą
     #: w Menedżerze poświadczeń Windows (patrz :mod:`cleanvault.ui.cloud`)
     offsite: dict = field(default_factory=dict)
@@ -134,6 +141,21 @@ class Template:
             data["sources"] = list(legacy) if isinstance(legacy, (list, tuple)) else [legacy]
         if "structure" not in data and "auto_structure" in raw:
             data["structure"] = "dated" if raw["auto_structure"] else "mirror"
+        # 1.x zapisywało czas utworzenia jako tekst ("1748963311"). Harmonogram liczy na
+        # datach i przy takim szablonie wywracał się przy każdym sprawdzeniu terminów.
+        for name, spec in cls.__dataclass_fields__.items():
+            if name not in data or spec.type not in ("float", "float | None"):
+                continue
+            value = data[name]
+            if value is None and spec.type == "float | None":
+                continue
+            if isinstance(value, bool):
+                del data[name]  # nie data: zostaje domyślna
+                continue
+            try:
+                data[name] = float(value)
+            except (TypeError, ValueError):
+                del data[name]  # nieczytelna wartość: zostaje domyślna
         data.setdefault("id", uuid.uuid4().hex[:12])
         return cls(**data)
 

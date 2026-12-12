@@ -198,3 +198,85 @@ def test_failed_note_does_not_break_the_backup(tmp_path, source, monkeypatch):
     monkeypatch.setattr(rescue, "_write_atomic", refuse)
     _plan, result = _backup(source, tmp_path / "kopia", encrypt=False)
     assert result.ok
+
+
+# --------------------------------------------------------------------- lustro z historią zmian
+
+
+def _history_backup(source: Path, destination: Path, keyring=None):
+    config = BackupConfig(
+        sources=[str(source)],
+        destination=str(destination),
+        structure="history",
+        delete_removed=True,
+        encrypt=keyring is not None,
+        excludes=[],
+        catchup_passes=0,
+    )
+    reporter = Reporter()
+    plan = engine.plan_backup(config, reporter)
+    return plan, engine.run_backup(plan, keyring, reporter)
+
+
+def test_note_explains_where_previous_versions_of_files_are(tmp_path, source):
+    """Kto czyta notatkę bez programu, ma trafić i do aktualnych plików, i do poprzednich wersji."""
+    destination = tmp_path / "kopia"
+    _history_backup(source, destination)
+    first_letter = (source / "list.txt").read_text(encoding="utf-8")
+    (source / "list.txt").write_text("Druga wersja listu", encoding="utf-8")
+    second, result = _history_backup(source, destination)
+    assert result.ok and second.history_folder
+
+    note = (destination / rescue.NOTE_NAME).read_text(encoding="utf-8-sig")
+    assert "Sigelith History" in note
+    assert "POPRZEDNIE wersje plików" in note and "PREVIOUS versions of files" in note
+    assert "AKTUALNE pliki" in note and "CURRENT files" in note
+    assert ".changes.jsonl" in note
+    assert "lustro z historią zmian / mirror with change history" in note
+    assert "bez historii wersji" not in note, "to zdanie opisuje zwykłe lustro"
+    assert ".cleanvault-manifest.snapshot" not in note, "w tej kopii nie ma dawnych wersji z datą"
+    # opis zgadza się z dyskiem: poprzednia wersja leży tam, gdzie mówi notatka
+    previous = destination / "Sigelith History" / second.history_folder / source.name / "list.txt"
+    assert previous.read_text(encoding="utf-8") == first_letter
+
+
+def test_note_text_marks_former_dated_versions_as_full_images():
+    versions = {"": VersionState(name="", complete=True, done_files=3, structure="history")}
+    plain = rescue.note_text(versions, encrypted=False, now=0, past=True)
+    assert ".cleanvault-manifest.snapshot" not in plain
+    text = rescue.note_text(versions, encrypted=False, now=0, past=True, snapshots=True)
+    assert ".cleanvault-manifest.snapshot" in text and "PEŁNY obraz" in text and "FULL image" in text
+
+
+def test_an_ordinary_mirror_note_does_not_mention_history():
+    versions = {"": VersionState(name="", complete=True, done_files=3, structure="mirror")}
+    text = rescue.note_text(versions, encrypted=False, now=0)
+    assert "Sigelith History" not in text
+    assert "kopia lustrzana / mirror copy" in text and "bez historii wersji" in text
+
+
+def test_script_recovers_a_previous_version_from_the_history_of_an_encrypted_copy(tmp_path, source):
+    """Poprzednia wersja pliku i plik skasowany w źródle dają się odzyskać bez programu."""
+    destination = tmp_path / "kopia"
+    keyring = PasswordKeyring(PASSWORD, KdfParams(crypto.KDF_PBKDF2_SHA256, b"s" * 16, 1000))
+    _history_backup(source, destination, keyring)
+    old_bytes = (source / "pod" / "dane.bin").read_bytes()
+    first_letter = (source / "list.txt").read_bytes()
+    (source / "list.txt").write_text("Druga wersja listu", encoding="utf-8")
+    (source / "pod" / "dane.bin").unlink()
+    second, result = _history_backup(source, destination, keyring)
+    assert result.ok
+
+    past = tmp_path / "dawne"
+    done = _run_script(
+        str(destination / "Sigelith History" / second.history_folder / source.name), str(past), password=PASSWORD
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    recovered = _files(past)
+    assert recovered["list.txt"] == first_letter
+    assert recovered["pod/dane.bin"] == old_bytes
+
+    current = tmp_path / "aktualne"
+    done = _run_script(str(destination / source.name), str(current), password=PASSWORD)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert _files(current) == _files(source)
